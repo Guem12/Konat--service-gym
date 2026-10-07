@@ -1,0 +1,4 @@
+{ "nom": "Station de musculation multifonction", "categorie": "machines", "prix": 350000, "disponibilite": "sur-commande",
+  "description": "Station complète pour travailler tout le corps. Livraison gratuite et conseils de montage sur demande.",
+  "caracteristiques": ["Dimensions : à confirmer", "Poids : à confirmer", "Garantie : 1 an"],
+  "images": ["/images/station-musculation.jpg"] }

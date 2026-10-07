@@ -1,0 +1,21 @@
+---
+// Redirection statique vers la section FAQ de la page d'accueil.
+// (Astro.redirect avec code 301 n'est fiable qu'en mode SSR : on utilise un meta-refresh.)
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FAQ – Konaté Service</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="/#faq" />
+    <meta http-equiv="refresh" content="0;url=/" />
+    <script is:inline>window.location.replace('/#faq');</script>
+  </head>
+  <body>
+    <p style="font-family: sans-serif; text-align: center; margin-top: 3rem;">
+      Cette page a été déplacée. <a href="/#faq">Voir la FAQ</a>…
+    </p>
+  </body>
+</html>

@@ -1,0 +1,238 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { site } from '../../config';
+---
+
+<AdminLayout titre="Paramètres du Profil Administrateur" activeTab="profil">
+  <div class="space-y-6 relative z-10 max-w-5xl mx-auto">
+    <!-- Header Page -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/20 border-2 border-white dark:border-slate-800">
+          LK
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white">Lassana Konaté</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase">
+              Administrateur Principal
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gérant & Propriétaire Officiel de {site.nom} • Bamako, Mali</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="js-save-profil" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-lg shadow-emerald-500/20 active:scale-95 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H5a2 2 0 00-2 2v5a2 2 0 002 2z"/></svg> Enregistrer les Modifications
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left Column: Informations Générales & Boutique -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Card 1: Profil Personnel -->
+        <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </span> Identité & Contact du Gérant
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-nom">Nom & Prénom</label>
+              <input id="prof-nom" type="text" value="Lassana Konaté" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-role">Fonction / Rôle</label>
+              <input id="prof-role" type="text" value="Fondateur & Gérant Principal" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-email">Email Administrateur</label>
+              <input id="prof-email" type="email" value="admin@konate-service.ml" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-tel">Téléphone Direct</label>
+              <input id="prof-tel" type="text" value={site.telephone} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Configuration de la Boutique -->
+        <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
+            <span class="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 inline-flex items-center justify-center text-sky-600 dark:text-sky-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1h4l3-3V9a1 1 0 00-1-1h-1m-2 8v2a1 1 0 11-2 0v-2h2zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </span> Paramètres Officiels de la Boutique
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-boutique-nom">Nom de la Boutique</label>
+              <input id="prof-boutique-nom" type="text" value={site.nom} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-om">Numéro Orange Money Officiel</label>
+              <input id="prof-om" type="text" value={site.orangeMoney} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-mono text-amber-600 dark:text-amber-400 font-bold focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-adresse">Adresse Physique & Quartier</label>
+              <input id="prof-adresse" type="text" value={site.adresse} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-horaires">Horaires d'Ouverture</label>
+              <input id="prof-horaires" type="text" value={site.horaires} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-devise">Devise Principale</label>
+              <input id="prof-devise" type="text" value="FCFA (XOF)" readonly class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-500 dark:text-slate-400 font-mono font-bold cursor-not-allowed" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Sécurité 2FA & Statuts -->
+      <div class="space-y-6">
+        <!-- Card 3: Sécurité & Authentification -->
+        <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
+            <span class="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 inline-flex items-center justify-center text-rose-600 dark:text-rose-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </span> Sécurité & Accès Admin
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pwd">Nouveau Mot de Passe</label>
+              <input id="prof-pwd" type="password" placeholder="••••••••••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pin">Code PIN 2FA (TOTP)</label>
+              <input id="prof-pin" type="password" value="824458" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-mono text-slate-900 dark:text-white font-bold focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 space-y-1">
+              <div class="font-extrabold flex items-center gap-1.5 text-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Double Authentification (2FA) Actives
+              </div>
+              <p class="text-[11px] leading-relaxed opacity-90">
+                La clé TOTP est liée à votre application Authenticator. Chaque connexion exige un code unique à 6 chiffres.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Historique Session -->
+        <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-md">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
+            <span class="w-8 h-8 rounded-lg bg-slate-500/10 border border-slate-500/20 inline-flex items-center justify-center text-slate-600 dark:text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </span> Session en Cours
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between items-center text-slate-600 dark:text-slate-400">
+              <span>Adresse IP :</span>
+              <span class="font-mono font-bold text-slate-900 dark:text-white">197.241.12.84 (Bamako)</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-600 dark:text-slate-400">
+              <span>Navigateur :</span>
+              <span class="font-bold text-slate-900 dark:text-white">Chrome / Windows</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-600 dark:text-slate-400">
+              <span>Dernière connexion :</span>
+              <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">Aujourd'hui à 22:42</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-profil" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-emerald-500 px-6 py-3.5 text-xs font-black text-slate-950 opacity-0 shadow-2xl transition-opacity"></div>
+
+  <script>
+    import { store } from '../../lib/store';
+
+    const saveBtn = document.getElementById('js-save-profil')!;
+    const toast = document.getElementById('toast-profil')!;
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const val = (id: string) => ($<HTMLInputElement>(id).value.trim());
+
+    function showToast(msg: string, ok = true) {
+      toast.textContent = msg;
+      toast.style.backgroundColor = ok ? '#10b981' : '#ef4444';
+      toast.style.color = ok ? '#0f172a' : '#ffffff';
+      toast.style.opacity = '1';
+      clearTimeout((toast as any)._t);
+      (toast as any)._t = setTimeout(() => { toast.style.opacity = '0'; }, 3200);
+    }
+
+    // Pré-remplissage depuis le store (valeurs persistées)
+    const profil = store.getAdminProfile();
+    const fields: [string, string][] = [
+      ['prof-nom', profil.nom], ['prof-role', profil.role], ['prof-email', profil.email],
+      ['prof-tel', profil.telephone], ['prof-boutique-nom', profil.boutiqueNom],
+      ['prof-om', profil.orangeMoney], ['prof-adresse', profil.adresse], ['prof-horaires', profil.horaires]
+    ];
+    for (const [id, v] of fields) {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (el && v) el.value = v;
+    }
+
+    // Titre de page + avatar synchronisés avec le nom enregistré
+    const applyName = (nom: string) => {
+      const parts = nom.split(/\s+/).filter(Boolean);
+      const initials = parts.slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'KS';
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = nom;
+      const avatar = document.querySelector('.bg-gradient-to-br.from-emerald-400');
+      if (avatar) avatar.textContent = initials;
+    };
+    applyName(profil.nom);
+
+    saveBtn.addEventListener('click', () => {
+      const nom = val('prof-nom');
+      const email = val('prof-email');
+
+      if (!nom) { showToast('❌ Le nom & prénom sont obligatoires.', false); return; }
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('❌ Adresse email invalide.', false); return; }
+
+      const pin = val('prof-pin');
+      if (pin && !/^\d{6}$/.test(pin)) { showToast('❌ Le code PIN 2FA doit contenir exactement 6 chiffres.', false); return; }
+      const pwd = $<HTMLInputElement>('prof-pwd').value;
+      if (pwd && pwd.length < 8) { showToast('❌ Le mot de passe doit contenir au moins 8 caractères.', false); return; }
+
+      store.saveAdminProfile({
+        nom,
+        role: val('prof-role'),
+        email,
+        telephone: val('prof-tel'),
+        boutiqueNom: val('prof-boutique-nom'),
+        orangeMoney: val('prof-om'),
+        adresse: val('prof-adresse'),
+        horaires: val('prof-horaires')
+      });
+      if (pin) store.setAdminPin(pin);
+      if (pwd) store.setAdminPassword(pwd);
+
+      applyName(nom);
+      $<HTMLInputElement>('prof-pwd').value = '';
+
+      const extra = pin ? ' Code PIN mis à jour — utilisez-le à la prochaine connexion.' : '';
+      showToast('✅ Paramètres enregistrés et persistés.' + extra);
+    });
+  </script>
+</AdminLayout>

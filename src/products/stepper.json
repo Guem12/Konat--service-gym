@@ -1,0 +1,15 @@
+{
+  "nom": "Stepper (mini-escalier)",
+  "categorie": "cardio",
+  "prix": 95000,
+  "disponibilite": "en-stock",
+  "description": "Stepper compact pour travailler cuisses, fessiers et endurance sans prendre de place.",
+  "caracteristiques": [
+    "Résistance hydraulique réglable",
+    "Compteur de pas et de temps",
+    "Pédales larges antidérapantes"
+  ],
+  "images": [
+    "/images/stepper.svg"
+  ]
+}

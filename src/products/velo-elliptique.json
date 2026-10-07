@@ -1,0 +1,4 @@
+{ "nom": "Vélo elliptique", "categorie": "cardio", "prix": 320000, "disponibilite": "sur-commande",
+  "description": "Elliptique silencieux avec 16 niveaux de résistance et écran LCD affichant vitesse, distance, calories et fréquence cardiaque.",
+  "caracteristiques": ["16 niveaux de résistance", "Volant d'inertie : 8 kg", "Écran LCD multifonctions", "Garantie : 1 an"],
+  "images": ["/images/velo-elliptique.jpg"] }

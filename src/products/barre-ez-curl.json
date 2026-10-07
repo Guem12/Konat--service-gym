@@ -1,0 +1,15 @@
+{
+  "nom": "Barre EZ de curl",
+  "categorie": "musculation",
+  "prix": 35000,
+  "disponibilite": "en-stock",
+  "description": "Barre coudée pour les curls biceps et les extensions triceps, plus confortable pour les poignets qu'une barre droite.",
+  "caracteristiques": [
+    "Longueur : environ 120 cm",
+    "Compatible disques à trou de 30 mm",
+    "Poignées moletées antidérapantes"
+  ],
+  "images": [
+    "/images/barre-ez-curl.svg"
+  ]
+}

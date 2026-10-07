@@ -1,0 +1,15 @@
+{
+  "nom": "Vélo d'appartement droit",
+  "categorie": "cardio",
+  "prix": 120000,
+  "disponibilite": "en-stock",
+  "description": "Vélo d'appartement simple et silencieux pour le cardio quotidien à la maison.",
+  "caracteristiques": [
+    "Résistance magnétique réglable",
+    "Écran : temps, vitesse, distance, calories",
+    "Selle réglable"
+  ],
+  "images": [
+    "/images/velo-appartement.svg"
+  ]
+}

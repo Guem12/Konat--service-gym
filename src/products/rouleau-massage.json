@@ -1,0 +1,4 @@
+{ "nom": "Rouleau de massage (foam roller)", "categorie": "accessoires", "prix": 9000, "disponibilite": "en-stock",
+  "description": "Rouleau de massage en mousse haute densité pour la récupération musculaire, réduction des courbatures et amélioration de la souplesse.",
+  "caracteristiques": ["Longueur : 45 cm", "Diamètre : 15 cm", "Mousse haute densité EVA", "Surface texturée pour massage en profondeur"],
+  "images": ["/images/rouleau-massage.jpg"] }

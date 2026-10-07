@@ -1,0 +1,15 @@
+{
+  "nom": "Poignées de pompes (push-up bars)",
+  "categorie": "accessoires",
+  "prix": 7000,
+  "disponibilite": "en-stock",
+  "description": "Poignées surélevées pour des pompes plus profondes et moins de pression sur les poignets.",
+  "caracteristiques": [
+    "Paire de poignées",
+    "Base antidérapante",
+    "Poignée mousse confortable"
+  ],
+  "images": [
+    "/images/push-up-bars.svg"
+  ]
+}

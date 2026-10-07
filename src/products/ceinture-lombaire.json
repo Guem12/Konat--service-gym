@@ -1,0 +1,4 @@
+{ "nom": "Ceinture lombaire de musculation", "categorie": "accessoires", "prix": 11000, "disponibilite": "en-stock",
+  "description": "Ceinture lombaire en néoprène haute densité pour soutenir le dos pendant les exercices lourds. Indispensable pour le squat, le soulevé de terre et le rowing.",
+  "caracteristiques": ["Néoprène haute densité", "Fermeture velcro double", "Tailles M, L, XL, XXL", "Soutien lombaire renforcé"],
+  "images": ["/images/ceinture-lombaire.jpg"] }

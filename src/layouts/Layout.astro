@@ -1,0 +1,296 @@
+---
+import '../styles/global.css';
+import { site } from '../config';
+import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
+
+interface Props { titre: string; description?: string; image?: string; jsonld?: object; }
+const { titre, description = site.slogan, image, jsonld } = Astro.props;
+const urlPage = new URL(Astro.url.pathname, site.url).href;
+const titreComplet = titre === site.nom ? `${site.nom} – Matériel de gym à ${site.ville}` : `${titre} | ${site.nom}`;
+const imgPartage = new URL(image && !image.endsWith('.svg') ? image : '/images/og-default.png', site.url).href;
+const currentPath = Astro.url.pathname;
+
+const commerce = {
+  '@context': 'https://schema.org',
+  '@type': 'SportingGoodsStore',
+  name: site.nom,
+  url: site.url,
+  telephone: site.telephone,
+  address: { '@type': 'PostalAddress', streetAddress: site.adresse, addressLocality: site.ville, addressCountry: 'ML' },
+  openingHours: site.horaires,
+  image: new URL('/images/og-default.png', site.url).href,
+};
+---
+<!doctype html>
+<html lang="fr" data-wa={site.whatsapp} data-nom={site.nom}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={urlPage} />
+    <link rel="icon" type="image/png" href={site.logo} />
+    <meta name="theme-color" content="#090d16" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.nom} />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={urlPage} />
+    <meta property="og:image" content={imgPartage} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function() {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(commerce)} />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+  </head>
+  <body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-300">
+
+    <!-- Main Header with integrated Top Navigation -->
+    <header class="bg-white/90 dark:bg-[#111827]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 sticky top-0 z-40 shadow-sm dark:shadow-xl transition-colors duration-300">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 py-2.5 sm:py-3.5">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2 sm:gap-3 min-w-0 group">
+          <img
+            src={site.logo}
+            alt={site.nom}
+            class="h-10 sm:h-16 w-auto shrink-0 object-contain bg-transparent group-hover:scale-105 transition drop-shadow-md"
+          />
+          <div class="min-w-0">
+            <span class="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white block leading-none truncate">KONATÉ <span class="text-emerald-500 dark:text-emerald-400">SERVICE</span></span>
+            <span class="hidden xs:inline text-[10px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase block mt-1">Gym & Fitness Bamako</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Buttons in Header -->
+        <nav aria-label="Navigation principale" class="hidden lg:block">
+          <ul class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold whitespace-nowrap">
+            <li>
+              <a class={`inline-block px-3.5 py-2 rounded-lg transition ${currentPath === '/' ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'}`} href="/">Accueil</a>
+            </li>
+            <li>
+              <a class={`inline-block px-3.5 py-2 rounded-lg transition ${currentPath.startsWith('/catalogue') ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'}`} href="/catalogue/">Catalogue complet</a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Right Buttons (Theme Toggle & Cart Button) -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Mobile Menu Toggle (Hamburger) -->
+          <button
+            id="js-menu-toggle"
+            type="button"
+            aria-label="Ouvrir le menu de navigation"
+            aria-expanded="false"
+            aria-controls="js-mobile-menu"
+            class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition active:scale-95 shadow-sm cursor-pointer"
+          >
+            <!-- Hamburger Icon (3 lines) -->
+            <svg class="js-icon-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Close Icon -->
+            <svg class="js-icon-close hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+
+          <!-- Modern Theme Toggle Button -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Changer le mode clair ou sombre"
+            title="Changer le mode d'affichage (Clair / Sombre)"
+            class="inline-flex items-center justify-center p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition active:scale-95 shadow-sm cursor-pointer"
+          >
+            <!-- Sun Icon (shown in Dark Mode) -->
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in Light Mode) -->
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <a href="/commande/" aria-label="Voir ma commande" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 sm:px-5 py-2.5 text-xs sm:text-sm font-black shadow-lg shadow-emerald-500/20 transition active:scale-95 shrink-0">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z"/></svg>
+            <span class="hidden sm:inline">Ma Commande</span>
+            <span class="hidden min-[420px]:inline sm:hidden">Commande</span>
+            <span data-cart-count class="hidden rounded-full bg-slate-950 px-2 py-0.5 text-xs text-emerald-400 font-mono font-bold"></span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation: hamburger dropdown panel -->
+      <div
+        id="js-mobile-menu"
+        class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md shadow-lg"
+        role="region"
+        aria-label="Menu de navigation mobile"
+      >
+        <ul class="max-w-7xl mx-auto px-3 py-2.5 space-y-1 text-sm font-bold">
+          <li>
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath === '/' ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'}`} href="/">
+              <span aria-hidden="true">🏠</span> Accueil
+            </a>
+          </li>
+          <li>
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'}`} href="/catalogue/">
+              <span aria-hidden="true">🛒</span> Catalogue complet
+            </a>
+          </li>
+          <li>
+            <a class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition" href="/#livraison-paiement">
+              <span aria-hidden="true">🚚</span> Livraison & Paiement
+            </a>
+          </li>
+          <li>
+            <a class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition" href="/mentions-legales/">
+              <span aria-hidden="true">📄</span> Mentions légales
+            </a>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-safe-wa"><slot /></main>
+
+    <footer class="bg-[#111827] border-t border-slate-800 text-slate-400 mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid gap-8 py-12 sm:grid-cols-3 text-xs sm:text-sm">
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <img src={site.logo} alt={site.nom} class="h-9 w-auto object-contain rounded-lg bg-slate-900 border border-slate-700/60 p-1 shadow-md" />
+            <p class="text-white font-black text-lg tracking-wide">KONATÉ <span class="text-emerald-400">SERVICE</span></p>
+          </div>
+          <p class="text-slate-400 leading-relaxed">{site.slogan}. Équipements de musculation et cardio de qualité supérieure avec livraison gratuite à domicile à Bamako.</p>
+        </div>
+        <div data-profil>
+          <p class="text-white font-extrabold text-sm uppercase tracking-wider">Contact Boutique</p>
+          <p class="mt-2.5"><span data-profil-adresse>📍 {site.adresse}</span></p>
+          <p class="mt-1"><span data-profil-horaires>🕒 {site.horaires}</span></p>
+          <p class="mt-1">📞 Tél. : <b class="text-white" data-profil-tel>{site.telephone}</b></p>
+          <p class="mt-1">🍊 Orange Money : <b class="text-emerald-400 font-mono" data-profil-om>{site.orangeMoney}</b></p>
+        </div>
+        <div>
+          <p class="text-white font-extrabold text-sm uppercase tracking-wider">Navigation</p>
+          <ul class="mt-2.5 space-y-1.5">
+            <li><a class="hover:text-emerald-400 transition" href="/catalogue/">Tous nos produits</a></li>
+            <li><a class="hover:text-emerald-400 transition" href="/#livraison-paiement">Conditions de livraison</a></li>
+            <li><a class="hover:text-emerald-400 transition" href="/mentions-legales/">Mentions légales</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="border-t border-slate-800/80 pt-6 pb-20 text-center text-xs text-slate-500 sm:pb-6">
+        © {new Date().getFullYear()} {site.nom}. Vente de matériel de gym & fitness à Bamako, Mali. Tous droits réservés.
+      </p>
+    </footer>
+
+    <!-- Sticky WhatsApp Button -->
+    <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" aria-label="Écrire à la boutique sur WhatsApp"
+       class="js-wa-fab fixed bottom-safe-wa right-safe-wa z-40 flex items-center gap-2 rounded-full bg-emerald-500 p-4 sm:px-5 sm:py-3 font-extrabold text-slate-950 shadow-2xl shadow-emerald-500/40 hover:bg-emerald-400 sm:hover:scale-105 transition active:scale-95 border border-emerald-400">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg>
+      <span class="sr-only sm:not-sr-only text-xs tracking-wide uppercase font-black">Commander via WhatsApp</span>
+    </a>
+
+    <div id="toast" role="status" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-emerald-500 px-5 py-3 text-xs font-black text-slate-950 opacity-0 shadow-2xl transition-opacity"></div>
+
+    <script>
+      // Marquer les fiches produit (la barre sticky y remplace le bouton WhatsApp flottant)
+      if (window.location.pathname.startsWith('/produits/')) {
+        document.documentElement.classList.add('has-sticky-cta');
+      }
+    </script>
+
+    <script>
+      // ─── Synchronisation vitrine ←→ profil admin (dynamique) ───
+      // Les coordonnées saisies dans l'admin (/admin/profil) sont reflétées ici en direct,
+      // Les coordonnées saisies dans l'admin (/admin/profil) sont reflétées ici en direct.
+      // Sans valeur persistée, le rendu statique d'origine (config.ts) reste affiché.
+      try {
+        const profil = JSON.parse(localStorage.getItem('konate_profil_v2') || 'null');
+        if (profil) {
+          const setIf = (sel: string, v: string) => {
+            if (!v) return;
+            document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
+          };
+          setIf('[data-profil-adresse]', profil.adresse ? '📍 ' + profil.adresse : '');
+          setIf('[data-profil-horaires]', profil.horaires ? '🕒 ' + profil.horaires : '');
+          setIf('[data-profil-tel]', profil.telephone || '');
+          setIf('[data-profil-om]', profil.orangeMoney || '');
+        }
+      } catch (e) { /* localStorage indisponible : valeurs statiques conservées */ }
+    </script>
+
+    <script>
+      import { ajouter, compter } from '../scripts/cart.js';
+      const maj = () => {
+        const n = compter();
+        document.querySelectorAll('[data-cart-count]').forEach((el) => {
+          el.textContent = String(n);
+          el.classList.toggle('hidden', n === 0);
+        });
+      };
+      let timer: any;
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest('.js-ajouter') as HTMLElement | null;
+        if (!btn) return;
+        ajouter({ slug: btn.dataset.slug, nom: btn.dataset.nom, prix: btn.dataset.prix });
+        const t = document.getElementById('toast')!;
+        t.textContent = '⚡ Ajouté à votre commande avec succès !';
+        t.style.opacity = '1';
+        clearTimeout(timer);
+        timer = setTimeout(() => (t.style.opacity = '0'), 2000);
+      });
+
+      // Mobile hamburger menu
+      const initMobileMenu = () => {
+        const btn = document.getElementById('js-menu-toggle');
+        const panel = document.getElementById('js-mobile-menu');
+        if (!btn || !panel) return;
+        const setOpen = (open: boolean) => {
+          panel.classList.toggle('hidden', !open);
+          btn.setAttribute('aria-expanded', String(open));
+          btn.setAttribute('aria-label', open ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+          btn.querySelector('.js-icon-open')?.classList.toggle('hidden', open);
+          btn.querySelector('.js-icon-close')?.classList.toggle('hidden', !open);
+        };
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(panel.classList.contains('hidden'));
+        });
+        document.addEventListener('click', (e) => {
+          if (panel.classList.contains('hidden')) return;
+          const t = e.target as HTMLElement;
+          if (!panel.contains(t) && !btn.contains(t)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setOpen(false);
+        });
+        panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+      };
+      initMobileMenu();
+
+      // Theme toggle functionality
+      const initThemeToggle = () => {
+        const toggleBtn = document.getElementById('theme-toggle');
+        if (!toggleBtn) return;
+        toggleBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      };
+      initThemeToggle();
+    </script>
+  </body>
+</html>
+

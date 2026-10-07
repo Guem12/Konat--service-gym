@@ -1,0 +1,4 @@
+{ "nom": "Banc de musculation réglable", "categorie": "bancs", "prix": 85000, "disponibilite": "en-stock", "vedette": true,
+  "description": "Banc réglable en plusieurs positions (plat, incliné, dossier droit), solide et stable.",
+  "caracteristiques": ["Charge maximale : 200 kg", "Dossier réglable en 5 positions", "Garantie : 1 an"],
+  "images": ["/images/banc-reglable.jpg"] }

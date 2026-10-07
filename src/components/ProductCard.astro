@@ -1,0 +1,64 @@
+---
+import { site } from '../config';
+import { formatPrix, libelleDispo, nomCategorie, type Produit } from '../lib/products';
+import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
+const { p } = Astro.props as { p: Produit };
+const url = new URL(`/produits/${p.slug}/`, site.url).href;
+const epuise = p.disponibilite === 'epuise';
+const couleurDispo = { 
+  'en-stock': 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30', 
+  'sur-commande': 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30', 
+  epuise: 'bg-red-500/20 text-red-700 dark:text-red-400 border border-red-500/30' 
+}[p.disponibilite];
+---
+<article class="product-card flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition-all duration-300 shadow-md dark:shadow-xl group"
+  data-cat={p.categorie} data-nom={p.nom.toLowerCase()} data-prix={p.prix}>
+  <a href={`/produits/${p.slug}/`} class="relative block aspect-[4/3] bg-slate-100 dark:bg-[#090d16] overflow-hidden">
+    <img src={p.images[0]} alt={p.nom} width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder.svg'" decoding="async" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
+    <div class="absolute top-3 right-3">
+      <span class={`rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-wide uppercase ${couleurDispo}`}>
+        {libelleDispo[p.disponibilite]}
+      </span>
+    </div>
+  </a>
+
+  <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
+    <div class="space-y-1.5">
+      <span class="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">{nomCategorie(p.categorie)}</span>
+      <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+        <a href={`/produits/${p.slug}/`}>{p.nom}</a>
+      </h3>
+      <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">{p.description}</p>
+    </div>
+
+    <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold block">Prix spécial</span>
+          <p class="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono tracking-tight">{formatPrix(p.prix)}</p>
+        </div>
+        <span class="text-[11px] text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700/50">
+          <span>🚚</span> Livraison 0 FCFA
+        </span>
+      </div>
+
+      <div class="grid gap-2">
+        {epuise ? (
+          <a class="w-full text-center py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs transition" target="_blank" rel="noopener" href={lienWhatsApp(messageRetour(p.nom, url))}>
+            💬 Demander réapprovisionnement WhatsApp
+          </a>
+        ) : (
+          <>
+            <a class="w-full text-center py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-lg shadow-emerald-500/20 active:scale-95 flex items-center justify-center gap-1.5" target="_blank" rel="noopener" href={lienWhatsApp(messageProduit(p.nom, p.prix, url))}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg>
+              Commander sur WhatsApp
+            </a>
+            <button type="button" class="js-ajouter w-full text-center py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs transition active:scale-95 border border-slate-200 dark:border-slate-700" data-slug={p.slug} data-nom={p.nom} data-prix={p.prix}>
+              + Ajouter à ma commande
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  </div>
+</article>

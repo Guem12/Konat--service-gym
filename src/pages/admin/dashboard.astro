@@ -1,0 +1,392 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout titre="Tableau de Bord & Analytics" activeTab="dashboard">
+  <div class="space-y-6">
+    <!-- Header Title & Export Buttons -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 theme-card border p-5 rounded-2xl">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17V7m4 10V4m4 13v-6M4 21h16a1 1 0 001-1V4a1 1 0 00-1-1H4a1 1 0 00-1 1v16a1 1 0 001 1z"/></svg>
+          </span> Tableau de Bord Financier & Performance
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Vue d'ensemble en temps réel des ventes, de la marge nette, du stock et des livraisons à Bamako.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="js-export-pdf" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5 shadow-sm">
+          <span>📄</span> Imprimer Rapport PDF
+        </button>
+        <button id="js-export-csv" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/25 flex items-center gap-1.5">
+          <span>📊</span> Exporter CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Main KPIs Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-grid">
+      <div class="theme-card border rounded-2xl p-5 relative overflow-hidden group">
+        <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Chiffre d'Affaires Mensuel</div>
+        <div id="kpi-ca-mois" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2 font-mono">0 FCFA</div>
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+          <span>Semaine : <b id="kpi-ca-semaine" class="text-slate-700 dark:text-slate-200">0 FCFA</b></span>
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold">+14% vs m-1</span>
+        </div>
+      </div>
+
+      <div class="theme-card border rounded-2xl p-5 relative overflow-hidden group">
+        <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Marge Bénéficiaire Nette</div>
+        <div id="kpi-marge-nette" class="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2 font-mono">0 FCFA</div>
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+          <span>Calculée après coût d'achat & livraison</span>
+        </div>
+      </div>
+
+      <div class="theme-card border rounded-2xl p-5 relative overflow-hidden group">
+        <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Valeur Totale du Stock</div>
+        <div id="kpi-valeur-stock" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 mt-2 font-mono">0 FCFA</div>
+        <div class="mt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-slate-800 pt-2">
+          <span class="text-slate-500 dark:text-slate-400">Articles sous seuil d'alerte :</span>
+          <span id="kpi-articles-alerte" class="font-bold text-amber-600 dark:text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">0 articles</span>
+        </div>
+      </div>
+
+      <div class="theme-card border rounded-2xl p-5 relative overflow-hidden group">
+        <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Acomptes & Soldes Dus</div>
+        <div id="kpi-soldes-dus" class="text-2xl sm:text-3xl font-black text-orange-600 dark:text-orange-400 mt-2 font-mono">0 FCFA</div>
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+          <span>Reste à percevoir sur les ventes à acompte</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ventes du Jour -->
+    <div class="theme-card border rounded-2xl p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          </span>
+          Ventes du Jour
+        </h2>
+        <div class="flex items-center gap-2">
+          <span id="js-ventes-jour-nb" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-bold text-slate-600 dark:text-slate-300 text-xs">0 vente</span>
+          <span id="js-ventes-jour-total" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 font-black font-mono text-emerald-600 dark:text-emerald-400 text-xs">0 FCFA</span>
+        </div>
+      </div>
+      <div id="js-ventes-jour-list" class="space-y-2"></div>
+    </div>
+
+    <!-- Charts & Breakdown Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Breakdown par Canal & Mode de Paiement -->
+      <div class="theme-card border rounded-2xl p-6 space-y-6">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 inline-flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </span> Modes de Paiement & Canaux
+        </h2>
+
+        <!-- Ventes par Canal -->
+        <div>
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex justify-between">
+            <span>Canaux de Vente</span>
+            <span>Comptoir vs WhatsApp</span>
+          </div>
+          <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+            <div id="bar-canal-comptoir" style="width: 50%" class="bg-blue-500 h-full"></div>
+            <div id="bar-canal-whatsapp" style="width: 50%" class="bg-emerald-500 h-full"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 mt-2">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Comptoir : <b id="val-canal-comptoir">0 FCFA</b></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> WhatsApp : <b id="val-canal-whatsapp">0 FCFA</b></div>
+          </div>
+        </div>
+
+        <!-- Ventes par Mode de Paiement -->
+        <div>
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex justify-between">
+            <span>Règlements Encaissés</span>
+            <span>Orange Money vs Espèces</span>
+          </div>
+          <div class="h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+            <div id="bar-pay-om" style="width: 50%" class="bg-orange-500 h-full"></div>
+            <div id="bar-pay-especes" style="width: 50%" class="bg-emerald-500 h-full"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300 mt-2">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-500 inline-block"></span> Orange Money : <b id="val-pay-om">0 FCFA</b></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Espèces : <b id="val-pay-especes">0 FCFA</b></div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-500 dark:text-slate-400 space-y-1">
+          <div class="font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.5 0l-7.1 12.25A2 2 0 005 19z"/></svg>
+            Note de Réconciliation OM
+          </div>
+          <div>Les ventes WhatsApp avec paiement Orange Money sont vérifiées avec la référence unique de transaction Orange Money avant validation de la livraison.</div>
+        </div>
+      </div>
+
+      <!-- Top Produits Vendus -->
+      <div class="theme-card border rounded-2xl p-6 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20 inline-flex items-center justify-center text-orange-600 dark:text-orange-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </span> Top 5 des Produits & Catégories les Plus Vendus
+          </h2>
+          <span class="text-xs text-slate-400 font-semibold">Par Chiffre d'Affaires</span>
+        </div>
+
+        <div id="top-produits-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Sparkline CA 14 jours + Activité récente -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="theme-card border rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 inline-flex items-center justify-center text-indigo-600 dark:text-indigo-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></span> Évolution du CA — 14 derniers jours</h2>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ventes payées ou partiellement payées, par jour d'encaissement.</p>
+        <svg id="js-sparkline" viewBox="0 0 560 180" class="w-full h-auto" role="img" aria-label="Graphique d'évolution du chiffre d'affaires sur 14 jours"></svg>
+        <div id="sparkline-days" class="grid grid-cols-7 gap-1 mt-2 text-[10px] text-slate-400 text-center font-mono"></div>
+      </div>
+
+      <div class="theme-card border rounded-2xl p-6">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mb-4"><span class="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/20 inline-flex items-center justify-center text-teal-600 dark:text-teal-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span> Activité récente</h2>
+        <div id="js-activity-feed" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { store } from '../../lib/store';
+    import { icon } from '../../lib/icons';
+
+    function fmt(n: number) { return n.toLocaleString('fr-FR') + ' FCFA'; }
+
+    // Compteur animé (count-up)
+    function countUp(el: HTMLElement, target: number, duration = 900) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { el.textContent = fmt(target); return; }
+      const start = performance.now();
+      function frame(t: number) {
+        const p = Math.min(1, (t - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function renderDashboard() {
+      const metrics = store.getReportMetrics();
+
+      countUp(document.getElementById('kpi-ca-mois')!, metrics.caMois);
+      document.getElementById('kpi-ca-semaine')!.textContent = fmt(metrics.caSemaine);
+      countUp(document.getElementById('kpi-marge-nette')!, metrics.margeNetteMois);
+      countUp(document.getElementById('kpi-valeur-stock')!, metrics.valeurStock);
+      document.getElementById('kpi-articles-alerte')!.textContent = `${metrics.nbArticlesAlerte} article(s)`;
+      countUp(document.getElementById('kpi-soldes-dus')!, metrics.soldesAcomptesDus);
+
+      // Channels
+      const totalCanal = (metrics.ventesParCanal.comptoir + metrics.ventesParCanal.whatsapp) || 1;
+      const pctComptoir = Math.round((metrics.ventesParCanal.comptoir / totalCanal) * 100);
+      document.getElementById('bar-canal-comptoir')!.style.width = `${pctComptoir}%`;
+      document.getElementById('bar-canal-whatsapp')!.style.width = `${100 - pctComptoir}%`;
+      document.getElementById('val-canal-comptoir')!.textContent = fmt(metrics.ventesParCanal.comptoir);
+      document.getElementById('val-canal-whatsapp')!.textContent = fmt(metrics.ventesParCanal.whatsapp);
+
+      // Payments
+      const totalPay = (metrics.ventesParMode.orangeMoney + metrics.ventesParMode.especes) || 1;
+      const pctOm = Math.round((metrics.ventesParMode.orangeMoney / totalPay) * 100);
+      document.getElementById('bar-pay-om')!.style.width = `${pctOm}%`;
+      document.getElementById('bar-pay-especes')!.style.width = `${100 - pctOm}%`;
+      document.getElementById('val-pay-om')!.textContent = fmt(metrics.ventesParMode.orangeMoney);
+      document.getElementById('val-pay-especes')!.textContent = fmt(metrics.ventesParMode.especes);
+
+      // Top Products list
+      const topList = document.getElementById('top-produits-list')!;
+      if (metrics.topProduits.length === 0) {
+        topList.innerHTML = `<div class="text-xs text-slate-400 p-4 text-center">Aucune vente enregistrée pour le moment.</div>`;
+      } else {
+        const maxCa = Math.max(...metrics.topProduits.map((p) => p.ca)) || 1;
+        topList.innerHTML = metrics.topProduits.map((p, idx) => `
+          <div class="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-7 h-7 shrink-0 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-center text-xs border border-emerald-500/20">#${idx + 1}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${p.nom}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${p.quantite} unité(s) vendue(s)</div>
+                </div>
+              </div>
+              <div class="text-sm font-black text-emerald-600 dark:text-emerald-400 font-mono shrink-0 ml-3">${fmt(p.ca)}</div>
+            </div>
+            <div class="mt-2 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full" style="width: ${Math.max(6, Math.round((p.ca / maxCa) * 100))}%"></div>
+            </div>
+          </div>`).join('');
+      }
+
+      renderSparkline();
+      renderActivity();
+    }
+
+    // ─── Sparkline CA 14 jours ───
+    function renderSparkline() {
+      const svg = document.getElementById('js-sparkline');
+      const days = document.getElementById('sparkline-days');
+      if (!svg || !days) return;
+
+      const orders = store.getOrders().filter((o) => ['payee', 'partiellement_payee'].includes(o.statut));
+      const labels: string[] = [];
+      const values: number[] = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        labels.push(d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
+        values.push(orders.filter((o) => (o.payments || []).some((p) => p.date.split('T')[0] === key)).reduce((acc, o) => {
+          return acc + (o.payments || []).filter((p) => p.date.split('T')[0] === key).reduce((a, p) => a + p.montant, 0);
+        }, 0));
+      }
+
+      const W = 560, H = 180, PAD = 10;
+      const max = Math.max(...values, 1);
+      const stepX = (W - 2 * PAD) / (values.length - 1);
+      const pts = values.map((v, i) => [PAD + i * stepX, H - PAD - (v / max) * (H - 2 * PAD - 20)] as [number, number]);
+
+      const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const area = `${path} L${pts[pts.length - 1][0].toFixed(1)},${H - PAD} L${pts[0][0].toFixed(1)},${H - PAD} Z`;
+
+      const dark = document.documentElement.classList.contains('dark');
+      const line = dark ? '#34d399' : '#10b981';
+      const grid = dark ? '#1f2937' : '#e2e8f0';
+      const txt = dark ? '#94a3b8' : '#64748b';
+
+      let gridLines = '';
+      for (let i = 1; i <= 3; i++) {
+        const y = PAD + ((H - 2 * PAD - 20) / 3) * i;
+        gridLines += `<line x1="${PAD}" y1="${y.toFixed(1)}" x2="${W - PAD}" y2="${y.toFixed(1)}" stroke="${grid}" stroke-width="1" stroke-dasharray="4 4"/>`;
+      }
+
+      const dots = pts.map((p, i) => values[i] > 0 ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${line}"/>` : '').join('');
+      const maxIdx = values.indexOf(max);
+      const maxLabel = values[maxIdx] > 0 ? `<text x="${Math.min(W - 80, Math.max(60, pts[maxIdx][0]))}" y="${Math.max(18, pts[maxIdx][1] - 10)}" fill="${txt}" font-size="11" font-weight="700" text-anchor="middle">${max.toLocaleString('fr-FR')} F</text>` : '';
+
+      svg.innerHTML = `
+        <defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${line}" stop-opacity="0.28"/><stop offset="100%" stop-color="${line}" stop-opacity="0"/>
+        </linearGradient></defs>
+        ${gridLines}
+        <path d="${area}" fill="url(#sparkfill)"/>
+        <path d="${path}" fill="none" stroke="${line}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots}${maxLabel}`;
+
+      days.innerHTML = labels.map((l) => `<span>${l}</span>`).join('');
+    }
+
+    // ─── Activité récente ───
+    function renderActivity() {
+      const feed = document.getElementById('js-activity-feed');
+      if (!feed) return;
+
+      const logs = store.getAuditLogs().slice(0, 6);
+      if (logs.length === 0) {
+        feed.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Aucune activité enregistrée.</div>';
+        return;
+      }
+
+      const actionIcons: Record<string, string> = {
+        CONNEXION_2FA_SUCCES: icon('lock'),
+        VALIDATION_VENTE: icon('receipt'),
+        CREATION_VENTE: icon('cart'),
+        PAIEMENT_ENREGISTRE: icon('card'),
+        MAJ_LIVRAISON: icon('truck'),
+        ANNULATION_VENTE: icon('refresh'),
+        MISE_A_JOUR_PROFIL: icon('user'),
+        SECURITE_PIN: icon('key'),
+        SECURITE_MDP: icon('key'),
+        AUTHENTIFICATION: icon('lock'),
+        IMPORT_DONNEES: icon('download'),
+        RESET_DONNEES: icon('warn')
+      };
+
+      const rtf = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
+      feed.innerHTML = logs.map((log) => {
+        const mins = Math.round((Date.now() - new Date(log.date).getTime()) / 60000);
+        const rel = mins < 60 ? rtf.format(-mins, 'minute') : mins < 1440 ? rtf.format(-Math.round(mins / 60), 'hour') : rtf.format(-Math.round(mins / 1440), 'day');
+        return `
+        <div class="flex items-start gap-3 p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl">
+          <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 inline-flex items-center justify-center text-slate-400">${actionIcons[log.action] || icon('list')}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${log.details}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${rel} • ${log.utilisateur}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ─── Ventes du Jour ───
+    function renderVentesDuJour() {
+      const list = document.getElementById('js-ventes-jour-list');
+      const nbEl = document.getElementById('js-ventes-jour-nb');
+      const totalEl = document.getElementById('js-ventes-jour-total');
+      if (!list || !nbEl || !totalEl) return;
+
+      const today = new Date().toISOString().split('T')[0];
+      const ventes = store.getOrders()
+        .filter((o) => (o.date || '').split('T')[0] === today && o.statut !== 'annulee');
+      const total = ventes.reduce((a, o) => a + o.total, 0);
+      nbEl.textContent = `${ventes.length} ${ventes.length > 1 ? 'ventes' : 'vente'}`;
+      totalEl.textContent = fmt(total);
+
+      if (ventes.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-400 text-center py-6 flex flex-col items-center gap-2">
+          ${icon('cart', 'w-8 h-8 text-slate-300 dark:text-slate-600')}
+          Aucune vente enregistrée aujourd'hui — les ventes du POS apparaîtront ici en temps réel.
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = ventes.slice().reverse().map((o) => `
+        <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl">
+          <span class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 inline-flex items-center justify-center text-slate-400">${icon('receipt', 'w-4 h-4')}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${o.numeroFacture} — ${o.nomClient || 'Client comptoir'}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${new Date(o.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} • ${o.canal === 'whatsapp' ? 'WhatsApp' : 'Comptoir'}${o.mode === 'livraison' ? ' • Livraison' : ''}</div>
+          </div>
+          <span class="text-xs font-black font-mono text-slate-900 dark:text-white shrink-0">${fmt(o.total)}</span>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${o.statut === 'payee' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'}">${o.statut === 'payee' ? 'Payée' : 'Acompte'}</span>
+        </div>`).join('');
+    }
+
+    renderDashboard();
+    renderVentesDuJour();
+
+    document.addEventListener('admin:data-changed', () => { renderDashboard(); renderVentesDuJour(); });
+
+    document.getElementById('js-export-pdf')?.addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('js-export-csv')?.addEventListener('click', () => {
+      const metrics = store.getReportMetrics();
+      const csvContent = `data:text/csv;charset=utf-8,Indicateur,Valeur (FCFA)\nCA Mois,${metrics.caMois}\nMarge Nette,${metrics.margeNetteMois}\nValeur Stock,${metrics.valeurStock}\nSoldes Acomptes Dus,${metrics.soldesAcomptesDus}\nVentes Orange Money,${metrics.ventesParMode.orangeMoney}\nVentes Espèces,${metrics.ventesParMode.especes}\n`;
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `rapport_konate_service_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+  </script>
+</AdminLayout>

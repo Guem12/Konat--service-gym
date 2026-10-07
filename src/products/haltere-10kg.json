@@ -1,0 +1,4 @@
+{ "nom": "Haltère 10 kg (la paire)", "categorie": "musculation", "prix": 25000, "disponibilite": "en-stock", "vedette": true,
+  "description": "Paire d'haltères en fonte avec revêtement antidérapant. Idéale pour la musculation à la maison ou en salle.",
+  "caracteristiques": ["Poids : 2 × 10 kg", "Matière : fonte et caoutchouc", "Garantie : 6 mois"],
+  "images": ["/images/haltere-10kg.jpg"] }

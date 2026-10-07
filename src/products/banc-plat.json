@@ -1,0 +1,15 @@
+{
+  "nom": "Banc de musculation plat",
+  "categorie": "bancs",
+  "prix": 45000,
+  "disponibilite": "en-stock",
+  "description": "Banc plat robuste pour le développé couché, les haltères et les exercices au sol.",
+  "caracteristiques": [
+    "Structure acier renforcé",
+    "Assise rembourrée antidérapante",
+    "Charge max : 300 kg"
+  ],
+  "images": [
+    "/images/banc-plat.jpg"
+  ]
+}

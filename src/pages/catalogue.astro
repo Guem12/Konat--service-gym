@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { categories, site } from '../config';
+import { produits } from '../lib/products';
+---
+<Layout titre="Catalogue Complet" description={`Catalogue de matériel de gym de ${site.nom} : haltères, bancs, machines, cardio, accessoires. Prix en FCFA, livraison gratuite à Bamako.`}>
+  <div class="container-x py-10 space-y-8">
+    <!-- Centered Header Titles -->
+    <div class="space-y-2 text-center">
+      <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">Catalogue Équipement Gym & Fitness</h1>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 text-center max-w-xl mx-auto">Tous les tarifs sont indiqués en FCFA, livraison gratuite incluse à Bamako et environs.</p>
+    </div>
+
+    <!-- Search & Sort Row -->
+    <div class="grid gap-3 sm:grid-cols-[1fr_auto] max-w-3xl mx-auto">
+      <div class="relative">
+        <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="recherche" type="search" placeholder="Rechercher un produit (ex: haltère, tapis, banc)..." aria-label="Rechercher un produit"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] pl-10 pr-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 transition shadow-sm" />
+      </div>
+      <select id="tri" aria-label="Trier" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 transition shadow-sm">
+        <option value="nom">Trier par Nom (A-Z)</option>
+        <option value="prix-asc">Prix croissant</option>
+        <option value="prix-desc">Prix décroissant</option>
+      </select>
+    </div>
+
+    <!-- Centered Chips filters -->
+    <div id="chips" class="flex flex-wrap items-center justify-center gap-2">
+      <button type="button" data-cat="" class="chip px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition">Tous les articles</button>
+      {categories.map((c) => (
+        <button type="button" data-cat={c.id} class="chip px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shadow-sm">{c.nom}</button>
+      ))}
+    </div>
+
+    <!-- Product Grid -->
+    <div id="grille" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {produits.map((p) => <ProductCard p={p} />)}
+    </div>
+
+    <p id="vide" class="hidden py-12 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
+      Aucun article ne correspond à votre recherche. <a class="font-bold text-emerald-600 dark:text-emerald-400 underline" href="/#contact">Contactez-nous sur WhatsApp</a> pour passer une commande sur mesure.
+    </p>
+  </div>
+
+  <script>
+    const grille = document.getElementById('grille')!;
+    const cartes = Array.from(grille.querySelectorAll<HTMLElement>('.product-card'));
+    const rech = document.getElementById('recherche') as HTMLInputElement;
+    const tri = document.getElementById('tri') as HTMLSelectElement;
+    const chips = Array.from(document.querySelectorAll<HTMLElement>('.chip'));
+    const vide = document.getElementById('vide')!;
+    const normaliser = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    let cat = new URLSearchParams(location.search).get('cat') || '';
+
+    function appliquer() {
+      const q = normaliser(rech.value.trim());
+      let visibles = 0;
+      cartes.forEach((c) => {
+        const ok = (!cat || c.dataset.cat === cat) && (!q || normaliser(c.dataset.nom!).includes(q));
+        c.classList.toggle('hidden', !ok);
+        if (ok) visibles++;
+      });
+      const tries = [...cartes].sort((a, b) => {
+        if (tri.value === 'prix-asc') return Number(a.dataset.prix) - Number(b.dataset.prix);
+        if (tri.value === 'prix-desc') return Number(b.dataset.prix) - Number(a.dataset.prix);
+        return a.dataset.nom!.localeCompare(b.dataset.nom!, 'fr');
+      });
+      tries.forEach((c) => grille.appendChild(c));
+      vide.classList.toggle('hidden', visibles > 0);
+
+      chips.forEach((ch) => {
+        const actif = (ch.dataset.cat || '') === cat;
+        ch.className = actif
+          ? 'chip px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition shadow-sm'
+          : 'chip px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shadow-sm';
+      });
+    }
+
+    chips.forEach((ch) => ch.addEventListener('click', () => { cat = ch.dataset.cat || ''; appliquer(); }));
+    rech.addEventListener('input', appliquer);
+    tri.addEventListener('change', appliquer);
+    appliquer();
+  </script>
+</Layout>

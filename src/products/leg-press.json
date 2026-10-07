@@ -1,0 +1,15 @@
+{
+  "nom": "Presse à cuisses (leg press)",
+  "categorie": "machines",
+  "prix": 420000,
+  "disponibilite": "sur-commande",
+  "description": "Machine pour travailler cuisses et fessiers en sécurité, avec charge guidée sur disques.",
+  "caracteristiques": [
+    "Plateau de poussée large antidérapant",
+    "Verrous de sécurité réglables",
+    "Charge max : 400 kg"
+  ],
+  "images": [
+    "/images/leg-press.jpg"
+  ]
+}

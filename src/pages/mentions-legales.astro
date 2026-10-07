@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../config';
+---
+<Layout titre="Mentions Légales" description={`Mentions légales de ${site.nom}.`}>
+  <div class="container-x py-10 max-w-3xl space-y-6">
+    <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Mentions Légales</h1>
+    <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed shadow-md dark:shadow-2xl">
+      <p><strong class="text-slate-900 dark:text-white">Éditeur du site :</strong> {site.nom}, {site.adresse}. Téléphone : {site.telephone}.</p>
+      <p><strong class="text-slate-900 dark:text-white">Responsable de la publication :</strong> Propriétaire Direction Konaté Service.</p>
+      <p><strong class="text-slate-900 dark:text-white">Hébergeur :</strong> Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, USA.</p>
+      <p><strong class="text-slate-900 dark:text-white">Données personnelles & Sécurité :</strong> Ce site respecte la confidentialité. Les commandes sur WhatsApp sont enregistrées de manière sécurisée sans revente de données. Les transactions Orange Money s'effectuent sous le contrôle du titulaire officiel.</p>
+      <p><strong class="text-slate-900 dark:text-white">Devise & Tarification :</strong> Tous les montants indiqués sur le site sont exprimés en Francs CFA (FCFA) sans décimales. La livraison gratuite s'applique aux commandes livrées à Bamako et environs.</p>
+    </div>
+  </div>
+</Layout>

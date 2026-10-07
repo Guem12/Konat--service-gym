@@ -1,0 +1,4 @@
+{ "nom": "Tapis de sol (yoga et fitness)", "categorie": "accessoires", "prix": 7500, "disponibilite": "en-stock", "vedette": true,
+  "description": "Tapis de sol épais et antidérapant pour les étirements, le yoga et les exercices au sol.",
+  "caracteristiques": ["Épaisseur : 10 mm", "Dimensions : 180 × 60 cm"],
+  "images": ["/images/tapis-de-sol.jpg"] }

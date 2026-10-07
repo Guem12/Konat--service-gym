@@ -1,0 +1,25 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#1a0f0f"/><stop offset="100%" stop-color="#0a0808"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.15"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="320" rx="230" ry="160" fill="url(#glow)"/>
+  <!-- Belt body -->
+  <rect x="150" y="230" width="500" height="140" rx="20" fill="#1a1a1a" stroke="#ef4444" stroke-width="2"/>
+  <!-- Velcro strips -->
+  <rect x="160" y="240" width="480" height="30" rx="8" fill="#292929"/>
+  <rect x="160" y="300" width="480" height="30" rx="8" fill="#292929"/>
+  <!-- Buckle -->
+  <rect x="355" y="248" width="90" height="84" rx="10" fill="#111" stroke="#ef4444" stroke-width="2.5"/>
+  <rect x="370" y="262" width="60" height="56" rx="6" fill="#1f1f1f"/>
+  <line x1="400" y1="262" x2="400" y2="318" stroke="#ef4444" stroke-width="3"/>
+  <line x1="370" y1="290" x2="430" y2="290" stroke="#ef4444" stroke-width="3"/>
+  <!-- Texture lines -->
+  <line x1="170" y1="275" x2="345" y2="275" stroke="#374151" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="455" y1="275" x2="630" y2="275" stroke="#374151" stroke-width="1" stroke-dasharray="6,4"/>
+  <text x="240" y="295" font-family="sans-serif" font-size="10" font-weight="700" fill="#ef4444" text-anchor="middle">NEOPRENE</text>
+  <text x="560" y="295" font-family="sans-serif" font-size="10" font-weight="700" fill="#ef4444" text-anchor="middle">LOMBAIRE</text>
+  <text x="400" y="460" font-family="sans-serif" font-size="22" font-weight="900" fill="#ffffff" text-anchor="middle">Ceinture Lombaire Pro</text>
+  <text x="400" y="490" font-family="sans-serif" font-size="14" fill="#ef4444" text-anchor="middle">Konaté Service Gym</text>
+</svg>

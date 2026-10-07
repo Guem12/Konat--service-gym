@@ -1,0 +1,4 @@
+{ "nom": "Vélo de spinning", "categorie": "cardio", "prix": 250000, "disponibilite": "epuise",
+  "description": "Vélo d'appartement avec volant d'inertie et résistance réglable.",
+  "caracteristiques": ["Volant d'inertie : 13 kg", "Selle réglable", "Garantie : 1 an"],
+  "images": ["/images/velo-spinning.jpg"] }

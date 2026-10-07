@@ -1,0 +1,15 @@
+{
+  "nom": "BCAA 300 g",
+  "categorie": "nutrition",
+  "prix": 18000,
+  "disponibilite": "en-stock",
+  "description": "Acides aminés ramifiés à boire pendant ou après l'entraînement pour soutenir la récupération.",
+  "caracteristiques": [
+    "Contenance : 300 g",
+    "Format poudre à diluer",
+    "À utiliser avec un shaker"
+  ],
+  "images": [
+    "/images/bcaa.svg"
+  ]
+}

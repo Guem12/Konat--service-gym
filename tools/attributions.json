@@ -1,0 +1,42 @@
+# Attributions des photos — Konaté Service
+
+Sources des **vraies photos** utilisées dans `public/images/` (les visuels en `.svg`
+sont des illustrations maison, aucun crédit requis).
+
+## Photos Pexels (licence Pexels : usage libre, attribution appréciée mais non obligatoire)
+
+| Fichier | Produit | Source |
+|---|---|---|
+| rameur.jpg | Rameur | https://www.pexels.com/photo/6389079/ |
+| leg-press.jpg | Presse à cuisses | https://www.pexels.com/photo/28076/ |
+| whey-proteine.jpg | Whey protéine | https://www.pexels.com/photo/13779116/ |
+| shaker-sport.jpg | Shaker sport | https://www.pexels.com/photo/8455587/ |
+| ceinture-lombaire.jpg | Ceinture lombaire | https://www.pexels.com/photo/949132/ |
+
+## Photos Wikimedia / Openverse
+
+| Fichier | Produit | Description | Auteur | Licence | Source |
+|---|---|---|---|---|---|
+| creatine.jpg | Créatine | Creatine monohydrate powder | Awkwafaba | CC BY-SA 4.0 | https://commons.wikimedia.org/w/index.php?curid=182393810 |
+
+Les fichiers suivants proviennent également de Wikimedia Commons via l'API
+Openverse (filtre licence CC0/PDM/BY/BY-SA), mais la page source exacte n'a pas
+été conservée lors du téléchargement : tapis-de-sol.jpg, velo-spinning.jpg,
+haltere-5kg.jpg, banc-plat.jpg, halteres-reglables.jpg, rouleau-massage.jpg,
+gourde-sport.jpg.
+Pour retrouver la source d'un fichier : rechercher le nom du fichier sur
+https://openverse.org ou https://commons.wikimedia.org.
+
+## Photos d'origine du projet
+
+Les autres `.jpg` (banc-reglable, barre-olympique, barre-traction, corde-a-sauter,
+disques-20kg, elastiques-resistance, haltere-10kg, kettlebell-16kg, lat-pulldown,
+medecine-ball-5kg, roue-abdominaux, station-musculation, tapis-de-course,
+velo-elliptique) étaient présents avant l'ajout des nouvelles images ; leur source
+n'est pas documentée dans ce dépôt.
+
+---
+Historique : `tools/attributions2.json` (purge le 2026-10-06) contenait les entrées
+de la première passe Openverse, dont la plupart des images ont été remplacées
+(rameur « naked man », gants « gardien de but », shaker « Shaker Box 1941 »,
+push-up-bars « chandelier », sangles « strap fitting Bronze Age », gants « wader »).

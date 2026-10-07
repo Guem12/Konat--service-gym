@@ -1,0 +1,38 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout titre="Journal d'Audit & Sécurité" activeTab="audit">
+  <div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 theme-card border p-5 rounded-2xl">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 inline-flex items-center justify-center text-teal-600 dark:text-teal-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </span> Journal d'Audit des Actions Sensibles (AuditLog)
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Historique immuable de toutes les opérations sensibles (mouvements de prix, annulations, accès 2FA).</p>
+      </div>
+    </div>
+
+    <div class="theme-card border rounded-2xl p-4 flex flex-col sm:flex-row gap-2">
+      <select id="js-audit-filtre-type" class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
+        <option value="all">Toutes les actions</option>
+        <option value="AUTHENTIFICATION">Connexions & déconnexions</option>
+        <option value="VALIDATION_VENTE">Ventes</option>
+        <option value="PAIEMENT_ENREGISTRE">Paiements</option>
+        <option value="MOUVEMENT_STOCK">Mouvements de stock</option>
+        <option value="ANNULATION_VENTE">Annulations</option>
+        <option value="MAJ_LIVRAISON">Livraisons</option>
+        <option value="CREATION_DEPENSE">Dépenses</option>
+        <option value="MISE_A_JOUR_PROFIL">Profil</option>
+        <option value="SECURITE_PIN">Sécurité (PIN)</option>
+        <option value="SECURITE_MDP">Sécurité (mot de passe)</option>
+      </select>
+      <select id="js-audit-filtre-date" class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
+        <option value="all">Toutes les dates</option>
+        <option value="today">Aujourd'hui</option>
+        <option value="week">7 derniers jours</option>
+        <option value="month">30 derniers jours</option>
+      </select>
+      <input id="js-audit-filtre-search" type="text" placeholder="Rechercher dans le journal…" class="flex-1 min-w-[160px] bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-white focus:outline-none placeholder-slate-400 dark:placeholder-sl

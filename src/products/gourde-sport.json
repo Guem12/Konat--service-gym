@@ -1,0 +1,15 @@
+{
+  "nom": "Gourde de sport 1 L",
+  "categorie": "nutrition",
+  "prix": 3500,
+  "disponibilite": "en-stock",
+  "description": "Grande gourde réutilisable avec bouchon anti-fuite pour rester hydraté pendant la séance.",
+  "caracteristiques": [
+    "Contenance : 1 litre",
+    "Plastique sans BPA",
+    "Bouchon anti-fuite"
+  ],
+  "images": [
+    "/images/gourde-sport.jpg"
+  ]
+}

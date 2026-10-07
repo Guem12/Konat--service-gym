@@ -1,0 +1,15 @@
+{
+  "nom": "Medicine ball 5 kg",
+  "categorie": "accessoires",
+  "prix": 15000,
+  "disponibilite": "en-stock",
+  "description": "Balle lestée pour les exercices explosifs, le gainage et le travail fonctionnel.",
+  "caracteristiques": [
+    "Poids : 5 kg",
+    "Surface texturée antidérapante",
+    "Rebond contrôlé"
+  ],
+  "images": [
+    "/images/medecine-ball-5kg.jpg"
+  ]
+}

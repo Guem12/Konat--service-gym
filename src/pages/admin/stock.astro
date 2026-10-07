@@ -1,0 +1,636 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout titre="Gestion des Stocks & Catalogue" activeTab="stock">
+  <div class="space-y-6">
+    <!-- Header Title & Tab Controls -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 theme-card border p-5 rounded-2xl">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-lime-500/10 border border-lime-500/20 inline-flex items-center justify-center text-lime-600 dark:text-lime-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          </span> Inventaire, Variantes & Mouvements de Stock
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Suivi du stock disponible, des prix d'achat, de la valeur de réserve et des réapprovisionnements.</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="tab-btn-products" class="js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-lime-400 text-slate-950 border border-lime-400 transition">
+          Produits & Variantes
+        </button>
+        <button id="tab-btn-movements" class="js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+          Mouvements de Stock
+        </button>
+        <button id="tab-btn-suppliers" class="js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+          Fournisseurs
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 1: Products Table -->
+    <div id="section-products" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <input type="text" id="js-stock-search" placeholder="Rechercher par nom, marque, SKU ou code-barres..." class="w-full sm:w-80 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-slate-900 dark:text-white text-xs focus:outline-none placeholder-slate-400 dark:placeholder-slate-500" />
+        <div class="flex items-center gap-2">
+          <button id="js-btn-mouvement" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs transition shadow-lg shadow-sky-500/25 inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            Mouvement de Stock
+          </button>
+          <button id="js-btn-add-product" class="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-lime-400/20 cursor-pointer">
+            + Nouveau Produit
+          </button>
+        </div>
+      </div>
+
+      <div class="theme-card border rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 uppercase font-bold text-[11px] border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="p-3.5">Article & Marque</th>
+                <th class="p-3.5">SKU / Code-Barres</th>
+                <th class="p-3.5">Catégorie</th>
+                <th class="p-3.5 text-right">Prix Achat</th>
+                <th class="p-3.5 text-right">Prix Vente</th>
+                <th class="p-3.5 text-center">Stock</th>
+                <th class="p-3.5 text-center">Alerte</th>
+                <th class="p-3.5 text-center">Garantie</th>
+                <th class="p-3.5 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="js-stock-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Movements Log -->
+    <div id="section-movements" class="space-y-4 hidden">
+      <div class="theme-card border rounded-2xl p-5">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-4">Historique Traçable des Mouvements de Stock</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 uppercase font-bold text-[11px] border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="p-3">Date</th>
+                <th class="p-3">Type</th>
+                <th class="p-3">Article</th>
+                <th class="p-3 text-center">Quantité</th>
+                <th class="p-3">Motif / Justificatif</th>
+                <th class="p-3">Opérateur</th>
+              </tr>
+            </thead>
+            <tbody id="js-movements-table-body" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Nouveau Produit -->
+    <div id="js-modal-produit" class="hidden fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-[#111827]">
+          <h3 id="js-modal-titre" class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-lime-400/15 border border-lime-400/25 inline-flex items-center justify-center text-lime-600 dark:text-lime-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            </span>
+            <span id="js-modal-titre-texte">Nouveau Produit</span>
+          </h3>
+          <button id="js-modal-close" type="button" aria-label="Fermer" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-nom">Nom du produit *</label>
+            <input id="np-nom" type="text" placeholder="Ex: Haltère 5 kg (la paire)" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-lime-400/40" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-marque">Marque</label>
+            <input id="np-marque" type="text" placeholder="Ex: GymPro" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-cat">Catégorie *</label>
+            <select id="np-cat" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none">
+              <option value="musculation">Musculation</option>
+              <option value="machines">Machines</option>
+              <option value="cardio">Cardio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-variante">Nom de la variante</label>
+            <input id="np-variante" type="text" placeholder="Ex: Paire 5 kg" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-garantie">Garantie (mois)</label>
+            <input id="np-garantie" type="number" min="0" value="6" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-achat">Prix d'achat (FCFA) *</label>
+            <input id="np-achat" type="number" min="0" placeholder="0" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-vente">Prix de vente (FCFA) *</label>
+            <input id="np-vente" type="number" min="0" placeholder="0" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-stock">Stock initial *</label>
+            <input id="np-stock" type="number" min="0" value="0" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-seuil">Seuil d'alerte</label>
+            <input id="np-seuil" type="number" min="0" value="3" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <p id="np-erreur" class="sm:col-span-2 hidden text-[11px] font-bold text-red-500"></p>
+        </div>
+        <div class="flex gap-2 px-5 py-4 border-t border-slate-200 dark:border-slate-800 sticky bottom-0 bg-white dark:bg-[#111827]">
+          <button id="js-modal-cancel" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+          <button id="js-modal-create" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-black transition shadow-lg shadow-lime-400/20 cursor-pointer">Créer le produit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Mouvement de Stock -->
+    <div id="js-modal-mouvement" class="hidden fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/25 inline-flex items-center justify-center text-sky-600 dark:text-sky-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            </span>
+            Mouvement de Stock
+          </h3>
+          <button id="js-mv-close" type="button" aria-label="Fermer" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="mv-variant">Article *</label>
+            <select id="mv-variant" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none font-semibold"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">Type de mouvement *</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-mv="entree" class="js-mv-type px-2 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-500 transition cursor-pointer flex items-center justify-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg> Entrée
+              </button>
+              <button type="button" data-mv="casse" class="js-mv-type px-2 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer flex items-center justify-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg> Casse
+              </button>
+              <button type="button" data-mv="correction" class="js-mv-type px-2 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer flex items-center justify-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg> Ajustement
+              </button>
+            </div>
+          </div>
+          <div id="mv-qte-wrap">
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="mv-qte">Quantité *</label>
+            <input id="mv-qte" type="number" min="1" placeholder="0" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div id="mv-nouveau-wrap" class="hidden">
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="mv-nouveau">Nouveau stock réel (comptage physique) *</label>
+            <input id="mv-nouveau" type="number" min="0" placeholder="0" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-900 dark:text-white focus:outline-none" />
+            <p class="text-[10px] text-slate-400 mt-1">Le stock système sera remplacé par ce comptage, l'écart sera tracé.</p>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="mv-motif">Motif *</label>
+            <input id="mv-motif" type="text" placeholder="Ex: Réception fournisseur GymPro / 2 unités cassées au transport / Inventaire physique octobre" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="font-bold text-slate-500 dark:text-slate-400">Stock actuel</span>
+            <span id="mv-stock-actuel" class="font-mono font-black text-slate-900 dark:text-white">—</span>
+          </div>
+          <p id="mv-erreur" class="hidden text-[11px] font-bold text-red-500"></p>
+        </div>
+        <div class="flex gap-2 px-5 py-4 border-t border-slate-200 dark:border-slate-800">
+          <button id="js-mv-cancel" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+          <button id="js-mv-submit" type="button" class="flex-[2] px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-black transition shadow-lg shadow-sky-500/25 cursor-pointer">Enregistrer le mouvement</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation professionnelle réutilisable -->
+    <div id="js-confirm-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
+        <div class="p-6 text-center">
+          <div id="cf-icon" class="mx-auto w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/25 inline-flex items-center justify-center text-red-500 mb-3"></div>
+          <h3 id="cf-titre" class="text-base font-black text-slate-900 dark:text-white">Confirmer l'action</h3>
+          <p id="cf-message" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="flex gap-2 px-6 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
+          <button id="cf-annuler" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+          <button id="cf-valider" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-black transition cursor-pointer">Confirmer</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="js-toast-stock" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-opacity bg-emerald-500 text-slate-950"></div>
+
+    <!-- Section 3: Suppliers -->
+    <div id="section-suppliers" class="space-y-4 hidden">
+      <div class="theme-card border rounded-2xl p-5">
+        <h2 class="text-base font-extrabold text-slate-900 dark:text-white mb-4">Répertoire des Fournisseurs de Matériel</h2>
+        <div id="js-suppliers-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { store } from '../../lib/store';
+
+    function renderStockTable() {
+      const tbody = document.getElementById('js-stock-table-body')!;
+      const search = (document.getElementById('js-stock-search') as HTMLInputElement).value.toLowerCase().trim();
+      const products = store.getProducts();
+
+      const rows: string[] = [];
+
+      products.forEach((p) => {
+        p.variants.forEach((v) => {
+          const match =
+            !search ||
+            p.nom.toLowerCase().includes(search) ||
+            p.marque.toLowerCase().includes(search) ||
+            p.slug.toLowerCase().includes(search) ||
+            v.sku.toLowerCase().includes(search) ||
+            v.codeBarres.includes(search);
+
+          if (!match) return;
+
+          const isAlert = v.stock <= v.seuilAlerte;
+
+          rows.push(`
+            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition">
+              <td class="p-3.5">
+                <div class="font-bold text-slate-900 dark:text-white">${p.nom}</div>
+                <div class="text-[11px] text-slate-400">Marque: ${p.marque} • ${v.nom}</div>
+              </td>
+              <td class="p-3.5 font-mono text-slate-600 dark:text-slate-300">${v.sku}<br><span class="text-[10px] text-slate-500">${v.codeBarres}</span></td>
+              <td class="p-3.5 capitalize"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">${p.categorieId}</span></td>
+              <td class="p-3.5 text-right font-mono text-slate-400">${v.prixAchat.toLocaleString('fr-FR')} FCFA</td>
+              <td class="p-3.5 text-right font-mono font-bold text-lime-600 dark:text-lime-400">${v.prixVente.toLocaleString('fr-FR')} FCFA</td>
+              <td class="p-3.5 text-center font-bold font-mono text-slate-900 dark:text-white">${v.stock}</td>
+              <td class="p-3.5 text-center">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isAlert ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/10 text-emerald-400'}">
+                  ${isAlert ? `⚠️ Alert (${v.seuilAlerte})` : 'Normal'}
+                </span>
+              </td>
+              <td class="p-3.5 text-center font-semibold text-slate-600 dark:text-slate-300">${p.garantieMois ? `${p.garantieMois} mois` : 'N/A'}</td>
+              <td class="p-3.5">
+                <div class="flex items-center justify-center gap-1">
+                  <button data-id="${p.id}" class="js-edit-product p-1.5 rounded-lg bg-slate-100 hover:bg-lime-400/20 dark:bg-slate-800 dark:hover:bg-lime-400/20 text-slate-500 hover:text-lime-600 dark:text-slate-400 transition cursor-pointer" title="Modifier le produit">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                  </button>
+                  <button data-id="${v.id}" data-nom="${p.nom}" data-stock="${v.stock}" class="js-mv-product p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500/20 dark:bg-slate-800 dark:hover:bg-sky-500/20 text-slate-500 hover:text-sky-600 dark:text-slate-400 transition cursor-pointer" title="Mouvement de stock (entrée / sortie / ajustement)">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                  </button>
+                  <button data-id="${p.id}" data-nom="${p.nom}" class="js-del-product p-1.5 rounded-lg bg-slate-100 hover:bg-red-500/20 dark:bg-slate-800 dark:hover:bg-red-500/20 text-slate-500 hover:text-red-600 dark:text-slate-400 transition cursor-pointer" title="Supprimer le produit">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `);
+        });
+      });
+
+      tbody.innerHTML = rows.join('') || `<tr><td colspan="9" class="p-6 text-center text-slate-500">Aucun produit ne correspond.</td></tr>`;
+    }
+
+    function renderMovements() {
+      const tbody = document.getElementById('js-movements-table-body')!;
+      const movements = store.getStockMovements();
+
+      tbody.innerHTML = movements
+        .map(
+          (m) => `
+        <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40">
+          <td class="p-3 text-slate-400 font-mono">${new Date(m.date).toLocaleString('fr-FR')}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${m.type === 'entree' ? 'bg-emerald-500/20 text-emerald-400' : m.type === 'vente' ? 'bg-blue-500/20 text-blue-400' : 'bg-red-500/20 text-red-400'}">
+              ${m.type}
+            </span>
+          </td>
+          <td class="p-3 font-bold text-slate-900 dark:text-white">${m.produitNom} (${m.variantNom})</td>
+          <td class="p-3 text-center font-mono font-bold ${m.type === 'entree' ? 'text-emerald-400' : 'text-red-400'}">
+            ${m.type === 'entree' ? '+' : '-'}${m.quantite}
+          </td>
+          <td class="p-3 text-slate-600 dark:text-slate-300">${m.motif}</td>
+          <td class="p-3 text-slate-400">${m.utilisateur}</td>
+        </tr>
+      `
+        )
+        .join('');
+    }
+
+    function renderSuppliers() {
+      const list = document.getElementById('js-suppliers-list')!;
+      const suppliers = store.getItem('konate_suppliers_v2', []);
+
+      list.innerHTML = suppliers
+        .map(
+          (s: any) => `
+        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+          <div class="font-extrabold text-slate-900 dark:text-white text-base">${s.nom}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300">📞 Tél: ${s.telephone} • ✉️ ${s.email}</div>
+          <div class="text-xs text-slate-400">📍 ${s.adresse}</div>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap gap-1">
+            ${s.produitsFournis.map((p: string) => `<span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-lime-600 dark:text-lime-400 rounded text-[10px] font-semibold">${p}</span>`).join('')}
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    // Tabs control
+    const tabProducts = document.getElementById('tab-btn-products')!;
+    const tabMovements = document.getElementById('tab-btn-movements')!;
+    const tabSuppliers = document.getElementById('tab-btn-suppliers')!;
+
+    const secProducts = document.getElementById('section-products')!;
+    const secMovements = document.getElementById('section-movements')!;
+    const secSuppliers = document.getElementById('section-suppliers')!;
+
+    tabProducts.addEventListener('click', () => {
+      secProducts.classList.remove('hidden');
+      secMovements.classList.add('hidden');
+      secSuppliers.classList.add('hidden');
+
+      tabProducts.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-lime-400 text-slate-950 border border-lime-400 transition';
+      tabMovements.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      tabSuppliers.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+    });
+
+    tabMovements.addEventListener('click', () => {
+      secProducts.classList.add('hidden');
+      secMovements.classList.remove('hidden');
+      secSuppliers.classList.add('hidden');
+
+      tabProducts.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      tabMovements.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-lime-400 text-slate-950 border border-lime-400 transition';
+      tabSuppliers.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      renderMovements();
+    });
+
+    tabSuppliers.addEventListener('click', () => {
+      secProducts.classList.add('hidden');
+      secMovements.classList.add('hidden');
+      secSuppliers.classList.remove('hidden');
+
+      tabProducts.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      tabMovements.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      tabSuppliers.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-lime-400 text-slate-950 border border-lime-400 transition';
+      renderSuppliers();
+    });
+
+    document.getElementById('js-stock-search')?.addEventListener('input', renderStockTable);
+
+    // Pré-remplir la recherche depuis ?q= (arrivée depuis la recherche globale Ctrl+K)
+    const initialQ = new URLSearchParams(window.location.search).get('q');      if (initialQ) {
+      const si = document.getElementById('js-stock-search') as HTMLInputElement | null;
+      if (si) { si.value = initialQ; renderStockTable(); }
+    } else {
+      renderStockTable();
+    }
+
+    document.addEventListener('admin:data-changed', renderStockTable);
+
+    // ─── Modal Nouveau Produit / Édition ───
+    const modal = document.getElementById('js-modal-produit')!;
+    const npErreur = document.getElementById('np-erreur')!;
+    const toastStock = document.getElementById('js-toast-stock')!;
+    const modalTitre = document.getElementById('js-modal-titre')!;
+    const modalSubmit = document.getElementById('js-modal-create')!;
+    let editId: string | null = null;
+
+    const openModal = (p?: { id: string; nom: string; marque: string; categorieId: string; garantieMois: number; variants: { nom: string; prixAchat: number; prixVente: number; stock: number; seuilAlerte: number }[] }) => {
+      npErreur.classList.add('hidden');
+      editId = p?.id ?? null;
+      document.getElementById('js-modal-titre-texte')!.textContent = p ? 'Modifier le produit' : 'Nouveau Produit';
+      modalSubmit.textContent = p ? 'Enregistrer les modifications' : 'Créer le produit';
+      const set = (id: string, v: string | number) => ((document.getElementById(id) as HTMLInputElement).value = String(v));
+      set('np-nom', p?.nom ?? '');
+      set('np-marque', p?.marque ?? '');
+      (document.getElementById('np-cat') as HTMLSelectElement).value = p?.categorieId ?? 'musculation';
+      set('np-variante', p?.variants[0]?.nom ?? '');
+      set('np-garantie', p?.garantieMois ?? 6);
+      set('np-achat', p?.variants[0]?.prixAchat ?? '');
+      set('np-vente', p?.variants[0]?.prixVente ?? '');
+      set('np-stock', p?.variants[0]?.stock ?? 0);
+      set('np-seuil', p?.variants[0]?.seuilAlerte ?? 3);
+      modal.classList.remove('hidden');
+      setTimeout(() => (document.getElementById('np-nom') as HTMLInputElement).focus(), 50);
+    };
+    const closeModal = () => { modal.classList.add('hidden'); editId = null; };
+
+    document.getElementById('js-btn-add-product')?.addEventListener('click', () => openModal());
+    document.getElementById('js-modal-close')?.addEventListener('click', closeModal);
+    document.getElementById('js-modal-cancel')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+
+    const slugify = (s: string) => s.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+    document.getElementById('js-modal-create')?.addEventListener('click', () => {
+      const nom = (document.getElementById('np-nom') as HTMLInputElement).value.trim();
+      const achat = Number((document.getElementById('np-achat') as HTMLInputElement).value) || 0;
+      const vente = Number((document.getElementById('np-vente') as HTMLInputElement).value) || 0;
+      const stock = Number((document.getElementById('np-stock') as HTMLInputElement).value) || 0;
+
+      const fail = (m: string) => { npErreur.textContent = '❌ ' + m; npErreur.classList.remove('hidden'); };
+      if (!nom) return fail('Le nom du produit est obligatoire.');
+      if (vente <= 0) return fail('Le prix de vente doit être supérieur à 0.');
+      if (achat < 0 || stock < 0) return fail('Les valeurs numériques ne peuvent pas être négatives.');
+
+      const marque = (document.getElementById('np-marque') as HTMLInputElement).value.trim() || 'Sans marque';
+      const variante = (document.getElementById('np-variante') as HTMLInputElement).value.trim() || 'Standard';
+      const cat = (document.getElementById('np-cat') as HTMLSelectElement).value;
+      const garantie = Number((document.getElementById('np-garantie') as HTMLInputElement).value) || 0;
+      const seuil = Number((document.getElementById('np-seuil') as HTMLInputElement).value) || 0;
+      const produits = store.getProducts();
+
+      if (editId) {
+        // ─── ÉDITION ───
+        const p = produits.find((x) => x.id === editId);
+        if (!p) return fail('Produit introuvable.');
+        const slug = slugify(nom);
+        if (produits.some((x) => x.slug === slug && x.id !== editId)) return fail('Un autre produit utilise déjà ce nom.');
+        p.nom = nom; p.marque = marque; p.slug = slug; p.categorieId = cat; p.garantieMois = garantie;
+        const v = p.variants[0];
+        if (v) { v.nom = variante; v.prixAchat = achat; v.prixVente = vente; v.stock = stock; v.seuilAlerte = seuil; }
+        store.saveProducts(produits);
+        closeModal();
+        toastStock.textContent = '✅ Produit « ' + nom + ' » mis à jour !';
+      } else {
+        // ─── CRÉATION ───
+        const slug = slugify(nom);
+        if (produits.some((x) => x.slug === slug)) return fail('Un produit avec un nom similaire existe déjà.');
+        const now = Date.now();
+        const sku = (slug.replace(/-/g, '').slice(0, 8).toUpperCase() || 'PRD') + '-' + String(now).slice(-4);
+        produits.push({
+          id: 'p-' + now,
+          nom,
+          marque,
+          slug,
+          categorieId: cat,
+          garantieMois: garantie,
+          variants: [{
+            id: 'v-' + now,
+            produitId: 'p-' + now,
+            nom: variante,
+            sku,
+            codeBarres: '60' + String(now).slice(-9),
+            prixAchat: achat,
+            prixVente: vente,
+            stock,
+            seuilAlerte: seuil
+          }]
+        });
+        store.saveProducts(produits);
+        closeModal();
+        toastStock.textContent = '✅ Produit « ' + nom + ' » créé avec succès !';
+      }
+
+      toastStock.style.opacity = '1';
+      setTimeout(() => (toastStock.style.opacity = '0'), 2600);
+    });
+
+    // ─── Modal Mouvement de Stock ───
+    const mvModal = document.getElementById('js-modal-mouvement')!;
+    let mvType: 'entree' | 'casse' | 'correction' = 'entree';
+    let mvVariantId = '';
+
+    function refreshMvVariantLabel() {
+      const sel = document.getElementById('mv-variant') as HTMLSelectElement;
+      const products = store.getProducts();
+      const found = products.flatMap((p) => p.variants.map((v) => ({ p, v }))).find((x) => x.v.id === sel.value);
+      document.getElementById('mv-stock-actuel')!.textContent = found ? `${found.v.stock} unité(s) — ${found.p.nom} (${found.v.nom})` : '—';
+    }
+
+    function fillMvVariants() {
+      const sel = document.getElementById('mv-variant') as HTMLSelectElement;
+      sel.innerHTML = store.getProducts().flatMap((p) => p.variants.map((v) => `<option value="${v.id}">${p.nom} — ${v.nom} (stock : ${v.stock})</option>`)).join('');
+    }
+
+    function setMvType(t: 'entree' | 'casse' | 'correction') {
+      mvType = t;
+      document.querySelectorAll('.js-mv-type').forEach((b) => {
+        const btn = b as HTMLButtonElement;
+        const active = btn.dataset.mv === t;
+        btn.className = `js-mv-type px-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${active ? (t === 'entree' ? 'bg-emerald-500 text-slate-950 border border-emerald-500' : t === 'casse' ? 'bg-orange-500 text-slate-950 border border-orange-500' : 'bg-sky-500 text-white border border-sky-500') : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`;
+      });
+      document.getElementById('mv-qte-wrap')!.classList.toggle('hidden', t === 'correction');
+      document.getElementById('mv-nouveau-wrap')!.classList.toggle('hidden', t !== 'correction');
+    }
+
+    const openMv = (variantId?: string) => {
+      fillMvVariants();
+      if (variantId) (document.getElementById('mv-variant') as HTMLSelectElement).value = variantId;
+      document.getElementById('mv-erreur')!.classList.add('hidden');
+      (document.getElementById('mv-motif') as HTMLInputElement).value = '';
+      (document.getElementById('mv-qte') as HTMLInputElement).value = '';
+      (document.getElementById('mv-nouveau') as HTMLInputElement).value = '';
+      setMvType('entree');
+      refreshMvVariantLabel();
+      mvModal.classList.remove('hidden');
+    };
+    const closeMv = () => mvModal.classList.add('hidden');
+
+    document.getElementById('js-btn-mouvement')?.addEventListener('click', () => openMv());
+    document.getElementById('js-mv-close')?.addEventListener('click', closeMv);
+    document.getElementById('js-mv-cancel')?.addEventListener('click', closeMv);
+    mvModal.addEventListener('click', (e) => { if (e.target === mvModal) closeMv(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mvModal.classList.contains('hidden')) closeMv(); });
+    (document.getElementById('mv-variant') as HTMLSelectElement)?.addEventListener('change', refreshMvVariantLabel);
+    document.querySelectorAll('.js-mv-type').forEach((b) => b.addEventListener('click', () => setMvType((b as HTMLButtonElement).dataset.mv as any)));
+
+    document.getElementById('js-mv-submit')?.addEventListener('click', () => {
+      const variantId = (document.getElementById('mv-variant') as HTMLSelectElement).value;
+      const motif = (document.getElementById('mv-motif') as HTMLInputElement).value.trim();
+      const qte = Number((document.getElementById('mv-qte') as HTMLInputElement).value) || 0;
+      const nouveau = Number((document.getElementById('mv-nouveau') as HTMLInputElement).value);
+      const err = document.getElementById('mv-erreur')!;
+      const fail = (m: string) => { err.textContent = '❌ ' + m; err.classList.remove('hidden'); };
+
+      if (!motif) return fail('Le motif est obligatoire pour la traçabilité.');
+      const res = store.addManualStockMovement({
+        variantId,
+        type: mvType,
+        quantite: qte,
+        motif,
+        nouveauStock: mvType === 'correction' ? nouveau : undefined
+      });
+      if (!res.success) { err.textContent = '❌ ' + (res.error || 'Mouvement refusé.'); err.classList.remove('hidden'); return; }
+
+      closeMv();
+      toastStock.textContent = '✅ Mouvement enregistré — nouveau stock : ' + res.stock + ' unité(s). Tracé dans le journal d\'audit.';
+      toastStock.style.opacity = '1';
+      setTimeout(() => (toastStock.style.opacity = '0'), 3000);
+      renderStockTable();
+    });
+
+    // ─── Modal de confirmation professionnel réutilisable ───
+    type ConfirmOpts = { titre: string; message: string; confirmer?: string };
+    let confirmResolve: ((ok: boolean) => void) | null = null;
+
+    function confirmerAction({ titre, message, confirmer = 'Confirmer' }: ConfirmOpts): Promise<boolean> {
+      return new Promise((resolve) => {
+        confirmResolve = resolve;
+        document.getElementById('cf-titre')!.textContent = titre;
+        document.getElementById('cf-message')!.textContent = message;
+        const btn = document.getElementById('cf-valider') as HTMLButtonElement;
+        btn.textContent = confirmer;
+        document.getElementById('js-confirm-modal')!.classList.remove('hidden');
+      });
+    }
+    function fermerConfirm(ok: boolean) {
+      document.getElementById('js-confirm-modal')!.classList.add('hidden');
+      confirmResolve?.(ok);
+      confirmResolve = null;
+    }
+    document.getElementById('cf-annuler')?.addEventListener('click', () => fermerConfirm(false));
+    document.getElementById('cf-valider')?.addEventListener('click', () => fermerConfirm(true));
+    document.getElementById('js-confirm-modal')?.addEventListener('click', (e) => { if (e.target === document.getElementById('js-confirm-modal')) fermerConfirm(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('js-confirm-modal')!.classList.contains('hidden')) fermerConfirm(false); });
+
+    // ─── Édition / Suppression / Mouvement (délégation : la table est re-rendue) ───
+    document.getElementById('js-stock-table-body')?.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+      const editBtn = target.closest<HTMLButtonElement>('.js-edit-product');
+      if (editBtn) {
+        const p = store.getProducts().find((x) => x.id === editBtn.dataset.id);
+        if (p) openModal(p);
+        return;
+      }
+      const mvBtn = target.closest<HTMLButtonElement>('.js-mv-product');
+      if (mvBtn) {
+        openMv(mvBtn.dataset.id);
+        return;
+      }
+      const delBtn = target.closest<HTMLButtonElement>('.js-del-product');
+      if (delBtn) {
+        const nom = delBtn.dataset.nom || 'ce produit';
+        const ok = await confirmerAction({
+          titre: 'Supprimer ce produit ?',
+          message: `« ${nom} » sera définitivement retiré du catalogue, du POS et de la vitrine publique. Cette action est irréversible et sera tracée dans le journal d'audit.`,
+          confirmer: 'Oui, supprimer'
+        });
+        if (!ok) return;
+        store.saveProducts(store.getProducts().filter((x) => x.id !== delBtn.dataset.id));
+        toastStock.textContent = '🗑️ Produit « ' + nom + ' » supprimé.';
+        toastStock.style.opacity = '1';
+        setTimeout(() => (toastStock.style.opacity = '0'), 2600);
+      }
+    });
+  </script>
+</AdminLayout>

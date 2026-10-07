@@ -1,0 +1,4 @@
+{ "nom": "Créatine Monohydrate 500 g", "categorie": "nutrition", "prix": 14000, "disponibilite": "en-stock",
+  "description": "Créatine monohydrate micronisée pure à 99,9%, pour augmenter la force, la puissance et les performances en musculation.",
+  "caracteristiques": ["Pureté : 99,9%", "500 g = 100 portions × 5 g", "Sans arômes ni additifs", "Dissolution rapide"],
+  "images": ["/images/creatine.jpg"] }

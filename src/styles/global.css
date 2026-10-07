@@ -1,0 +1,273 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-xs: 400px;
+  --color-slate-950: #090d16;
+  --color-slate-900: #111827;
+  --color-slate-850: #192338;
+  --color-slate-800: #1f2937;
+  --color-slate-700: #374151;
+  --color-emerald-500: #10b981;
+  --color-emerald-400: #34d399;
+  --color-amber-400: #fbbf24;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Light Theme (default when html doesn't have .dark) */
+html:not(.dark) body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Dark Theme (when html has .dark) */
+html.dark body {
+  background-color: #090d16;
+  color: #f8fafc;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease-in-out, color 0.25s ease-in-out;
+}
+
+/* Theme-adaptable card utility class */
+.theme-card {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+.dark .theme-card {
+  background-color: #111827;
+  border-color: #1f2937;
+  color: #f8fafc;
+}
+
+/* Theme-adaptable header utility */
+.theme-header {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: #e2e8f0;
+}
+.dark .theme-header {
+  background-color: rgba(17, 24, 39, 0.95);
+  border-color: rgba(31, 41, 55, 0.8);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #090d16;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #1f2937;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #374151;
+}
+
+/* Animated Ambient Background for Admin & Modern Pages */
+@keyframes ambient-float-1 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(60px, -50px) scale(1.15) rotate(10deg);
+  }
+  66% {
+    transform: translate(-40px, 40px) scale(0.9) rotate(-10deg);
+  }
+}
+
+@keyframes ambient-float-2 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(-70px, 60px) scale(0.85) rotate(-15deg);
+  }
+  66% {
+    transform: translate(50px, -30px) scale(1.1) rotate(15deg);
+  }
+}
+
+@keyframes ambient-float-3 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(40px, 70px) scale(1.2);
+  }
+}
+
+.animate-ambient-1 {
+  animation: ambient-float-1 20s infinite ease-in-out;
+}
+.animate-ambient-2 {
+  animation: ambient-float-2 25s infinite ease-in-out;
+}
+.animate-ambient-3 {
+  animation: ambient-float-3 18s infinite ease-in-out;
+}
+
+/* Fond quadrillé discret qui s'estompe vers le bas (décor page d'accueil) */
+.bg-grid-fade {
+  background-image:
+    linear-gradient(to right, rgb(16 185 129 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(16 185 129 / 0.08) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 25%, transparent 78%);
+}
+.dark .bg-grid-fade {
+  background-image:
+    linear-gradient(to right, rgb(52 211 153 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(52 211 153 / 0.07) 1px, transparent 1px);
+}
+
+/* Mobile-first : le contenu respire au-dessus du bouton WhatsApp fixe + safe-area iOS */
+@layer utilities {
+  .pb-safe-wa {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+  .bottom-safe-wa {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .right-safe-wa {
+    right: calc(1.5rem + env(safe-area-inset-right));
+  }
+}
+
+@media (min-width: 640px) {
+  .pb-safe-wa {
+    padding-bottom: 0;
+  }
+}
+
+/* Fiches produit : sur mobile, la barre d'action sticky remplace le bouton WhatsApp flottant */
+html.has-sticky-cta .js-wa-fab {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html.has-sticky-cta .js-wa-fab {
+    display: inline-flex;
+  }
+}
+
+/* Accessibilité : on coupe les animations de décor si l'utilisateur le demande */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ambient-1,
+  .animate-ambient-2,
+  .animate-ambient-3 {
+    animation: none;
+  }
+}
+
+/* Apparition douce du contenu admin (entrée de page) */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+/* ─── Sidebar admin repliée (mode icônes seules) ─── */
+#js-admin-sidebar {
+  width: 18rem;
+  transition-property: transform, width;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-duration: 300ms;
+}
+@media (min-width: 1024px) {
+  #js-admin-sidebar { width: 16rem; }
+}
+html.admin-sidebar-collapsed #js-admin-sidebar,
+html.admin-sidebar-collapsed #js-admin-sidebar.lg\:w-64 { width: 4.75rem; }
+
+/* Masquer textes/libellés quand repliée */
+html.admin-sidebar-collapsed .js-sidebar-label,
+html.admin-sidebar-collapsed .js-sidebar-hide {
+  display: none !important;
+}
+html.admin-sidebar-collapsed #js-admin-sidebar { overflow: hidden; }
+html.admin-sidebar-collapsed #js-admin-sidebar nav { scrollbar-width: none; }
+html.admin-sidebar-collapsed #js-admin-sidebar nav::-webkit-scrollbar { display: none; }
+html.admin-sidebar-collapsed #js-admin-sidebar > div:last-child { padding-left: 8px; padding-right: 8px; }
+html.admin-sidebar-collapsed #js-admin-sidebar > div:first-child { justify-content: center; padding-left: 10px; padding-right: 10px; gap: 0; }
+html.admin-sidebar-collapsed #js-admin-sidebar > div:first-child img { display: none; }
+
+/* Items de nav centrés en mode icônes */
+html.admin-sidebar-collapsed #js-admin-sidebar nav a { justify-content: center; padding-left: 0; padding-right: 0; }
+html.admin-sidebar-collapsed #js-admin-sidebar nav a span.truncate { display: none !important; }
+html.admin-sidebar-collapsed #js-admin-sidebar nav ul,
+html.admin-sidebar-collapsed #js-admin-sidebar nav > div { margin-left: 0; margin-right: 0; }
+
+/* Tooltips en mode replié */
+.js-sidebar-tip { display: none; }
+html.admin-sidebar-collapsed .js-sidebar-tip {
+  display: block;
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.25);
+  z-index: 60;
+}
+html.admin-sidebar-collapsed nav a { position: relative; }
+html.admin-sidebar-collapsed nav a:hover .js-sidebar-tip,
+html.admin-sidebar-collapsed nav a:focus-visible .js-sidebar-tip { opacity: 1; }
+
+/* Contenu décalé : recalage largeur quand repliée */
+html.admin-sidebar-collapsed .admin-content { padding-left: 0; }
+@media (min-width: 1024px) {
+  html.admin-sidebar-collapsed .admin-content { padding-left: 4.75rem; }
+}
+
+/* Badge compteurs : réduit à un point en mode replié */
+html.admin-sidebar-collapsed .js-nav-badge { width: 8px; height: 8px; min-width: 8px; padding: 0; font-size: 0; }
+
+

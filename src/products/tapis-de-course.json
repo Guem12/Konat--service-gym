@@ -1,0 +1,4 @@
+{ "nom": "Tapis de course électrique", "categorie": "cardio", "prix": 450000, "disponibilite": "en-stock", "vedette": true,
+  "description": "Tapis de course électrique pliable, avec écran de suivi de la vitesse, du temps et des calories.",
+  "caracteristiques": ["Vitesse : 1 à 14 km/h", "Pliable pour le rangement", "Garantie : 1 an"],
+  "images": ["/images/tapis-de-course.jpg"] }

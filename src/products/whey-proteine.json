@@ -1,0 +1,4 @@
+{ "nom": "Whey Protéine 2 kg", "categorie": "nutrition", "prix": 28000, "disponibilite": "en-stock", "vedette": true,
+  "description": "Whey protéine concentrée de qualité premium, idéale pour la récupération musculaire après l'entraînement. Disponible en chocolat, vanille et fraise.",
+  "caracteristiques": ["Protéines : 80 g / 100 g", "2 kg = ≈ 66 portions", "Faible en glucides", "Saveurs : Chocolat, Vanille, Fraise"],
+  "images": ["/images/whey-proteine.jpg"] }

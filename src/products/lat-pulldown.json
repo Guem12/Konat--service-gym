@@ -1,0 +1,15 @@
+{
+  "nom": "Poulie haute / tirage vertical",
+  "categorie": "machines",
+  "prix": 300000,
+  "disponibilite": "sur-commande",
+  "description": "Machine de tirage pour développer le dos et les épaules, avec poulie haute et siège réglable.",
+  "caracteristiques": [
+    "Barre de tirage large incluse",
+    "Cuissardes de maintien réglables",
+    "Câble acier gainé"
+  ],
+  "images": [
+    "/images/lat-pulldown.jpg"
+  ]
+}

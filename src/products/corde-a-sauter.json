@@ -1,0 +1,4 @@
+{ "nom": "Corde à sauter", "categorie": "accessoires", "prix": 3000, "disponibilite": "en-stock",
+  "description": "Corde à sauter légère et réglable pour l'échauffement et le cardio.",
+  "caracteristiques": ["Longueur réglable", "Poignées antidérapantes"],
+  "images": ["/images/corde-a-sauter.jpg"] }

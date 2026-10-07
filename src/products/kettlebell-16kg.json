@@ -1,0 +1,4 @@
+{ "nom": "Kettlebell 16 kg", "categorie": "musculation", "prix": 30000, "disponibilite": "en-stock",
+  "description": "Kettlebell en fonte solide, parfait pour les balancés, Turkish get-up et exercices fonctionnels.",
+  "caracteristiques": ["Poids : 16 kg", "Matière : fonte brute", "Poignée large antidérapante", "Base plate anti-roulement"],
+  "images": ["/images/kettlebell-16kg.jpg"] }

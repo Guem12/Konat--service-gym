@@ -1,0 +1,15 @@
+{
+  "nom": "Sangles de tirage (lifting straps)",
+  "categorie": "accessoires",
+  "prix": 4500,
+  "disponibilite": "en-stock",
+  "description": "Sangles en coton renforcé qui soulagent la prise sur les tractions, rowing et soulevés de terre.",
+  "caracteristiques": [
+    "Paire de sangles",
+    "Coton renforcé",
+    "Boucle ajustable au poignet"
+  ],
+  "images": [
+    "/images/sangles-tirage.svg"
+  ]
+}

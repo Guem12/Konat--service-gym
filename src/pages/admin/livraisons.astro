@@ -1,0 +1,194 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout titre="Suivi des Livraisons Gratuites" activeTab="livraisons">
+  <div class="space-y-6">
+    <!-- Header Title -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 theme-card border p-5 rounded-2xl">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 inline-flex items-center justify-center text-sky-600 dark:text-sky-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1h4l3-3V9a1 1 0 00-1-1h-1m-2 8v2a1 1 0 11-2 0v-2h2zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          </span> Gestion & Suivi des Livraisons Gratuites (Bamako)
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Affectation des livreurs, bons de livraison PDF et enregistrement des encaissements sur le terrain.</p>
+      </div>
+      <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-400 font-bold">
+        <span class="inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Livraison Offerte au Client (0 FCFA sur Facture)
+        </span>
+      </div>
+    </div>
+
+    <!-- Kanban Board Grid: 4 Columns -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- Col 1: À préparer -->
+      <div class="theme-card border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> À Préparer
+          </h2>
+          <span id="cnt-a-preparer" class="px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-400 text-xs font-bold">0</span>
+        </div>
+        <div id="col-a-preparer" class="space-y-3 min-h-[300px]"></div>
+      </div>
+
+      <!-- Col 2: En cours -->
+      <div class="theme-card border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-xs font-black uppercase text-blue-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> En Cours de Livraison
+          </h2>
+          <span id="cnt-en-cours" class="px-2 py-0.5 rounded-full bg-blue-400/10 text-blue-400 text-xs font-bold">0</span>
+        </div>
+        <div id="col-en-cours" class="space-y-3 min-h-[300px]"></div>
+      </div>
+
+      <!-- Col 3: Livrées -->
+      <div class="theme-card border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-xs font-black uppercase text-emerald-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> Livrées
+          </h2>
+          <span id="cnt-livree" class="px-2 py-0.5 rounded-full bg-emerald-400/10 text-emerald-400 text-xs font-bold">0</span>
+        </div>
+        <div id="col-livree" class="space-y-3 min-h-[300px]"></div>
+      </div>
+
+      <!-- Col 4: Échec / Reportée -->
+      <div class="theme-card border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+          <h2 class="text-xs font-black uppercase text-red-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.5 0l-7.1 12.25A2 2 0 005 19z"/></svg> Échec / Reportée
+          </h2>
+          <span id="cnt-echec" class="px-2 py-0.5 rounded-full bg-red-400/10 text-red-400 text-xs font-bold">0</span>
+        </div>
+        <div id="col-echec" class="space-y-3 min-h-[300px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { store } from '../../lib/store';
+    import { generateDeliveryNotePDF } from '../../lib/pdf';
+    import type { Delivery } from '../../lib/types';
+
+    function renderDeliveries() {
+      const deliveries = store.getDeliveries();
+
+      const colAPreparer = document.getElementById('col-a-preparer')!;
+      const colEnCours = document.getElementById('col-en-cours')!;
+      const colLivree = document.getElementById('col-livree')!;
+      const colEchec = document.getElementById('col-echec')!;
+
+      colAPreparer.innerHTML = '';
+      colEnCours.innerHTML = '';
+      colLivree.innerHTML = '';
+      colEchec.innerHTML = '';
+
+      let c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+
+      deliveries.forEach((d) => {
+        const cardHtml = `
+          <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2 hover:border-slate-300 dark:hover:border-slate-700 transition shadow">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-lime-400">${d.numeroFacture}</span>
+              <span class="text-[10px] text-slate-400">${d.dateSouhaitee}</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">${d.nomClient}</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">📞 ${d.telephoneClient}</div>
+              <div class="text-[11px] text-slate-400 mt-1">📍 <b>${d.quartier}</b> - ${d.adresse}</div>
+              ${d.pointRepere ? `<div class="text-[10px] text-slate-500 italic">Repère: ${d.pointRepere}</div>` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Livreur:</span>
+                <b class="text-slate-700 dark:text-slate-200">${d.livreur}</b>
+                <button data-id="${d.id}" class="js-assign-livreur text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Affecter un livreur">✏️</button>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Créneau:</span>
+                <span class="text-slate-300 font-mono">${d.creneau}</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1 text-[11px]">
+              <button data-id="${d.id}" class="js-btn-print-bon px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold">
+                📄 Bon PDF
+              </button>
+              
+              <select data-id="${d.id}" class="js-change-status bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-1 text-slate-900 dark:text-white font-semibold text-[10px]">
+                <option value="a_preparer" ${d.statut === 'a_preparer' ? 'selected' : ''}>À préparer</option>
+                <option value="en_cours" ${d.statut === 'en_cours' ? 'selected' : ''}>En cours</option>
+                <option value="livree" ${d.statut === 'livree' ? 'selected' : ''}>Livrée</option>
+                <option value="echec" ${d.statut === 'echec' ? 'selected' : ''}>Échec</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+        if (d.statut === 'a_preparer') {
+          colAPreparer.innerHTML += cardHtml;
+          c1++;
+        } else if (d.statut === 'en_cours') {
+          colEnCours.innerHTML += cardHtml;
+          c2++;
+        } else if (d.statut === 'livree') {
+          colLivree.innerHTML += cardHtml;
+          c3++;
+        } else {
+          colEchec.innerHTML += cardHtml;
+          c4++;
+        }
+      });
+
+      document.getElementById('cnt-a-preparer')!.textContent = String(c1);
+      document.getElementById('cnt-en-cours')!.textContent = String(c2);
+      document.getElementById('cnt-livree')!.textContent = String(c3);
+      document.getElementById('cnt-echec')!.textContent = String(c4);
+
+      // Affectation livreur
+      document.querySelectorAll('.js-assign-livreur').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = (e.currentTarget as HTMLElement).dataset.id!;
+          const d = deliveries.find((item) => item.id === id);
+          if (!d) return;
+          const nom = prompt(`Affecter un livreur à la livraison ${d.numeroFacture} :`, d.livreur === 'À attribuer' ? '' : d.livreur);
+          if (nom === null) return;
+          if (!nom.trim()) { alert('Le nom du livreur ne peut pas être vide.'); return; }
+          store.updateDelivery(id, { livreur: nom.trim() });
+        });
+      });
+
+      // Print Bon de livraison handlers
+      document.querySelectorAll('.js-btn-print-bon').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = (e.currentTarget as HTMLElement).dataset.id!;
+          const d = deliveries.find((item) => item.id === id);
+          if (d) generateDeliveryNotePDF(d);
+        });
+      });
+
+      // Status change handlers
+      document.querySelectorAll('.js-change-status').forEach((select) => {
+        select.addEventListener('change', (e) => {
+          const target = e.currentTarget as HTMLSelectElement;
+          const id = target.dataset.id!;
+          const newStatus = target.value as any;
+          store.updateDelivery(id, { statut: newStatus });
+          renderDeliveries();
+        });
+      });
+    }
+
+    renderDeliveries();
+
+    document.addEventListener('admin:data-changed', renderDeliveries);
+  </script>
+</AdminLayout>

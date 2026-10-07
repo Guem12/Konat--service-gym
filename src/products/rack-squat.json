@@ -1,0 +1,4 @@
+{ "nom": "Rack squat / Power rack", "categorie": "bancs", "prix": 180000, "disponibilite": "sur-commande",
+  "description": "Power rack en acier robuste avec barres de sécurité réglables, idéal pour le squat, le développé couché et le rowing barre.",
+  "caracteristiques": ["Charge max : 500 kg", "Hauteur : 210 cm", "Barres de sécurité réglables", "Compatible barre olympique", "Garantie : 2 ans"],
+  "images": ["/images/rack-squat.svg"] }

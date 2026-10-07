@@ -1,0 +1,15 @@
+{
+  "nom": "Pupitre à biceps (preacher curl)",
+  "categorie": "bancs",
+  "prix": 60000,
+  "disponibilite": "sur-commande",
+  "description": "Pupitre incliné qui isole le biceps pendant les curls, utilisable avec une barre EZ ou des haltères.",
+  "caracteristiques": [
+    "Appui-bras rembourré",
+    "Assise réglable en hauteur",
+    "Structure acier"
+  ],
+  "images": [
+    "/images/pupitre-biceps.svg"
+  ]
+}

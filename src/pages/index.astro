@@ -1,0 +1,246 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { site, categories } from '../config';
+import { produits } from '../lib/products';
+import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
+
+const vedettes = produits.filter((p) => p.vedette).slice(0, 4);
+
+const etapesLivraison = [
+  ['1. Choisissez vos produits', 'Parcourez le catalogue et ajoutez vos haltères, disques, bancs ou machines à votre panier.'],
+  ['2. Envoi sur WhatsApp', 'Cliquez sur "Envoyer ma commande". Notre message pré-rédigé s\'ouvre directement sur WhatsApp.'],
+  ['3. Confirmation de la Boutique', 'Le propriétaire vérifie le stock disponible et confirme votre numéro de facture, l\'adresse de livraison et le délai.'],
+  [`4. Paiement Orange Money (${site.orangeMoney}) ou Espèces`, `Effectuez le règlement ou l'acompte au numéro officiel Orange Money ${site.orangeMoney}, ou convenez d'un paiement à la livraison.`],
+  ['5. Livraison Gratuite & Reçu', 'Notre livreur vous dépose votre matériel à domicile avec votre bon de livraison et facture PDF sous garantie.']
+];
+
+const questionsFaq = [
+  ["La livraison est-elle vraiment 100% gratuite à Bamako ?", `Oui ! La livraison est intégralement gratuite à Bamako et dans les zones environnantes. Aucun supplément ou frais caché n'est ajouté à votre facture.`],
+  ["Comment s'effectue le règlement par Orange Money ?", `Le paiement s'effectue sur le numéro Orange Money officiel de la boutique (${site.orangeMoney}) après confirmation de la disponibilité de votre matériel sur WhatsApp. Notre système vérifie la référence unique de transaction Orange Money avant l'expédition.`],
+  ["Est-il possible de payer un acompte pour les grosses machines ?", `Oui, pour les appareils volumineux (stations de musculation, tapis de course), vous pouvez verser un acompte à la commande, puis régler le solde à la livraison auprès de notre livreur.`],
+  ["Quelle est la durée de garantie sur le matériel de gym ?", `Tous nos appareils de musculation et de cardio bénéficient d'une garantie commerciale de 6 à 24 mois. Une fiche de garantie avec numéro de série est remise à la livraison.`],
+  ["Le montage des machines est-il inclus à la livraison ?", `Oui ! Pour les stations de musculation et les tapis de course, l'assemblage et le montage sur place par notre technicien à Bamako sont offerts sans frais supplémentaires.`],
+  ["Que faire si un produit est affiché \"Épuisé\" ?", `Si un article est momentanément en rupture, cliquez sur "Demander le réapprovisionnement sur WhatsApp". Nous vous indiquerons la date de la prochaine livraison fournisseur.`],
+  ["Puis-je annuler ou échanger un article après réception ?", `Les retours et échanges sont acceptés sous 7 jours à condition que l'équipement n'ait subi aucune détérioration et soit retourné avec sa facture d'origine.`]
+];
+---
+<Layout titre={site.nom} description={`Matériel de gym à ${site.ville} : haltères, bancs, machines, cardio. Livraison gratuite. Commandez facilement sur WhatsApp.`}>
+  <div class="relative isolate">
+
+  <!-- ═══════════ DÉCOR GRAPHIQUE ANIMÉ EN ARRIÈRE-PLAN ═══════════ -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <!-- Halos lumineux flottants -->
+    <div class="animate-ambient-1 absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-emerald-400/20 dark:bg-emerald-500/15 blur-3xl"></div>
+    <div class="animate-ambient-2 absolute top-[30%] -right-40 w-[26rem] h-[26rem] rounded-full bg-teal-400/15 dark:bg-emerald-400/10 blur-3xl"></div>
+    <div class="animate-ambient-3 absolute bottom-[10%] left-[15%] w-[22rem] h-[22rem] rounded-full bg-amber-300/15 dark:bg-amber-500/10 blur-3xl"></div>
+
+    <!-- Grille technique estompée -->
+    <div class="bg-grid-fade absolute inset-x-0 top-0 h-[60rem]"></div>
+
+    <!-- Pictogrammes fitness flottants -->
+    <svg class="animate-ambient-2 absolute top-40 left-[6%] w-24 h-24 sm:w-32 sm:h-32 text-emerald-500/15 dark:text-emerald-400/10 -rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round">
+      <path d="M6.5 5.5v13M3.5 8.5v7M17.5 5.5v13M20.5 8.5v7M6.5 12h11" />
+    </svg>
+    <svg class="animate-ambient-1 absolute top-[38%] right-[8%] w-20 h-20 sm:w-28 sm:h-28 text-emerald-500/15 dark:text-emerald-400/10 rotate-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.5 4.5h5M12 4.5c-4 0-7 3-7 7a7 7 0 0 0 14 0c0-4-3-7-7-7z" />
+      <path d="M9 13.5c1-1.5 2-1.5 3 0s2 1.5 3 0" />
+    </svg>
+    <svg class="animate-ambient-3 absolute top-[62%] left-[4%] w-16 h-16 sm:w-24 sm:h-24 text-teal-500/15 dark:text-emerald-400/10 rotate-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.5 12h4l2.5-6 4.5 12 2.5-6h5.5" />
+    </svg>
+    <svg class="animate-ambient-2 absolute bottom-[6%] right-[12%] w-16 h-16 sm:w-20 sm:h-20 text-amber-500/15 dark:text-amber-400/10 -rotate-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3c2 2.5 5 5 5 9a5 5 0 0 1-10 0c0-1.6.6-3 1.5-4.3.4 1.1 1.2 1.8 2.5 1.8-.8-2-.2-4.5 1-6.5z" />
+    </svg>
+  </div>
+
+  <!-- 1. HERO SECTION -->
+  <section class="relative py-10 sm:py-16">
+    <div class="grid gap-12 lg:grid-cols-12 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+          <span>⚡</span> Le Spécialiste Gym & Fitness à Bamako
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
+          Équipement Pro <span class="text-emerald-500 dark:text-emerald-400">Livré Gratuitement</span> Chez Vous.
+        </h1>
+        <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+          Haltères, disques de fonte, bancs inclinables, tapis de course et machines multi-fonctions. Payez par Orange Money ou à la livraison à Bamako.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="/catalogue/" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm tracking-wide transition shadow-xl shadow-emerald-500/20 active:scale-95 flex items-center gap-2">
+            <span>🏋️‍♂️</span> Explorer le Catalogue
+          </a>
+          <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-black text-sm tracking-wide transition border border-slate-200 dark:border-slate-700 active:scale-95 flex items-center gap-2 shadow-sm">
+            <span>💬</span> Discuter sur WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 relative">
+        <div class="relative rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3 shadow-xl dark:shadow-2xl group overflow-hidden">
+          <img src="/images/station-musculation.jpg" alt="Station Multi-Gym Konaté Service" width="800" height="600" class="rounded-2xl w-full h-80 sm:h-96 object-cover" fetchpriority="high" />
+          <div class="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-white/90 dark:bg-[#090d16]/90 backdrop-blur border border-slate-200 dark:border-slate-800 text-xs flex items-center justify-between shadow-lg">
+            <div>
+              <div class="font-black text-slate-900 dark:text-white text-sm">Station Multi-Gym Titan 100 kg</div>
+              <div class="text-emerald-600 dark:text-emerald-400 font-mono font-bold mt-0.5">650 000 FCFA • En Stock à Bamako</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-[10px] uppercase border border-emerald-500/30">Vedette</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PRODUITS EN VEDETTE -->
+  <section class="py-12">
+    <div class="flex items-end justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-black text-slate-900 dark:text-white">Produits en Vedette</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sélection des articles les plus demandés à Bamako.</p>
+      </div>
+      <a href="/catalogue/" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Accéder au catalogue complet →</a>
+    </div>
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {vedettes.map((p) => <ProductCard p={p} />)}
+    </div>
+  </section>
+
+  <!-- 3. LIVRAISON & PAIEMENT -->
+  <section id="livraison-paiement" class="py-16 scroll-mt-20">
+    <div class="space-y-8">
+      <div class="space-y-3 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mx-auto">
+          <span>🚚</span> Simple, Rapide & Gratuit
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">
+          Livraison & Paiement
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto text-center">
+          Commandez en 5 étapes simples : de la sélection du matériel jusqu'à la livraison gratuite à votre domicile à Bamako.
+        </p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {etapesLivraison.map(([titre, texte], i) => (
+          <div class="relative rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 space-y-2 shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-black font-mono text-sm flex items-center justify-center">
+              {i + 1}
+            </div>
+            <h3 class="text-sm font-black text-slate-900 dark:text-white leading-snug">{titre}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{texte}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/25 p-5 text-center space-y-1">
+          <div class="text-2xl">🍊</div>
+          <div class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Orange Money</div>
+          <div class="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400">{site.orangeMoney}</div>
+        </div>
+        <div class="rounded-2xl bg-gradient-to-br from-amber-500/10 to-transparent border border-amber-500/25 p-5 text-center space-y-1">
+          <div class="text-2xl">💵</div>
+          <div class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Espèces acceptées</div>
+          <div class="text-sm font-bold text-slate-600 dark:text-slate-300">À la livraison ou en boutique</div>
+        </div>
+        <div class="rounded-2xl bg-gradient-to-br from-teal-500/10 to-transparent border border-teal-500/25 p-5 text-center space-y-1">
+          <div class="text-2xl">🚚</div>
+          <div class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Livraison gratuite</div>
+          <div class="text-sm font-bold text-slate-600 dark:text-slate-300">{site.zoneLivraison} • {site.delaiLivraison}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SECTION CONTACT & ADRESSE -->
+  <section id="contact" class="py-16 scroll-mt-20">
+    <div class="max-w-3xl mx-auto space-y-10">
+      <div class="space-y-3 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mx-auto">
+          <span>📍</span> Équipe & Boutique à Bamako
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">
+          Contactez Notre Boutique
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto text-center">
+          Une équipe réactive disponible pour répondre à vos questions sur le matériel de gym, la disponibilité et la livraison à Bamako.
+        </p>
+      </div>
+
+      <!-- WhatsApp Card -->
+      <div class="bg-gradient-to-r from-slate-100 via-slate-50 to-slate-100 dark:from-[#111827] dark:via-[#192338] dark:to-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 space-y-5 shadow-xl dark:shadow-2xl flex flex-col items-center justify-center text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-3xl font-black flex items-center justify-center border border-emerald-500/20">
+          💬
+        </div>
+        <div class="space-y-2 max-w-md mx-auto">
+          <h3 class="text-2xl font-black text-slate-900 dark:text-white text-center">Discuter directement sur WhatsApp</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed text-center">
+            Notre canal privilégié. Nous vous assistons instantanément pour le choix de votre équipement, la vérification du stock et la livraison.
+          </p>
+        </div>
+        <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-xl shadow-emerald-500/20 active:scale-95">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg>
+          <span>Ouvrir la Discussion WhatsApp ({site.whatsapp})</span>
+        </a>
+      </div>
+
+      <!-- Info Grid Cards -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
+          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">📍 Adresse Boutique</div>
+          <div class="text-base font-bold text-slate-900 dark:text-white text-center">{site.adresse}</div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
+          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">🕒 Horaires d'Ouverture</div>
+          <div class="text-base font-bold text-slate-900 dark:text-white text-center">{site.horaires}</div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
+          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">📞 Ligne Téléphonique</div>
+          <div class="text-base font-bold text-center font-mono">
+            <a class="hover:underline text-emerald-600 dark:text-emerald-400" href={`tel:${site.telephone.replace(/\s/g, '')}`}>{site.telephone}</a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
+          <div class="font-black text-amber-600 dark:text-amber-400 text-xs uppercase tracking-wider">🍊 Orange Money Officiel</div>
+          <div class="text-base font-black text-amber-600 dark:text-amber-400 font-mono tracking-wider text-center">{site.orangeMoney}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SECTION QUESTIONS (FAQ) -->
+  <section id="faq" class="py-16 scroll-mt-20">
+    <div class="max-w-3xl mx-auto space-y-8">
+      <div class="space-y-3 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mx-auto">
+          <span>❓</span> Réponses Instantanées
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">
+          Questions Fréquentes (FAQ)
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto text-center">
+          Toutes les réponses concernant la garantie, la livraison, le montage et le paiement Orange Money.
+        </p>
+      </div>
+
+      <div class="space-y-3 text-left">
+        {questionsFaq.map(([q, r]) => (
+          <details class="group rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 transition duration-200 shadow-sm">
+            <summary class="cursor-pointer font-extrabold text-slate-900 dark:text-white text-sm sm:text-base flex items-center justify-between group-open:text-emerald-600 dark:group-open:text-emerald-400">
+              <span>{q}</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-mono text-xl group-open:rotate-45 transition-transform">+</span>
+            </summary>
+            <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pt-3">{r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  </div>
+</Layout>

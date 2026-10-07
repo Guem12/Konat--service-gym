@@ -1,0 +1,4 @@
+{ "nom": "Rameur à câble", "categorie": "cardio", "prix": 280000, "disponibilite": "sur-commande",
+  "description": "Rameur à câble résistance réglable, travaille 86% des muscles du corps. Silencieux et pliable pour un rangement facile à domicile.",
+  "caracteristiques": ["8 niveaux de résistance", "Écran LCD : temps, distance, calories", "Pliable pour le rangement", "Charge max utilisateur : 120 kg", "Garantie : 1 an"],
+  "images": ["/images/rameur.jpg"] }

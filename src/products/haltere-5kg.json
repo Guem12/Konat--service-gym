@@ -1,0 +1,15 @@
+{
+  "nom": "Haltère 5 kg (la paire)",
+  "categorie": "musculation",
+  "prix": 14000,
+  "disponibilite": "en-stock",
+  "description": "Paire d'haltères hexagonaux en fonte revêtue de caoutchouc, idéale pour débuter ou pour les exercices d'épaules et de bras.",
+  "caracteristiques": [
+    "Poids : 2 × 5 kg",
+    "Revêtement caoutchouc anti-roulement",
+    "Poignée chromée moletée"
+  ],
+  "images": [
+    "/images/haltere-5kg.jpg"
+  ]
+}
