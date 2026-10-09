@@ -1,4 +1,17 @@
-{ "nom": "Shaker de sport 700 ml", "categorie": "nutrition", "prix": 4500, "disponibilite": "en-stock",
+{
+  "nom": "Shaker de sport 700 ml",
+  "categorie": "accessoires",
+  "prix": 4500,
+  "disponibilite": "en-stock",
   "description": "Shaker de sport robuste avec bille de mélange en métal pour une texture lisse. Graduation précise et couvercle étanche.",
-  "caracteristiques": ["Capacité : 700 ml", "Bille de mélange inox incluse", "Couvercle étanche", "Graduation intégrée", "Sans BPA"],
-  "images": ["/images/shaker-sport.jpg"] }
+  "caracteristiques": [
+    "Capacité : 700 ml",
+    "Bille de mélange inox incluse",
+    "Couvercle étanche",
+    "Graduation intégrée",
+    "Sans BPA"
+  ],
+  "images": [
+    "/images/shaker-sport.jpg"
+  ]
+}

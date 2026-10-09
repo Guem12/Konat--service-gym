@@ -1,4 +1,4 @@
 { "nom": "Gants de musculation", "categorie": "accessoires", "prix": 8500, "disponibilite": "en-stock",
   "description": "Gants de musculation en cuir synthétique avec protection de la paume et soutien du poignet. Améliore la prise en main et protège la peau.",
   "caracteristiques": ["Cuir synthétique renforcé", "Soutien poignet intégré", "Tailles S, M, L, XL", "Doigts ouverts pour la sensibilité"],
-  "images": ["/images/gants-musculation.svg"] }
+  "images": ["/images/gants-musculation.jpg"] }

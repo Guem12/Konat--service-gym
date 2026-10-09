@@ -1,0 +1,89 @@
+/**
+ * /api/admin/employees — CRUD des comptes employés (persisté dans Netlify Blobs).
+ *
+ * GET  → liste des employés (sans mots de passe)
+ * POST → ajouter ou mettre à jour un employé  { action: 'upsert', employee: {...}, password?: string }
+ * POST → supprimer un employé                  { action: 'delete', id: string }
+ */
+export const prerender = false;
+
+import type { APIRoute } from 'astro';
+import {
+  lireDonnees,
+  ecrireDonnees,
+  jetonDepuisEnTete,
+  jetonValide,
+  roleDepuisJeton,
+  CLES,
+  MOT_DE_PASSE_EMPLOYE_DEFAUT
+} from '../../../lib/server-data';
+
+type EmpEntry = { id: string; nom: string; email: string; actif: boolean; restrictions: string[] };
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+  });
+
+/** Vérifie que le cookie appartient bien au propriétaire. */
+function assertProprietaire(request: Request): boolean {
+  const jeton = jetonDepuisEnTete(request);
+  return jetonValide(jeton) && roleDepuisJeton(jeton) === 'proprietaire';
+}
+
+export const GET: APIRoute = async ({ request }) => {
+  if (!assertProprietaire(request)) return json({ ok: false, error: 'Non autorisé.' }, 403);
+  const donnees = await lireDonnees();
+  const employees = ((donnees[CLES.EMPLOYEES] as EmpEntry[] | undefined) ?? []).map(({ id, nom, email, actif, restrictions }) => ({ id, nom, email, actif, restrictions }));
+  return json({ ok: true, employees });
+};
+
+export const POST: APIRoute = async ({ request }) => {
+  if (!assertProprietaire(request)) return json({ ok: false, error: 'Non autorisé.' }, 403);
+
+  let body: { action?: string; employee?: Partial<EmpEntry>; password?: string; id?: string };
+  try { body = await request.json(); } catch { return json({ ok: false, error: 'Corps invalide.' }, 400); }
+
+  const donnees = await lireDonnees();
+  let employees: EmpEntry[] = (donnees[CLES.EMPLOYEES] as EmpEntry[] | undefined) ?? [];
+  let pwdMap: Record<string, string> = (donnees[CLES.EMPLOYEES_PASSWORDS] as Record<string, string> | undefined) ?? {};
+
+  if (body.action === 'upsert') {
+    const emp = body.employee;
+    if (!emp?.nom || !emp?.email) return json({ ok: false, error: 'Nom et email obligatoires.' }, 400);
+
+    // Vérifier unicité email (sauf pour la mise à jour de l'employé lui-même)
+    const emailNorm = emp.email.trim().toLowerCase();
+    const doublon = employees.find((e) => e.email.toLowerCase() === emailNorm && e.id !== emp.id);
+    if (doublon) return json({ ok: false, error: `L'adresse email ${emp.email} est déjà utilisée par un autre employé.` }, 409);
+
+    if (emp.id && employees.find((e) => e.id === emp.id)) {
+      // Mise à jour
+      employees = employees.map((e) =>
+        e.id === emp.id
+          ? { ...e, nom: emp.nom!, email: emp.email!, actif: emp.actif ?? e.actif, restrictions: emp.restrictions ?? e.restrictions }
+          : e
+      );
+      if (body.password) pwdMap[emp.id] = body.password;
+    } else {
+      // Création
+      const newId = 'emp-' + Date.now();
+      employees.push({ id: newId, nom: emp.nom!, email: emp.email!, actif: emp.actif ?? true, restrictions: emp.restrictions ?? ['sauvegarde', 'depenses', 'profil'] });
+      pwdMap[newId] = body.password || MOT_DE_PASSE_EMPLOYE_DEFAUT;
+    }
+
+    await ecrireDonnees({ [CLES.EMPLOYEES]: employees, [CLES.EMPLOYEES_PASSWORDS]: pwdMap }, [CLES.EMPLOYEES, CLES.EMPLOYEES_PASSWORDS]);
+    return json({ ok: true, employees });
+  }
+
+  if (body.action === 'delete') {
+    if (!body.id) return json({ ok: false, error: 'ID requis.' }, 400);
+    employees = employees.filter((e) => e.id !== body.id);
+    delete pwdMap[body.id!];
+    await ecrireDonnees({ [CLES.EMPLOYEES]: employees, [CLES.EMPLOYEES_PASSWORDS]: pwdMap }, [CLES.EMPLOYEES, CLES.EMPLOYEES_PASSWORDS]);
+    return json({ ok: true, employees });
+  }
+
+  return json({ ok: false, error: 'Action inconnue.' }, 400);
+};

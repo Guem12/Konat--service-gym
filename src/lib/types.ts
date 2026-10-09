@@ -1,4 +1,12 @@
-export type CategoryId = 'musculation' | 'bancs' | 'machines' | 'cardio' | 'accessoires';
+export type CategoryId =
+  | 'musculation'
+  | 'bancs'
+  | 'machines'
+  | 'cardio'
+  | 'poids'
+  | 'accessoires'
+  | 'textile'
+  | 'nutrition';
 
 export interface Category {
   id: CategoryId;
@@ -163,7 +171,7 @@ export interface AuditLog {
 
 export interface AppNotification {
   id: string;
-  type: 'stock' | 'paiement' | 'livraison';
+  type: 'stock' | 'paiement' | 'livraison' | 'securite';
   titre: string;
   message: string;
   date: number;
@@ -187,3 +195,42 @@ export interface ReportMetrics {
   topProduits: { nom: string; quantite: number; ca: number }[];
   topCategories: { nom: string; ca: number }[];
 }
+
+// ─── Réception de commandes clientes (WhatsApp / téléphone / boutique) ───
+// Une commande cliente reçue n'a AUCUN effet sur le stock ni sur le Kanban :
+// ces effets ne surviennent qu'à la confirmation par le propriétaire (POS).
+export type CommandeClientCanal = 'whatsapp' | 'telephone' | 'boutique';
+export type CommandeClientStatut = 'recue' | 'confirmee' | 'refusee';
+
+export interface CommandeClientItem {
+  variantId: string;
+  produitNom: string;
+  variantNom: string;
+  quantite: number;
+  prixVente: number;
+  prixAchat: number;
+}
+
+export interface CommandeClient {
+  id: string;
+  date: string; // ISO
+  nomClient: string;
+  telephoneClient: string;
+  quartier?: string;
+  canal: CommandeClientCanal;
+  mode: OrderMode; // livraison (crée une entrée Kanban à la confirmation) | comptoir (retrait)
+  items: CommandeClientItem[];
+  notes?: string; // adresse / point de repère transmis à la livraison
+  statut: CommandeClientStatut;
+  motifRefus?: string;
+  orderId?: string; // rempli à la confirmation (vente créée)
+}
+
+export interface EmployeeProfile {
+  id: string;          // Identifiant unique de l'employé
+  nom: string;
+  email: string;
+  actif: boolean;
+  restrictions: string[]; // Liste des IDs de pages non autorisées
+}
+

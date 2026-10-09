@@ -38,6 +38,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { store } from '../../lib/store';
+    import { esc } from '../../lib/escape';
+
+    // Échappement HTML partagé (lib/escape.ts) — anti-XSS sur les données clients
 
     function renderClients() {
       const tbody = document.getElementById('js-clients-table')!;
@@ -52,9 +55,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         .map(
           (c) => `
         <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition">
-          <td class="p-3.5 font-bold text-slate-900 dark:text-white text-sm">${c.nom}</td>
-          <td class="p-3.5 font-mono text-lime-600 dark:text-lime-400 font-semibold">📞 ${c.telephone}</td>
-          <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">${c.quartier}</span> <span class="text-slate-400 text-[11px]">${c.pointRepere ? `(${c.pointRepere})` : ''}</span></td>
+          <td class="p-3.5 font-bold text-slate-900 dark:text-white text-sm">${esc(c.nom)}</td>
+          <td class="p-3.5 font-mono text-lime-600 dark:text-lime-400 font-semibold">${esc(c.telephone)}</td>
+          <td class="p-3.5"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">${esc(c.quartier)}</span> <span class="text-slate-400 text-[11px]">${c.pointRepere ? `(${esc(c.pointRepere)})` : ''}</span></td>
           <td class="p-3.5 text-right font-mono font-bold text-slate-900 dark:text-white text-sm">${c.totalAchats.toLocaleString('fr-FR')} FCFA</td>
           <td class="p-3.5 text-center text-slate-400 font-mono">${new Date(c.createdAt).toLocaleDateString('fr-FR')}</td>
         </tr>

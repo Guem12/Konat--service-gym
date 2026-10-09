@@ -1,0 +1,918 @@
+{
+  "konate_admin_brute_v1": {
+    "echecs": 0,
+    "dernierEchec": 0,
+    "blocageJusqua": 0,
+    "email": "admin@konate-service.ml"
+  },
+  "versions": {
+    "konate_products_v2": "2026-10-09T22:27:58.367Z",
+    "konate_orders_v2": "2026-10-09T22:24:44.995Z",
+    "konate_deliveries_v2": "2026-10-09T22:29:41.772Z",
+    "konate_customers_v2": "2026-10-09T22:24:44.995Z",
+    "konate_suppliers_v2": "2026-10-09T01:52:38.254Z",
+    "konate_stock_movements_v2": "2026-10-09T22:27:58.367Z",
+    "konate_audit_logs_v2": "2026-10-09T22:35:55.333Z",
+    "konate_notifs_read_at_v2": "2026-10-09T01:52:38.254Z",
+    "konate_profil_v2": "2026-10-09T10:49:13.266Z",
+    "konate_admin_pwd_v2": "2026-10-09T01:52:38.254Z",
+    "konate_employe_pwd_v2": "2026-10-09T21:12:50.024Z",
+    "konate_employe_profil_v2": "2026-10-09T21:12:50.024Z",
+    "konate_employees_v3": "2026-10-09T22:35:55.333Z",
+    "konate_employe_pwd_v2_map": "2026-10-09T22:35:54.081Z",
+    "konate_depenses_v2": "2026-10-09T01:52:38.254Z",
+    "konate_commandes_clientes_v2": "2026-10-09T01:52:38.254Z",
+    "konate_admin_brute_v1": "2026-10-09T22:45:51.821Z"
+  },
+  "konate_products_v2": [
+    {
+      "id": "prod-1",
+      "slug": "haltere-10kg",
+      "nom": "Haltère 10 kg (la paire)",
+      "marque": "GymPro",
+      "categorieId": "musculation",
+      "prixVente": 25000,
+      "prixAchat": 16000,
+      "disponibilite": "en-stock",
+      "vedette": true,
+      "garantieMois": 6,
+      "photo": "/images/haltere-10kg.jpg",
+      "images": [
+        "/images/haltere-10kg.jpg"
+      ],
+      "description": "Paire d'haltères de 10 kg avec revêtement en caoutchouc résistant et prise moletée antidérapante.",
+      "caracteristiques": [
+        "Poids : 2 × 10 kg",
+        "Garantie : 6 mois",
+        "Revêtement d'absorption des chocs"
+      ],
+      "variants": [
+        {
+          "id": "var-1-1",
+          "productId": "prod-1",
+          "nom": "Paire 10 kg",
+          "sku": "HAL-10KG-PR",
+          "codeBarres": "6001002001",
+          "prixAchat": 16000,
+          "prixVente": 25000,
+          "stock": 13,
+          "seuilAlerte": 3
+        }
+      ],
+      "prix": 25000
+    },
+    {
+      "id": "prod-2",
+      "slug": "disques-20kg",
+      "nom": "Lot de 2 Disques 20 kg (Olympique 50 mm)",
+      "marque": "PowerFit",
+      "categorieId": "musculation",
+      "prixVente": 65000,
+      "prixAchat": 42000,
+      "disponibilite": "en-stock",
+      "vedette": true,
+      "garantieMois": 12,
+      "photo": "/images/disques-20kg.jpg",
+      "images": [
+        "/images/disques-20kg.jpg"
+      ],
+      "description": "Disques olympiques de 20 kg en acier fontes recouvertes de fonte haute densité, alésage 50 mm.",
+      "caracteristiques": [
+        "Poids : 2 × 20 kg (40 kg au total)",
+        "Alésage : 50 mm olympique",
+        "Garantie : 12 mois"
+      ],
+      "variants": [
+        {
+          "id": "var-2-1",
+          "productId": "prod-2",
+          "nom": "Lot 2x20kg Fonte",
+          "sku": "DISQ-20KG-OLYMP",
+          "codeBarres": "6001002002",
+          "prixAchat": 42000,
+          "prixVente": 65000,
+          "stock": 7,
+          "seuilAlerte": 2
+        }
+      ]
+    },
+    {
+      "id": "prod-3",
+      "slug": "banc-reglable",
+      "nom": "Banc de musculation inclinable / déclinable PRO",
+      "marque": "HeavyDuty",
+      "categorieId": "bancs",
+      "prixVente": 120000,
+      "prixAchat": 78000,
+      "disponibilite": "en-stock",
+      "vedette": true,
+      "garantieMois": 12,
+      "photo": "/images/banc-reglable.jpg",
+      "images": [
+        "/images/banc-reglable.jpg"
+      ],
+      "description": "Banc de musculation professionnel multi-positions avec 7 réglages d'dossier et 3 réglages d'assise.",
+      "caracteristiques": [
+        "Charge max : 350 kg",
+        "7 angles d'inclinaison",
+        "Garantie : 12 mois",
+        "Mousse haute densité"
+      ],
+      "variants": [
+        {
+          "id": "var-3-1",
+          "productId": "prod-3",
+          "nom": "Noir Mat Standard",
+          "sku": "BANC-INCL-PRO",
+          "codeBarres": "6001002003",
+          "prixAchat": 78000,
+          "prixVente": 120000,
+          "stock": 21,
+          "seuilAlerte": 2
+        }
+      ]
+    },
+    {
+      "id": "prod-4",
+      "slug": "station-musculation",
+      "nom": "Station de musculation complète Multi-Gym 100 kg",
+      "marque": "TitanFitness",
+      "categorieId": "machines",
+      "prixVente": 650000,
+      "prixAchat": 420000,
+      "disponibilite": "sur-commande",
+      "vedette": true,
+      "garantieMois": 24,
+      "photo": "/images/station-musculation.jpg",
+      "images": [
+        "/images/station-musculation.jpg"
+      ],
+      "description": "Appareil de musculation multifonctions avec colonne de poids de 100 kg incluse. Développé couché, tirage haut/bas, leg extension et butterfly.",
+      "caracteristiques": [
+        "Poids d'entraînement : 100 kg",
+        "Structure acier tubulaire 60x60 mm",
+        "Garantie : 24 mois",
+        "Montage offert à Bamako"
+      ],
+      "variants": [
+        {
+          "id": "var-4-1",
+          "productId": "prod-4",
+          "nom": "Station Complète 100kg",
+          "sku": "STATION-MULTI-100",
+          "codeBarres": "6001002004",
+          "prixAchat": 420000,
+          "prixVente": 650000,
+          "stock": 2,
+          "seuilAlerte": 1
+        }
+      ]
+    },
+    {
+      "id": "prod-5",
+      "slug": "tapis-de-course",
+      "nom": "Tapis de course électrique connecté 3.5 HP",
+      "marque": "NordicRunner",
+      "categorieId": "cardio",
+      "prixVente": 450000,
+      "prixAchat": 310000,
+      "disponibilite": "en-stock",
+      "vedette": true,
+      "garantieMois": 12,
+      "photo": "/images/tapis-de-course.jpg",
+      "images": [
+        "/images/tapis-de-course.jpg"
+      ],
+      "description": "Tapis de course pliable haut de gamme avec moteur 3.5 HP, écran LCD 10\", inclinaison automatique 15% et amortisseurs de foulée.",
+      "caracteristiques": [
+        "Moteur : 3.5 HP continu",
+        "Vitesse : 1 à 18 km/h",
+        "Inclinaison automatique 15%",
+        "Garantie : 12 mois"
+      ],
+      "variants": [
+        {
+          "id": "var-5-1",
+          "productId": "prod-5",
+          "nom": "Modèle 3.5HP Pliable",
+          "sku": "TAPIS-RUN-35HP",
+          "codeBarres": "6001002005",
+          "prixAchat": 310000,
+          "prixVente": 450000,
+          "stock": 3,
+          "seuilAlerte": 1
+        }
+      ]
+    },
+    {
+      "id": "prod-6",
+      "slug": "velo-spinning",
+      "nom": "Vélo de Spinning Pro Roue d'inertie 20 kg",
+      "marque": "RiderPro",
+      "categorieId": "cardio",
+      "prixVente": 220000,
+      "prixAchat": 145000,
+      "disponibilite": "en-stock",
+      "vedette": false,
+      "garantieMois": 12,
+      "photo": "/images/velo-spinning.jpg",
+      "images": [
+        "/images/velo-spinning.jpg"
+      ],
+      "description": "Vélo de biking professionnel avec roue d'inertie lourde de 20 kg, transmission par courroie silencieuse et résistance micrométrique.",
+      "caracteristiques": [
+        "Rolle d'inertie : 20 kg",
+        "Transmission courroie ultra silencieuse",
+        "Écran cardiaque et calories",
+        "Garantie : 12 mois"
+      ],
+      "variants": [
+        {
+          "id": "var-6-1",
+          "productId": "prod-6",
+          "nom": "Inertie 20kg Noir/Jaune",
+          "sku": "VELO-SPIN-20KG",
+          "codeBarres": "6001002006",
+          "prixAchat": 145000,
+          "prixVente": 220000,
+          "stock": 4,
+          "seuilAlerte": 1
+        }
+      ]
+    },
+    {
+      "id": "prod-7",
+      "slug": "corde-a-sauter",
+      "nom": "Corde à sauter de vitesse réglable avec roulements",
+      "marque": "SpeedFlex",
+      "categorieId": "accessoires",
+      "prixVente": 7500,
+      "prixAchat": 3500,
+      "disponibilite": "en-stock",
+      "vedette": false,
+      "garantieMois": 3,
+      "photo": "/images/corde-a-sauter.jpg",
+      "images": [
+        "/images/corde-a-sauter.jpg"
+      ],
+      "description": "Corde à sauter haute vitesse avec poignées en aluminium moleté et roulements à billes en acier inoxydable.",
+      "caracteristiques": [
+        "Câble acier gainé 3 mètres",
+        "Roulements à billes 360°",
+        "Longueur ajustable"
+      ],
+      "variants": [
+        {
+          "id": "var-7-1",
+          "productId": "prod-7",
+          "nom": "Câble Noir 3m",
+          "sku": "CORDE-SPEED-BK",
+          "codeBarres": "6001002007",
+          "prixAchat": 3500,
+          "prixVente": 7500,
+          "stock": 25,
+          "seuilAlerte": 5
+        }
+      ]
+    },
+    {
+      "id": "prod-8",
+      "slug": "tapis-de-sol",
+      "nom": "Tapis de sol antidérapant Fitness 15 mm",
+      "marque": "ComfortMat",
+      "categorieId": "accessoires",
+      "prixVente": 15000,
+      "prixAchat": 8000,
+      "disponibilite": "en-stock",
+      "vedette": false,
+      "garantieMois": 3,
+      "photo": "/images/tapis-de-sol.jpg",
+      "images": [
+        "/images/tapis-de-sol.jpg"
+      ],
+      "description": "Tapis d'exercice épais 15 mm NBR haute densité avec sangle de transport incluse. Idéal pour étirements, abdos et yoga.",
+      "caracteristiques": [
+        "Épaisseur : 15 mm grand confort",
+        "Matière NBR écologique haute densité",
+        "Sangle de transport offerte"
+      ],
+      "variants": [
+        {
+          "id": "var-8-1",
+          "productId": "prod-8",
+          "nom": "Bleu Nuit 15mm",
+          "sku": "TAPIS-MAT-15MM",
+          "codeBarres": "6001002008",
+          "prixAchat": 8000,
+          "prixVente": 15000,
+          "stock": 18,
+          "seuilAlerte": 4
+        }
+      ]
+    },
+    {
+      "id": "p-1791584818430",
+      "nom": "Haltère 70KG",
+      "marque": "gympro",
+      "slug": "haltere-70kg",
+      "categorieId": "musculation",
+      "description": "Haltère 70KG",
+      "photo": "/images/placeholder.svg",
+      "images": [
+        "/images/placeholder.svg"
+      ],
+      "prixVente": 380000,
+      "prixAchat": 1020000,
+      "disponibilite": "en-stock",
+      "garantieMois": 0,
+      "variants": [
+        {
+          "id": "v-1791584818430",
+          "productId": "p-1791584818430",
+          "nom": "70KG",
+          "sku": "HALTERE7-8430",
+          "codeBarres": "60584818430",
+          "prixAchat": 1020000,
+          "prixVente": 380000,
+          "stock": 7,
+          "seuilAlerte": 4
+        }
+      ]
+    }
+  ],
+  "konate_orders_v2": [
+    {
+      "nomClient": "Client Comptoir",
+      "telephoneClient": "",
+      "canal": "comptoir",
+      "mode": "comptoir",
+      "remise": 0,
+      "tva": 0,
+      "sousTotal": 90000,
+      "total": 90000,
+      "montantPaye": 90000,
+      "soldeDu": 0,
+      "statut": "payee",
+      "items": [
+        {
+          "id": "item-1791584683768-0",
+          "orderId": "",
+          "variantId": "var-1-1",
+          "produitNom": "Haltère 10 kg (la paire)",
+          "variantNom": "Paire 10 kg",
+          "quantite": 1,
+          "prixVente": 25000,
+          "prixAchat": 16000
+        },
+        {
+          "id": "item-1791584683768-1",
+          "orderId": "",
+          "variantId": "var-2-1",
+          "produitNom": "Lot de 2 Disques 20 kg (Olympique 50 mm)",
+          "variantNom": "Lot 2x20kg Fonte",
+          "quantite": 1,
+          "prixVente": 65000,
+          "prixAchat": 42000
+        }
+      ],
+      "payments": [
+        {
+          "id": "pay-1791584683768",
+          "orderId": "",
+          "mode": "especes",
+          "montant": 90000,
+          "date": "2026-10-09T22:24:43.768Z",
+          "confirme": true
+        }
+      ],
+      "id": "ord-1791584683770",
+      "numeroFacture": "FACT-2026-004",
+      "date": "2026-10-09T22:24:43.770Z"
+    },
+    {
+      "id": "ord-1001",
+      "numeroFacture": "FACT-2026-001",
+      "date": "2026-10-02T11:20:00Z",
+      "customerId": "cust-1",
+      "nomClient": "Adama Traoré",
+      "telephoneClient": "22376123456",
+      "canal": "whatsapp",
+      "mode": "livraison",
+      "remise": 0,
+      "tva": 0,
+      "sousTotal": 770000,
+      "total": 770000,
+      "montantPaye": 770000,
+      "soldeDu": 0,
+      "statut": "payee",
+      "deliveryId": "del-1001",
+      "notes": "Commande WhatsApp livrée à ACI 2000 avec réfaction Orange Money",
+      "items": [
+        {
+          "id": "item-1",
+          "orderId": "ord-1001",
+          "variantId": "var-3-1",
+          "produitNom": "Banc de musculation inclinable / déclinable PRO",
+          "variantNom": "Noir Mat Standard",
+          "quantite": 1,
+          "prixVente": 120000,
+          "prixAchat": 78000
+        },
+        {
+          "id": "item-2",
+          "orderId": "ord-1001",
+          "variantId": "var-4-1",
+          "produitNom": "Station de musculation complète Multi-Gym 100 kg",
+          "variantNom": "Station Complète 100kg",
+          "quantite": 1,
+          "prixVente": 650000,
+          "prixAchat": 420000,
+          "numeroSerie": "TITAN-2026-8891"
+        }
+      ],
+      "payments": [
+        {
+          "id": "pay-1",
+          "orderId": "ord-1001",
+          "mode": "orange_money",
+          "montant": 770000,
+          "date": "2026-10-02T11:25:00Z",
+          "referenceOm": "OM20261002.9941.A",
+          "confirme": true,
+          "notes": "Confirmé sur compte OM boutique"
+        }
+      ]
+    },
+    {
+      "id": "ord-1002",
+      "numeroFacture": "FACT-2026-002",
+      "date": "2026-10-03T15:10:00Z",
+      "customerId": "cust-4",
+      "nomClient": "Oumar Sidibé",
+      "telephoneClient": "22379445566",
+      "canal": "comptoir",
+      "mode": "livraison",
+      "remise": 0,
+      "tva": 0,
+      "sousTotal": 650000,
+      "total": 650000,
+      "montantPaye": 300000,
+      "soldeDu": 350000,
+      "statut": "partiellement_payee",
+      "deliveryId": "del-1002",
+      "notes": "Acompte versé au comptoir, solde à la livraison",
+      "items": [
+        {
+          "id": "item-3",
+          "orderId": "ord-1002",
+          "variantId": "var-4-1",
+          "produitNom": "Station de musculation complète Multi-Gym 100 kg",
+          "variantNom": "Station Complète 100kg",
+          "quantite": 1,
+          "prixVente": 650000,
+          "prixAchat": 420000,
+          "numeroSerie": "TITAN-2026-9002"
+        }
+      ],
+      "payments": [
+        {
+          "id": "pay-2",
+          "orderId": "ord-1002",
+          "mode": "especes",
+          "montant": 300000,
+          "date": "2026-10-03T15:10:00Z",
+          "confirme": true,
+          "notes": "Acompte espèces comptoir"
+        }
+      ]
+    },
+    {
+      "id": "ord-1003",
+      "numeroFacture": "FACT-2026-003",
+      "date": "2026-10-04T09:45:00Z",
+      "customerId": "cust-2",
+      "nomClient": "Fatoumata Coulibaly",
+      "telephoneClient": "22366987654",
+      "canal": "whatsapp",
+      "mode": "livraison",
+      "remise": 5000,
+      "tva": 0,
+      "sousTotal": 145000,
+      "total": 140000,
+      "montantPaye": 0,
+      "soldeDu": 140000,
+      "statut": "en_attente_paiement",
+      "deliveryId": "del-1003",
+      "notes": "Vente WhatsApp en attente de validation Orange Money",
+      "items": [
+        {
+          "id": "item-4",
+          "orderId": "ord-1003",
+          "variantId": "var-2-1",
+          "produitNom": "Lot de 2 Disques 20 kg (Olympique 50 mm)",
+          "variantNom": "Lot 2x20kg Fonte",
+          "quantite": 1,
+          "prixVente": 65000,
+          "prixAchat": 42000
+        },
+        {
+          "id": "item-5",
+          "orderId": "ord-1003",
+          "variantId": "var-1-1",
+          "produitNom": "Haltère 10 kg (la paire)",
+          "variantNom": "Paire 10 kg",
+          "quantite": 1,
+          "prixVente": 25000,
+          "prixAchat": 16000
+        },
+        {
+          "id": "item-6",
+          "orderId": "ord-1003",
+          "variantId": "var-8-1",
+          "produitNom": "Tapis de sol antidérapant Fitness 15 mm",
+          "variantNom": "Bleu Nuit 15mm",
+          "quantite": 1,
+          "prixVente": 15000,
+          "prixAchat": 8000
+        }
+      ],
+      "payments": []
+    }
+  ],
+  "konate_deliveries_v2": [
+    {
+      "id": "del-1001",
+      "orderId": "ord-1001",
+      "numeroFacture": "FACT-2026-001",
+      "nomClient": "Adama Traoré",
+      "telephoneClient": "22376123456",
+      "adresse": "Rue 14, Immeuble BMS",
+      "quartier": "ACI 2000",
+      "pointRepere": "Face à la banque BMS",
+      "creneau": "14h00 - 17h00",
+      "dateSouhaitee": "2026-10-02",
+      "livreur": "Moussa Keïta",
+      "statut": "en_cours",
+      "dateRemise": "2026-10-02T16:10:00Z",
+      "montantEncaisse": 0,
+      "coutLivraison": 2500
+    },
+    {
+      "id": "del-1002",
+      "orderId": "ord-1002",
+      "numeroFacture": "FACT-2026-002",
+      "nomClient": "Oumar Sidibé",
+      "telephoneClient": "22379445566",
+      "adresse": "Rue 24, Porte 112",
+      "quartier": "Hippodrome",
+      "pointRepere": "Près du terrain de foot",
+      "creneau": "10h00 - 13h00",
+      "dateSouhaitee": "2026-10-04",
+      "livreur": "Ibrahim Sangaré",
+      "statut": "en_cours",
+      "montantEncaisse": 0,
+      "coutLivraison": 3000
+    },
+    {
+      "id": "del-1003",
+      "orderId": "ord-1003",
+      "numeroFacture": "FACT-2026-003",
+      "nomClient": "Fatoumata Coulibaly",
+      "telephoneClient": "22366987654",
+      "adresse": "Avenue du 22 Septembre",
+      "quartier": "Badalabougou",
+      "pointRepere": "Face au Palais de la Culture",
+      "creneau": "15h00 - 18h00",
+      "dateSouhaitee": "2026-10-05",
+      "livreur": "À attribuer",
+      "statut": "a_preparer"
+    }
+  ],
+  "konate_customers_v2": [
+    {
+      "id": "cust-1791584683771",
+      "nom": "Client Comptoir",
+      "telephone": "",
+      "quartier": "Bamako",
+      "pointRepere": "",
+      "totalAchats": 90000,
+      "createdAt": "2026-10-09T22:24:43.770Z"
+    },
+    {
+      "id": "cust-1",
+      "nom": "Moussa Traoré",
+      "telephone": "22376123456",
+      "quartier": "ACI 2000",
+      "pointRepere": "Près de l'Immeuble BMS",
+      "totalAchats": 770000,
+      "createdAt": "2026-09-15T10:00:00Z"
+    },
+    {
+      "id": "cust-2",
+      "nom": "Fatoumata Coulibaly",
+      "telephone": "22366987654",
+      "quartier": "Badalabougou",
+      "pointRepere": "Face au Palais de la Culture",
+      "totalAchats": 145000,
+      "createdAt": "2026-09-20T14:30:00Z"
+    },
+    {
+      "id": "cust-3",
+      "nom": "Bakary Diarra",
+      "telephone": "22370112233",
+      "quartier": "Hamdallaye ACI",
+      "pointRepere": "À côté de la station Shell",
+      "totalAchats": 25000,
+      "createdAt": "2026-09-28T09:15:00Z"
+    },
+    {
+      "id": "cust-4",
+      "nom": "Oumar Sidibé",
+      "telephone": "22379445566",
+      "quartier": "Hippodrome",
+      "pointRepere": "Rue 24, Porte 112",
+      "totalAchats": 650000,
+      "createdAt": "2026-10-01T16:00:00Z"
+    }
+  ],
+  "konate_suppliers_v2": [
+    {
+      "id": "sup-1",
+      "nom": "Sahel Gym Imports SARL",
+      "telephone": "+223 20 22 33 44",
+      "email": "contact@sahelgym.ml",
+      "adresse": "Zone Industrielle Sotuba, Bamako",
+      "produitsFournis": [
+        "Tapis de course",
+        "Vélos spinning",
+        "Stations musculation"
+      ]
+    },
+    {
+      "id": "sup-2",
+      "nom": "Afrique Fitness Equipements",
+      "telephone": "+223 76 50 40 30",
+      "email": "commercial@afriquefitness.com",
+      "adresse": "Quartier du Fleuve, Bamako",
+      "produitsFournis": [
+        "Haltères",
+        "Disques de fonte",
+        "Bancs"
+      ]
+    }
+  ],
+  "konate_stock_movements_v2": [
+    {
+      "id": "mov-1791584877139-var-3-1",
+      "variantId": "var-3-1",
+      "produitNom": "Banc de musculation inclinable / déclinable PRO",
+      "variantNom": "Noir Mat Standard",
+      "type": "entree",
+      "quantite": 16,
+      "date": "2026-10-09T22:27:57.139Z",
+      "motif": "[ENTRÉE] Receptio canada arrivage (stock + 16 : 5 → 21)",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "mov-1791584683770-var-2-1",
+      "variantId": "var-2-1",
+      "produitNom": "Lot de 2 Disques 20 kg (Olympique 50 mm)",
+      "variantNom": "Lot 2x20kg Fonte",
+      "type": "vente",
+      "quantite": 1,
+      "date": "2026-10-09T22:24:43.770Z",
+      "motif": "Vente FACT-2026-004",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "mov-1791584683770-var-1-1",
+      "variantId": "var-1-1",
+      "produitNom": "Haltère 10 kg (la paire)",
+      "variantNom": "Paire 10 kg",
+      "type": "vente",
+      "quantite": 1,
+      "date": "2026-10-09T22:24:43.770Z",
+      "motif": "Vente FACT-2026-004",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "mov-1",
+      "variantId": "var-1-1",
+      "produitNom": "Haltère 10 kg (la paire)",
+      "variantNom": "Paire 10 kg",
+      "type": "entree",
+      "quantite": 20,
+      "date": "2026-09-10T08:00:00Z",
+      "motif": "Livraison Fournisseur Afrique Fitness",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "mov-2",
+      "variantId": "var-3-1",
+      "produitNom": "Banc de musculation inclinable / déclinable PRO",
+      "variantNom": "Noir Mat Standard",
+      "type": "vente",
+      "quantite": 1,
+      "date": "2026-10-02T11:20:00Z",
+      "motif": "Vente FACT-2026-001",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "mov-3",
+      "variantId": "var-4-1",
+      "produitNom": "Station de musculation complète Multi-Gym 100 kg",
+      "variantNom": "Station Complète 100kg",
+      "type": "vente",
+      "quantite": 1,
+      "date": "2026-10-02T11:20:00Z",
+      "motif": "Vente FACT-2026-001",
+      "utilisateur": "Propriétaire (Admin)"
+    }
+  ],
+  "konate_audit_logs_v2": [
+    {
+      "id": "audit-1791585353846",
+      "action": "MOT_DE_PASSE_EMPLOYE",
+      "details": "Mot de passe de l'employé modifié.",
+      "date": "2026-10-09T22:35:53.846Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791585353846",
+      "action": "MISE_A_JOUR_EMPLOYE",
+      "details": "Compte employé « Moussa Koné » mis à jour.",
+      "date": "2026-10-09T22:35:53.846Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791584980525",
+      "action": "MAJ_LIVRAISON",
+      "details": "Livraison FACT-2026-001 mise à jour (statut: en_cours, livreur: Moussa Keïta)",
+      "date": "2026-10-09T22:29:40.525Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791584877140",
+      "action": "MOUVEMENT_STOCK",
+      "details": "ENTRÉE de stock — Banc de musculation inclinable / déclinable PRO (Noir Mat Standard) : 5 → 21 unité(s). Motif : Receptio canada arrivage",
+      "date": "2026-10-09T22:27:57.140Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791584683771",
+      "action": "CREATION_VENTE",
+      "details": "Vente FACT-2026-004 créée (90000 FCFA, canal: comptoir)",
+      "date": "2026-10-09T22:24:43.771Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580416708",
+      "action": "MISE_A_JOUR_EMPLOYE",
+      "details": "Compte employé et restrictions d'accès mis à jour.",
+      "date": "2026-10-09T21:13:36.708Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580416708",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T21:13:36.708Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580410119",
+      "action": "MISE_A_JOUR_EMPLOYE",
+      "details": "Compte employé et restrictions d'accès mis à jour.",
+      "date": "2026-10-09T21:13:30.119Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580410119",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T21:13:30.119Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580403085",
+      "action": "MISE_A_JOUR_EMPLOYE",
+      "details": "Compte employé et restrictions d'accès mis à jour.",
+      "date": "2026-10-09T21:13:23.085Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580403085",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T21:13:23.085Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580365678",
+      "action": "MOT_DE_PASSE_EMPLOYE",
+      "details": "Mot de passe du compte employé modifié.",
+      "date": "2026-10-09T21:12:45.678Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580365678",
+      "action": "MISE_A_JOUR_EMPLOYE",
+      "details": "Compte employé et restrictions d'accès mis à jour.",
+      "date": "2026-10-09T21:12:45.678Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791580365678",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T21:12:45.678Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791542952031",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T10:49:12.031Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791542870075",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T10:47:50.075Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791508127367",
+      "action": "SECURITE_PIN",
+      "details": "Code PIN 2FA administrateur modifié depuis la page profil.",
+      "date": "2026-10-09T01:08:47.368Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1791508127366",
+      "action": "MISE_A_JOUR_PROFIL",
+      "details": "Paramètres du profil administrateur et coordonnées boutique mis à jour.",
+      "date": "2026-10-09T01:08:47.366Z",
+      "utilisateur": "Propriétaire (Admin)"
+    },
+    {
+      "id": "audit-1",
+      "action": "CONNEXION_2FA_SUCCES",
+      "details": "Connexion réussie du propriétaire avec validation TOTP 2FA.",
+      "date": "2026-10-04T08:00:00Z",
+      "utilisateur": "Propriétaire"
+    },
+    {
+      "id": "audit-2",
+      "action": "VALIDATION_VENTE",
+      "details": "Vente FACT-2026-001 validée pour un montant de 770 000 FCFA.",
+      "date": "2026-10-02T11:20:00Z",
+      "utilisateur": "Propriétaire"
+    }
+  ],
+  "konate_notifs_read_at_v2": 0,
+  "konate_profil_v2": {
+    "nom": "Aliou Konaté",
+    "role": "Fondateur & Gérant Principal",
+    "email": "admin@konate-service.ml",
+    "telephone": "+223 82 44 58 07",
+    "boutiqueNom": "Konaté Service",
+    "orangeMoney": "82 44 58 07",
+    "adresse": "Bamako, Banankabougou",
+    "horaires": "Lundi au samedi : 8h00 – 19h00"
+  },
+  "konate_admin_pwd_v2": "Konate2026!Gym",
+  "konate_employe_pwd_v2": "Konate2026!Gym",
+  "konate_employe_profil_v2": {
+    "nom": "Moussa Koné",
+    "email": "employe@konate-service.ml",
+    "actif": true,
+    "restrictions": [
+      "sauvegarde",
+      "depenses",
+      "profil",
+      "audit"
+    ]
+  },
+  "konate_employees_v3": [
+    {
+      "id": "emp-1",
+      "nom": "Moussa Koné",
+      "email": "moussakone@gmail.com",
+      "actif": true,
+      "restrictions": [
+        "sauvegarde",
+        "depenses",
+        "profil",
+        "audit"
+      ]
+    }
+  ],
+  "konate_employe_pwd_v2_map": {
+    "emp-1791585354080": "12345678"
+  },
+  "konate_depenses_v2": [],
+  "konate_commandes_clientes_v2": [],
+  "updatedAt": "2026-10-09T22:45:51.821Z"
+}

@@ -1,11 +1,30 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { categories } from '../../config';
 ---
 
 <AdminLayout titre="Point de Vente (POS / Caisse)" activeTab="pos">
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100dvh-112px)] lg:min-h-[620px]">
     <!-- Left Section: Catalogue Search & Products Grid (Cols 1-7) -->
     <div class="lg:col-span-7 flex flex-col space-y-4 lg:h-full lg:overflow-hidden">
+      <!-- Réception de commandes clientes (WhatsApp / téléphone / boutique) -->
+      <div class="theme-card border rounded-2xl overflow-hidden shrink-0">
+        <div class="flex items-center justify-between gap-2 p-3">
+          <button id="js-btn-toggle-reception" type="button" aria-expanded="false" aria-controls="js-reception-body" class="flex items-center gap-2 min-w-0 text-left cursor-pointer group">
+            <span class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/25 inline-flex items-center justify-center text-sky-500 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white whitespace-nowrap">Commandes clients reçues</span>
+            <span id="js-reception-count" class="hidden px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 dark:text-sky-400 text-[11px] font-black">0</span>
+            <svg id="js-reception-chevron" class="w-4 h-4 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <button id="js-btn-new-commande" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-[11px] font-black transition cursor-pointer whitespace-nowrap">+ Nouvelle commande</button>
+        </div>
+        <div id="js-reception-body" class="hidden border-t border-slate-200 dark:border-slate-800">
+          <div id="js-reception-list" class="max-h-72 overflow-y-auto p-3 space-y-2"></div>
+        </div>
+      </div>
+
       <!-- Search & Filters Bar -->
       <div class="theme-card border p-4 rounded-2xl flex flex-col sm:flex-row items-center gap-3">
         <div class="relative w-full">
@@ -17,9 +36,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <select id="js-cat-select" aria-label="Filtrer par catégorie"
             class="w-full appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-8 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-lime-400/50 cursor-pointer">
             <option value="all">🏷️ Toutes catégories</option>
-            <option value="musculation">💪 Musculation</option>
-            <option value="machines">⚙️ Machines</option>
-            <option value="cardio">🏃 Cardio</option>
+            {categories.map((c) => <option value={c.id}>{c.icone} {c.nom}</option>)}
           </select>
           <svg class="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
         </label>
@@ -57,8 +74,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <div>
             <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Mode de Remise</label>
             <select id="js-order-mode" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-semibold focus:outline-none">
-              <option value="comptoir">🛍️ Retrait Comptoir</option>
-              <option value="livraison">🚚 Livraison Gratuite</option>
+              <option value="comptoir">Retrait Comptoir</option>
+              <option value="livraison">Livraison Gratuite</option>
             </select>
           </div>
         </div>
@@ -148,19 +165,439 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
   </div>
 
+  <!-- Modal de confirmation professionnel (validation / impression) -->
+  <div id="js-pos-confirm" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
+      <div class="p-6 text-center">
+        <div id="js-cf-icon" class="mx-auto w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 inline-flex items-center justify-center text-emerald-500 mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3 id="js-cf-titre" class="text-base font-black text-slate-900 dark:text-white">Confirmer la vente</h3>
+        <p id="js-cf-message" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="flex gap-2 px-6 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
+        <button id="js-cf-annuler" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Ticket Thermique</button>
+        <button id="js-cf-valider" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition cursor-pointer">Facture PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal : enregistrer une commande cliente reçue -->
+  <div id="js-cc-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-black text-slate-900 dark:text-white">📥 Enregistrer une commande client reçue</h3>
+        <button id="js-cc-close" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-black cursor-pointer" aria-label="Fermer">✕</button>
+      </div>
+      <div class="p-4 space-y-3 max-h-[65vh] overflow-y-auto text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1" for="js-cc-nom">Nom du client *</label>
+            <input id="js-cc-nom" type="text" placeholder="Ex: Moussa Traoré" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1" for="js-cc-tel">N° WhatsApp / Tél *</label>
+            <input id="js-cc-tel" type="text" placeholder="Ex: 76 77 12 34" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1" for="js-cc-quartier">Quartier</label>
+            <input id="js-cc-quartier" type="text" placeholder="Ex: ACI 2000" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1" for="js-cc-canal">Canal</label>
+            <select id="js-cc-canal" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-slate-900 dark:text-white cursor-pointer">
+              <option value="whatsapp">💬 WhatsApp</option>
+              <option value="telephone">📞 Téléphone</option>
+              <option value="boutique">🏬 Boutique</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1" for="js-cc-mode">Mode</label>
+            <select id="js-cc-mode" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-slate-900 dark:text-white cursor-pointer">
+              <option value="livraison">🚚 Livraison</option>
+              <option value="comptoir">🏠 Retrait</option>
+            </select>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
+          <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1">Articles demandés *</label>
+          <div class="flex gap-1.5">
+            <select id="js-cc-produit" class="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-slate-900 dark:text-white cursor-pointer"></select>
+            <input id="js-cc-qte" type="number" min="1" value="1" aria-label="Quantité" class="w-16 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-slate-900 dark:text-white text-center font-mono" />
+            <button id="js-cc-add-item" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-lime-400 hover:bg-lime-300 text-slate-950 text-[11px] font-black transition cursor-pointer">+ Ajouter</button>
+          </div>
+          <div id="js-cc-items" class="space-y-1.5 mt-2"></div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-500 dark:text-slate-400 mb-1" for="js-cc-notes">Adresse de livraison / notes</label>
+          <textarea id="js-cc-notes" rows="2" placeholder="Ex: Rue 384, porte 12, près de la pharmacie" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-200 dark:border-slate-800 text-sm font-black text-slate-900 dark:text-white">
+          <span>Total commande :</span>
+          <span id="js-cc-total" class="font-mono text-lime-600 dark:text-lime-400">0 FCFA</span>
+        </div>
+      </div>
+      <div class="flex gap-2 px-4 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
+        <button id="js-cc-annuler" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+        <button id="js-cc-save" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-black transition cursor-pointer">Enregistrer la commande</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal : refuser une commande cliente (motif obligatoire) -->
+  <div id="js-refus-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
+      <div class="p-5 text-center">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/25 inline-flex items-center justify-center text-red-500 mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </div>
+        <h3 class="text-base font-black text-slate-900 dark:text-white">Refuser cette commande ?</h3>
+        <p id="js-refus-message" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="px-5 pb-4 space-y-2">
+        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase" for="js-refus-motif">Motif du refus *</label>
+        <input id="js-refus-motif" type="text" placeholder="Ex: Prix non convenu" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white text-xs" />
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-motif="Rupture de stock" class="js-refus-chip px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Rupture de stock</button>
+          <button type="button" data-motif="Prix non convenu" class="js-refus-chip px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Prix non convenu</button>
+          <button type="button" data-motif="Client injoignable" class="js-refus-chip px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">Client injoignable</button>
+        </div>
+      </div>
+      <div class="flex gap-2 px-5 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
+        <button id="js-refus-annuler" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+        <button id="js-refus-confirmer" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-black transition cursor-pointer">Refuser la commande</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="js-pos-toast" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-all duration-300 bg-emerald-500 text-slate-950"></div>
+
   <script>
     import { store } from '../../lib/store';
     import { printThermalReceipt, generateInvoicePDF } from '../../lib/pdf';
-    import type { Product, OrderItem } from '../../lib/types';
+    import { esc } from '../../lib/escape';
+    import type { OrderItem, CommandeClient, CommandeClientItem } from '../../lib/types';
 
     let cart: { variantId: string; produitNom: string; variantNom: string; prixVente: number; prixAchat: number; quantite: number }[] = [];
     let selectedPayMode: 'especes' | 'orange_money' | 'acompte' = 'especes';
     let currentCategory = 'all';
 
+    // ─── Toast + confirmation professionnel (remplace alert/confirm natifs) ───
+    function posToast(msg: string, ok = true) {
+      const t = document.getElementById('js-pos-toast')!;
+      t.textContent = msg;
+      t.style.backgroundColor = ok ? '#10b981' : '#ef4444';
+      t.style.color = ok ? '#0f172a' : '#fff';
+      t.style.opacity = '1';
+      clearTimeout((t as any)._t);
+      (t as any)._t = setTimeout(() => (t.style.opacity = '0'), 2800);
+    }
+    type PosConfirm = { titre: string; message: string; choixA?: string; choixB?: string };
+    let posConfirmResolve: ((choix: 'a' | 'b' | null) => void) | null = null;
+    function posConfirm({ titre, message, choixA = 'Facture PDF', choixB = 'Continuer' }: PosConfirm): Promise<'a' | 'b' | null> {
+      return new Promise((resolve) => {
+        posConfirmResolve = resolve;
+        (document.getElementById('js-cf-titre') as HTMLElement).textContent = titre;
+        (document.getElementById('js-cf-message') as HTMLElement).textContent = message;
+        document.getElementById('js-cf-annuler')!.textContent = choixB;
+        document.getElementById('js-cf-valider')!.textContent = choixA;
+        document.getElementById('js-pos-confirm')!.classList.remove('hidden');
+      });
+    }
+    function posConfirmClose(v: 'a' | 'b' | null) {
+      document.getElementById('js-pos-confirm')!.classList.add('hidden');
+      posConfirmResolve?.(v);
+      posConfirmResolve = null;
+    }
+    document.getElementById('js-cf-annuler')?.addEventListener('click', () => posConfirmClose('b'));
+    document.getElementById('js-cf-valider')?.addEventListener('click', () => posConfirmClose('a'));
+    document.getElementById('js-pos-confirm')?.addEventListener('click', (e) => { if (e.target === document.getElementById('js-pos-confirm')) posConfirmClose(null); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('js-pos-confirm')!.classList.contains('hidden')) posConfirmClose(null); });
+
+    // ─── Réception de commandes clientes (confirm → stock + Kanban ; refuse → motif obligatoire) ───
+    let ccItems: CommandeClientItem[] = [];
+    let refusTargetId: string | null = null;
+    let receptionTouched = false;
+
+    function stockOfVariant(variantId: string): number {
+      for (const p of store.getProducts()) {
+        const v = p.variants.find((x) => x.id === variantId);
+        if (v) return v.stock;
+      }
+      return 0;
+    }
+
+    function totalCC(items: CommandeClientItem[]): number {
+      return items.reduce((a, it) => a + it.prixVente * it.quantite, 0);
+    }
+
+    function setReceptionOpen(open: boolean) {
+      const body = document.getElementById('js-reception-body');
+      const chevron = document.getElementById('js-reception-chevron');
+      const btn = document.getElementById('js-btn-toggle-reception');
+      if (!body || !chevron || !btn) return;
+      body.classList.toggle('hidden', !open);
+      chevron.style.transform = open ? 'rotate(180deg)' : '';
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    function renderReception() {
+      const listEl = document.getElementById('js-reception-list');
+      const countEl = document.getElementById('js-reception-count');
+      if (!listEl || !countEl) return;
+      const commandes = store.getCommandesClientes().filter((c) => c.statut === 'recue');
+
+      if (!receptionTouched) setReceptionOpen(commandes.length > 0);
+
+      if (commandes.length === 0) {
+        countEl.classList.add('hidden');
+        countEl.classList.remove('inline-flex');
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 dark:text-slate-400 italic">Aucune commande cliente en attente. Enregistrez les demandes reçues sur WhatsApp ou par téléphone avec « + Nouvelle commande ».</div>`;
+        return;
+      }
+
+      countEl.textContent = String(commandes.length);
+      countEl.classList.remove('hidden');
+      countEl.classList.add('inline-flex');
+
+      listEl.innerHTML = commandes
+        .map((c) => {
+          const canalIcon = c.canal === 'whatsapp' ? '💬 WhatsApp' : c.canal === 'telephone' ? '📞 Téléphone' : '🏬 Boutique';
+          const modeBadge = c.mode === 'livraison'
+            ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500 dark:text-sky-400 text-[10px] font-black shrink-0">🚚 Livraison</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-500 dark:text-slate-300 text-[10px] font-black shrink-0">🏠 Retrait</span>';
+          const manque = c.items.some((it) => stockOfVariant(it.variantId) < it.quantite);
+          const itemsHtml = c.items
+            .map((it) => {
+              const stock = stockOfVariant(it.variantId);
+              const ok = stock >= it.quantite;
+              return `<li class="flex items-center justify-between gap-2">
+                <span class="min-w-0 truncate text-slate-700 dark:text-slate-200">${esc(it.produitNom)} <span class="text-slate-400">· ${esc(it.variantNom)}</span> <b class="text-slate-900 dark:text-white">× ${it.quantite}</b></span>
+                <span class="shrink-0 font-mono text-[10px] font-bold ${ok ? 'text-emerald-500' : 'text-red-400'}" title="Stock disponible : ${stock}">${ok ? '✓' : '⚠'} stock : ${stock}</span>
+              </li>`;
+            })
+            .join('');
+          const heure = new Date(c.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          return `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-900 dark:text-white truncate">${esc(c.nomClient)} <span class="font-mono text-[10px] text-slate-400 font-normal">${esc(c.telephoneClient)}</span></div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${canalIcon}${c.quartier ? ` · 📍 ${esc(c.quartier)}` : ''} · ${heure}</div>
+              </div>
+              ${modeBadge}
+            </div>
+            <ul class="space-y-1 text-[11px]">${itemsHtml}</ul>
+            ${manque ? '<div class="text-[10px] font-bold text-red-400">⚠ Stock insuffisant sur au moins un article — réapprovisionnez avant de confirmer.</div>' : ''}
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-black text-slate-900 dark:text-white">Total : <span class="font-mono text-lime-600 dark:text-lime-400">${totalCC(c.items).toLocaleString('fr-FR')} FCFA</span></div>
+              <div class="flex gap-1.5 shrink-0">
+                <button data-id="${c.id}" class="js-cc-refuse px-2.5 py-1.5 rounded-lg border border-red-400/40 text-red-400 hover:bg-red-500/10 text-[11px] font-bold transition cursor-pointer">✕ Refuser</button>
+                <button data-id="${c.id}" class="js-cc-confirm px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition cursor-pointer">✓ Confirmer</button>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.js-cc-confirm').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const id = (e.currentTarget as HTMLElement).dataset.id!;
+          const cc = store.getCommandesClientes().find((c) => c.id === id);
+          if (!cc || cc.statut !== 'recue') { renderReception(); return; }
+
+          const manque = cc.items.filter((it) => stockOfVariant(it.variantId) < it.quantite);
+          if (manque.length > 0) {
+            posToast(`Stock insuffisant pour : ${manque.map((m) => m.produitNom).join(', ')}. Réapprovisionnez avant de confirmer.`, false);
+            return;
+          }
+
+          const resume = cc.items.map((it) => `${it.quantite} × ${it.produitNom}`).join(', ');
+          const choix = await posConfirm({
+            titre: 'Confirmer la commande cliente ?',
+            message: `${cc.nomClient} — ${resume}. Total ${totalCC(cc.items).toLocaleString('fr-FR')} FCFA. Le stock sera déduit${cc.mode === 'livraison' ? ' et la livraison ajoutée au Kanban' : ''}.`,
+            choixA: 'Confirmer',
+            choixB: 'Annuler'
+          });
+          if (choix !== 'a') return;
+
+          const res = store.confirmCommandeCliente(id);
+          if (!res.success || !res.order) {
+            posToast(`Confirmation impossible : ${res.error}`, false);
+            renderReception();
+            return;
+          }
+
+          posToast(`Commande confirmée — vente ${res.order.numeroFacture}. Stock mis à jour${cc.mode === 'livraison' ? ', livraison au Kanban (À préparer)' : ''}.`);
+          const choixPrint = await posConfirm({
+            titre: 'Commande confirmée',
+            message: `Vente ${res.order.numeroFacture} — ${res.order.total.toLocaleString('fr-FR')} FCFA (paiement à la livraison ou au comptoir). Imprimer un document ?`,
+            choixA: 'Facture PDF',
+            choixB: 'Ticket Thermique'
+          });
+          if (choixPrint === 'b') printThermalReceipt(res.order);
+          else if (choixPrint === 'a') generateInvoicePDF(res.order);
+          renderReception();
+        });
+      });
+
+      listEl.querySelectorAll('.js-cc-refuse').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const id = (e.currentTarget as HTMLElement).dataset.id!;
+          const cc = store.getCommandesClientes().find((c) => c.id === id);
+          if (!cc || cc.statut !== 'recue') { renderReception(); return; }
+          refusTargetId = id;
+          (document.getElementById('js-refus-message') as HTMLElement).textContent = `Commande de ${cc.nomClient} — ${cc.items.map((it) => `${it.quantite} × ${it.produitNom}`).join(', ')}. Aucun impact sur le stock ni sur le Kanban.`;
+          (document.getElementById('js-refus-motif') as HTMLInputElement).value = '';
+          document.getElementById('js-refus-modal')!.classList.remove('hidden');
+          (document.getElementById('js-refus-motif') as HTMLInputElement).focus();
+        });
+      });
+    }
+
+    function closeCCModal() {
+      document.getElementById('js-cc-modal')?.classList.add('hidden');
+    }
+    function closeRefusModal() {
+      document.getElementById('js-refus-modal')?.classList.add('hidden');
+      refusTargetId = null;
+    }
+
+    function openCCModal() {
+      const sel = document.getElementById('js-cc-produit') as HTMLSelectElement;
+      sel.innerHTML = store
+        .getProducts()
+        .map((p) => p.variants.map((v) => `<option value="${v.id}">${esc(p.nom)} — ${esc(v.nom)} (stock : ${v.stock})</option>`).join(''))
+        .join('');
+      ccItems = [];
+      renderCCItems();
+      ['js-cc-nom', 'js-cc-tel', 'js-cc-quartier', 'js-cc-notes'].forEach((id) => {
+        (document.getElementById(id) as HTMLInputElement).value = '';
+      });
+      (document.getElementById('js-cc-qte') as HTMLInputElement).value = '1';
+      (document.getElementById('js-cc-canal') as HTMLSelectElement).value = 'whatsapp';
+      (document.getElementById('js-cc-mode') as HTMLSelectElement).value = 'livraison';
+      document.getElementById('js-cc-modal')!.classList.remove('hidden');
+    }
+
+    function renderCCItems() {
+      const wrap = document.getElementById('js-cc-items')!;
+      if (ccItems.length === 0) {
+        wrap.innerHTML = `<div class="text-[11px] text-slate-400 italic">Aucun article — sélectionnez un produit puis cliquez sur « + Ajouter ».</div>`;
+      } else {
+        wrap.innerHTML = ccItems
+          .map(
+            (it, i) => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="min-w-0 text-[11px]"><b class="text-slate-900 dark:text-white">${it.quantite} × ${esc(it.produitNom)}</b> <span class="text-slate-400">· ${esc(it.variantNom)}</span></div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-[11px] font-bold text-lime-600 dark:text-lime-400">${(it.prixVente * it.quantite).toLocaleString('fr-FR')}</span>
+              <button data-i="${i}" class="js-cc-rm-item text-red-400 hover:text-red-300 text-xs cursor-pointer" aria-label="Retirer">✕</button>
+            </div>
+          </div>`
+          )
+          .join('');
+        wrap.querySelectorAll('.js-cc-rm-item').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            ccItems.splice(Number((e.currentTarget as HTMLElement).dataset.i), 1);
+            renderCCItems();
+          });
+        });
+      }
+      document.getElementById('js-cc-total')!.textContent = totalCC(ccItems).toLocaleString('fr-FR') + ' FCFA';
+    }
+
+    document.getElementById('js-btn-toggle-reception')?.addEventListener('click', () => {
+      receptionTouched = true;
+      const body = document.getElementById('js-reception-body')!;
+      setReceptionOpen(body.classList.contains('hidden'));
+    });
+
+    document.getElementById('js-btn-new-commande')?.addEventListener('click', openCCModal);
+    document.getElementById('js-cc-close')?.addEventListener('click', closeCCModal);
+    document.getElementById('js-cc-annuler')?.addEventListener('click', closeCCModal);
+    document.getElementById('js-cc-modal')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('js-cc-modal')) closeCCModal();
+    });
+
+    document.getElementById('js-cc-add-item')?.addEventListener('click', () => {
+      const sel = document.getElementById('js-cc-produit') as HTMLSelectElement;
+      const qte = Math.floor(Number((document.getElementById('js-cc-qte') as HTMLInputElement).value) || 0);
+      if (!sel.value || qte <= 0) {
+        posToast('Choisissez un article et une quantité (≥ 1).', false);
+        return;
+      }
+      const existing = ccItems.find((it) => it.variantId === sel.value);
+      if (existing) {
+        existing.quantite += qte;
+      } else {
+        let found: { nom: string; vnom: string; pv: number; pa: number } | undefined;
+        for (const p of store.getProducts()) {
+          const v = p.variants.find((x) => x.id === sel.value);
+          if (v) { found = { nom: p.nom, vnom: v.nom, pv: v.prixVente, pa: v.prixAchat }; break; }
+        }
+        if (!found) {
+          posToast('Article introuvable dans le catalogue.', false);
+          return;
+        }
+        ccItems.push({ variantId: sel.value, produitNom: found.nom, variantNom: found.vnom, quantite: qte, prixVente: found.pv, prixAchat: found.pa });
+      }
+      renderCCItems();
+    });
+
+    document.getElementById('js-cc-save')?.addEventListener('click', () => {
+      const res = store.addCommandeCliente({
+        nomClient: (document.getElementById('js-cc-nom') as HTMLInputElement).value,
+        telephoneClient: (document.getElementById('js-cc-tel') as HTMLInputElement).value,
+        quartier: (document.getElementById('js-cc-quartier') as HTMLInputElement).value,
+        canal: (document.getElementById('js-cc-canal') as HTMLSelectElement).value as CommandeClient['canal'],
+        mode: (document.getElementById('js-cc-mode') as HTMLSelectElement).value as CommandeClient['mode'],
+        items: ccItems,
+        notes: (document.getElementById('js-cc-notes') as HTMLTextAreaElement).value
+      });
+      if (!res.success) {
+        posToast(`Erreur : ${res.error}`, false);
+        return;
+      }
+      closeCCModal();
+      posToast('Commande client enregistrée — en attente de confirmation.');
+    });
+
+    document.getElementById('js-refus-annuler')?.addEventListener('click', closeRefusModal);
+    document.getElementById('js-refus-modal')?.addEventListener('click', (e) => {
+      if (e.target === document.getElementById('js-refus-modal')) closeRefusModal();
+    });
+    document.querySelectorAll('.js-refus-chip').forEach((chip) => {
+      chip.addEventListener('click', (e) => {
+        (document.getElementById('js-refus-motif') as HTMLInputElement).value = (e.currentTarget as HTMLElement).dataset.motif || '';
+      });
+    });
+    document.getElementById('js-refus-confirmer')?.addEventListener('click', () => {
+      if (!refusTargetId) return;
+      const res = store.refuseCommandeCliente(refusTargetId, (document.getElementById('js-refus-motif') as HTMLInputElement).value);
+      if (!res.success) {
+        posToast(`Erreur : ${res.error}`, false);
+        return;
+      }
+      closeRefusModal();
+      posToast("Commande client refusée — motif enregistré dans l'audit.", false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const ccModal = document.getElementById('js-cc-modal');
+      const refusModal = document.getElementById('js-refus-modal');
+      if (ccModal && !ccModal.classList.contains('hidden')) closeCCModal();
+      if (refusModal && !refusModal.classList.contains('hidden')) closeRefusModal();
+    });
+
     function initPOS() {
       renderProducts();
       renderCustomers();
       renderCart();
+      renderReception();
     }
 
     function renderProducts() {
@@ -195,16 +632,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                   Stock: ${v.stock}
                 </span>
               </div>
-              <div class="text-xs font-extrabold text-slate-900 dark:text-white group-hover:text-lime-600 dark:group-hover:text-lime-400 transition line-clamp-2">${p.nom}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${v.nom}</div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white group-hover:text-lime-600 dark:group-hover:text-lime-400 transition line-clamp-2">${esc(p.nom)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${esc(v.nom)}</div>
             </div>
 
             <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
               <div class="text-xs font-black text-lime-600 dark:text-lime-400 font-mono">${v.prixVente.toLocaleString('fr-FR')} FCFA</div>
               <button 
                 data-var-id="${v.id}" 
-                data-prod-nom="${p.nom}"
-                data-var-nom="${v.nom}"
+                data-prod-nom="${esc(p.nom)}"
+                data-var-nom="${esc(v.nom)}"
                 data-prix-vente="${v.prixVente}"
                 data-prix-achat="${v.prixAchat}"
                 data-stock="${v.stock}"
@@ -233,7 +670,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           const existing = cart.find((item) => item.variantId === varId);
           if (existing) {
             if (existing.quantite < stock) existing.quantite++;
-            else alert(`Impossible d'ajouter plus que le stock disponible (${stock}).`);
+            else posToast(`Stock maximum atteint pour « ${prodNom} » (${stock} disponible(s)).`, false);
           } else {
             cart.push({ variantId: varId, produitNom: prodNom, variantNom: varNom, prixVente, prixAchat, quantite: 1 });
           }
@@ -247,7 +684,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const customers = store.getCustomers();
       select.innerHTML = `
         <option value="">Client Comptoir Anonyme</option>
-        ${customers.map((c) => `<option value="${c.id}">${c.nom} (${c.telephone} - ${c.quartier})</option>`).join('')}
+        ${customers.map((c) => `<option value="${c.id}">${esc(c.nom)} (${esc(c.telephone)} - ${esc(c.quartier)})</option>`).join('')}
       `;
     }
 
@@ -354,9 +791,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     });
 
     // Checkout Submit
-    document.getElementById('js-btn-checkout')?.addEventListener('click', () => {
+    document.getElementById('js-btn-checkout')?.addEventListener('click', async () => {
       if (cart.length === 0) {
-        alert('Le panier est vide!');
+        posToast('Le panier est vide — ajoutez des articles avant de valider.', false);
         return;
       }
 
@@ -391,14 +828,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (selectedPayMode === 'orange_money') {
         const omRef = (document.getElementById('js-om-ref') as HTMLInputElement).value.trim();
         if (!omRef) {
-          alert('Veuillez saisir la référence de transaction Orange Money.');
+          posToast('Veuillez saisir la référence de la transaction Orange Money.', false);
+          (document.getElementById('js-om-ref') as HTMLInputElement).focus();
           return;
         }
         referenceOm = omRef;
       } else if (selectedPayMode === 'acompte') {
         const acompteAmt = Number((document.getElementById('js-acompte-amount') as HTMLInputElement).value) || 0;
         if (acompteAmt <= 0) {
-          alert('Veuillez saisir le montant de l\'acompte encaissé.');
+          posToast("Veuillez saisir le montant de l'acompte encaissé.", false);
+          (document.getElementById('js-acompte-amount') as HTMLInputElement).focus();
           return;
         }
         montantPaye = acompteAmt;
@@ -442,16 +881,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
 
       if (!res.success || !res.order) {
-        alert(`Erreur de validation: ${res.error}`);
+        posToast(`Erreur de validation : ${res.error}`, false);
         return;
       }
 
-      // Action print ticket or PDF
-      if (confirm('Vente enregistrée avec succès! Cliquez sur OK pour imprimer la Facture PDF ou Annuler pour le Ticket Thermique.')) {
-        generateInvoicePDF(res.order);
-      } else {
-        printThermalReceipt(res.order);
-      }
+      // Action print ticket or PDF — confirmation professionnelle (ticket = « Continuer », facture PDF = bouton vert)
+      const choix = await posConfirm({
+        titre: 'Vente enregistrée avec succès',
+        message: `Facture ${res.order.numeroFacture} — ${total.toLocaleString('fr-FR')} FCFA encaissé. Choisissez le format d'impression.`,
+        choixB: 'Ticket Thermique'
+      });
+      if (choix === 'b') printThermalReceipt(res.order);
+      else if (choix === 'a') generateInvoicePDF(res.order);
 
       cart = [];
       ['js-client-nom', 'js-client-tel', 'js-client-quartier'].forEach((id) => {

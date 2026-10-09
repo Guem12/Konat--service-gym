@@ -70,13 +70,25 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
   </div>
 
+  <div id="js-toast-liv" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-all duration-300 bg-emerald-500 text-slate-950"></div>
+
   <script>
     import { store } from '../../lib/store';
     import { generateDeliveryNotePDF } from '../../lib/pdf';
-    import type { Delivery } from '../../lib/types';
 
     function renderDeliveries() {
       const deliveries = store.getDeliveries();
+
+      const toastLiv = (msg: string, ok = true) => {
+        const t = document.getElementById('js-toast-liv');
+        if (!t) return;
+        t.textContent = msg;
+        t.style.backgroundColor = ok ? '#10b981' : '#ef4444';
+        t.style.color = ok ? '#0f172a' : '#fff';
+        t.style.opacity = '1';
+        clearTimeout((t as any)._t);
+        (t as any)._t = setTimeout(() => (t.style.opacity = '0'), 2800);
+      };
 
       const colAPreparer = document.getElementById('col-a-preparer')!;
       const colEnCours = document.getElementById('col-en-cours')!;
@@ -152,17 +164,46 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       document.getElementById('cnt-livree')!.textContent = String(c3);
       document.getElementById('cnt-echec')!.textContent = String(c4);
 
-      // Affectation livreur
+      // Affectation livreur (modale moderne, plus de prompt natif)
+      const demanderSaisie = (titre: string, sousTitre: string, valeur: string): Promise<string | null> =>
+        new Promise((resolve) => {
+          const fond = document.getElementById('js-saisie-modal')!;
+          const champ = document.getElementById('js-saisie-champ') as HTMLInputElement;
+          (document.getElementById('js-saisie-titre') as HTMLElement).textContent = titre;
+          (document.getElementById('js-saisie-sous-titre') as HTMLElement).textContent = sousTitre;
+          champ.value = valeur;
+          fond.classList.remove('hidden');
+          champ.focus();
+          const fermer = (val: string | null) => {
+            fond.classList.add('hidden');
+            document.getElementById('js-saisie-ok')!.removeEventListener('click', okH);
+            document.getElementById('js-saisie-annuler')!.removeEventListener('click', annulH);
+            champ.removeEventListener('keydown', keyH);
+            resolve(val);
+          };
+          const okH = () => fermer(champ.value);
+          const annulH = () => fermer(null);
+          const keyH = (ev: KeyboardEvent) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); fermer(champ.value); }
+            if (ev.key === 'Escape') fermer(null);
+          };
+          document.getElementById('js-saisie-ok')!.addEventListener('click', okH);
+          document.getElementById('js-saisie-annuler')!.addEventListener('click', annulH);
+          champ.addEventListener('keydown', keyH);
+          fond.addEventListener('click', (ev) => { if (ev.target === fond) fermer(null); }, { once: true });
+        });
+
       document.querySelectorAll('.js-assign-livreur').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const id = (e.currentTarget as HTMLElement).dataset.id!;
           const d = deliveries.find((item) => item.id === id);
           if (!d) return;
-          const nom = prompt(`Affecter un livreur à la livraison ${d.numeroFacture} :`, d.livreur === 'À attribuer' ? '' : d.livreur);
+          const nom = await demanderSaisie('Affecter un livreur', `Livraison ${d.numeroFacture}`, d.livreur === 'À attribuer' ? '' : d.livreur);
           if (nom === null) return;
-          if (!nom.trim()) { alert('Le nom du livreur ne peut pas être vide.'); return; }
+          if (!nom.trim()) { toastLiv('Le nom du livreur ne peut pas être vide.', false); return; }
           store.updateDelivery(id, { livreur: nom.trim() });
+          toastLiv(`Livreur « ${nom.trim()} » affecté à la livraison ${d.numeroFacture}.`);
         });
       });
 
@@ -191,4 +232,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     document.addEventListener('admin:data-changed', renderDeliveries);
   </script>
+
+  <!-- Modale de saisie moderne (affectation livreur) -->
+  <div id="js-saisie-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
+      <div class="p-5 space-y-3">
+        <h3 id="js-saisie-titre" class="text-sm font-black text-slate-900 dark:text-white">Affecter un livreur</h3>
+        <p id="js-saisie-sous-titre" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        <input id="js-saisie-champ" type="text" placeholder="Nom du livreur…" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 transition" />
+      </div>
+      <div class="flex gap-2 p-4 pt-0">
+        <button id="js-saisie-annuler" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+        <button id="js-saisie-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition shadow-lg shadow-emerald-500/20 cursor-pointer">Valider</button>
+      </div>
+    </div>
+  </div>
 </AdminLayout>

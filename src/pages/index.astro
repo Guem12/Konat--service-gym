@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, categories } from '../config';
+import { site } from '../config';
 import { produits } from '../lib/products';
 import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
 
@@ -80,13 +80,22 @@ const questionsFaq = [
 
       <div class="lg:col-span-5 relative">
         <div class="relative rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3 shadow-xl dark:shadow-2xl group overflow-hidden">
-          <img src="/images/station-musculation.jpg" alt="Station Multi-Gym Konaté Service" width="800" height="600" class="rounded-2xl w-full h-80 sm:h-96 object-cover" fetchpriority="high" />
-          <div class="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-white/90 dark:bg-[#090d16]/90 backdrop-blur border border-slate-200 dark:border-slate-800 text-xs flex items-center justify-between shadow-lg">
-            <div>
-              <div class="font-black text-slate-900 dark:text-white text-sm">Station Multi-Gym Titan 100 kg</div>
-              <div class="text-emerald-600 dark:text-emerald-400 font-mono font-bold mt-0.5">650 000 FCFA • En Stock à Bamako</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-bold text-[10px] uppercase border border-emerald-500/30">Vedette</span>
+          <div class="relative rounded-2xl overflow-hidden w-full h-80 sm:h-96">
+            <video
+              autoplay muted loop playsinline
+              poster="/images/station-musculation.jpg"
+              class="absolute inset-0 w-full h-full object-cover"
+              preload="metadata"
+            >
+              <source src="/videos/gym-hero.mp4" type="video/mp4" />
+            </video>
+            <!-- Fallback image si la vidéo ne charge pas -->
+            <img
+              src="/images/station-musculation.jpg"
+              alt="Entraînement Gym — Konaté Service Bamako"
+              class="absolute inset-0 w-full h-full object-cover video-fallback"
+              loading="eager"
+            />
           </div>
         </div>
       </div>
@@ -243,4 +252,18 @@ const questionsFaq = [
   </section>
 
   </div>
+
+  <script is:inline>
+    // Masque le fallback image quand la vidéo héro joue avec succès
+    (function() {
+      var v = document.querySelector('video[autoplay]');
+      if (!v) return;
+      var fb = v.parentElement && v.parentElement.querySelector('.video-fallback');
+      if (!fb) return;
+      v.addEventListener('playing', function() { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; });
+      v.addEventListener('error', function() { fb.style.opacity = '1'; });
+      // Si la vidéo est déjà en lecture au moment où le script s'exécute
+      if (!v.paused) { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; }
+    })();
+  </script>
 </Layout>

@@ -52,6 +52,10 @@ const commerce = {
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(commerce)} />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <!-- Prix / disponibilités en direct depuis l'admin (Netlify Blobs) -->
+    <script>
+      import '../scripts/prix-live';
+    </script>
   </head>
   <body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-300">
 
@@ -83,27 +87,8 @@ const commerce = {
           </ul>
         </nav>
 
-        <!-- Right Buttons (Theme Toggle & Cart Button) -->
+        <!-- Right Buttons (Theme Toggle, Cart Button & Mobile Menu Toggle) -->
         <div class="flex items-center gap-2.5 sm:gap-3">
-          <!-- Mobile Menu Toggle (Hamburger) -->
-          <button
-            id="js-menu-toggle"
-            type="button"
-            aria-label="Ouvrir le menu de navigation"
-            aria-expanded="false"
-            aria-controls="js-mobile-menu"
-            class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition active:scale-95 shadow-sm cursor-pointer"
-          >
-            <!-- Hamburger Icon (3 lines) -->
-            <svg class="js-icon-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-            <!-- Close Icon -->
-            <svg class="js-icon-close hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-
           <!-- Modern Theme Toggle Button -->
           <button
             id="theme-toggle"
@@ -128,6 +113,25 @@ const commerce = {
             <span class="hidden min-[420px]:inline sm:hidden">Commande</span>
             <span data-cart-count class="hidden rounded-full bg-slate-950 px-2 py-0.5 text-xs text-emerald-400 font-mono font-bold"></span>
           </a>
+
+          <!-- Mobile Menu Toggle (Hamburger) - en dernier, au bout à droite -->
+          <button
+            id="js-menu-toggle"
+            type="button"
+            aria-label="Ouvrir le menu de navigation"
+            aria-expanded="false"
+            aria-controls="js-mobile-menu"
+            class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 transition active:scale-95 shadow-sm cursor-pointer"
+          >
+            <!-- Hamburger Icon (3 lines) -->
+            <svg class="js-icon-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Close Icon -->
+            <svg class="js-icon-close hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -184,9 +188,8 @@ const commerce = {
         <div>
           <p class="text-white font-extrabold text-sm uppercase tracking-wider">Navigation</p>
           <ul class="mt-2.5 space-y-1.5">
+            <li><a class="hover:text-emerald-400 transition" href="/">Accueil</a></li>
             <li><a class="hover:text-emerald-400 transition" href="/catalogue/">Tous nos produits</a></li>
-            <li><a class="hover:text-emerald-400 transition" href="/#livraison-paiement">Conditions de livraison</a></li>
-            <li><a class="hover:text-emerald-400 transition" href="/mentions-legales/">Mentions légales</a></li>
           </ul>
         </div>
       </div>
@@ -202,6 +205,12 @@ const commerce = {
       <span class="sr-only sm:not-sr-only text-xs tracking-wide uppercase font-black">Commander via WhatsApp</span>
     </a>
 
+    <!-- Flèche de raccourci : remonter en haut de page (apparaît après défilement) -->
+    <button id="js-haut-de-page" type="button" aria-label="Remonter en haut de la page"
+      class="fixed right-safe-wa bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 p-3 rounded-full bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-xl opacity-0 pointer-events-none transition-all duration-300 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+    </button>
+
     <div id="toast" role="status" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-emerald-500 px-5 py-3 text-xs font-black text-slate-950 opacity-0 shadow-2xl transition-opacity"></div>
 
     <script>
@@ -212,23 +221,46 @@ const commerce = {
     </script>
 
     <script>
+      // ─── Flèche « remonter en haut » ───
+      const btnHaut = document.getElementById('js-haut-de-page');
+      if (btnHaut) {
+        const basculerHaut = () => {
+          const visible = window.scrollY > 400;
+          btnHaut.classList.toggle('opacity-0', !visible);
+          btnHaut.classList.toggle('pointer-events-none', !visible);
+          btnHaut.classList.toggle('translate-y-2', !visible);
+        };
+        window.addEventListener('scroll', basculerHaut, { passive: true });
+        basculerHaut();
+        btnHaut.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      }
+    </script>
+
+    <script>
       // ─── Synchronisation vitrine ←→ profil admin (dynamique) ───
       // Les coordonnées saisies dans l'admin (/admin/profil) sont reflétées ici en direct,
-      // Les coordonnées saisies dans l'admin (/admin/profil) sont reflétées ici en direct.
+      // y compris quand le profil est modifié depuis un autre onglet (événement storage).
       // Sans valeur persistée, le rendu statique d'origine (config.ts) reste affiché.
+      const setIf = (sel: string, v: string) => {
+        if (!v) return;
+        document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
+      };
+      const appliquerProfil = (profil: any) => {
+        if (!profil) return;
+        setIf('[data-profil-adresse]', profil.adresse ? '📍 ' + profil.adresse : '');
+        setIf('[data-profil-horaires]', profil.horaires ? '🕒 ' + profil.horaires : '');
+        setIf('[data-profil-tel]', profil.telephone || '');
+        setIf('[data-profil-om]', profil.orangeMoney || '');
+      };
       try {
-        const profil = JSON.parse(localStorage.getItem('konate_profil_v2') || 'null');
-        if (profil) {
-          const setIf = (sel: string, v: string) => {
-            if (!v) return;
-            document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
-          };
-          setIf('[data-profil-adresse]', profil.adresse ? '📍 ' + profil.adresse : '');
-          setIf('[data-profil-horaires]', profil.horaires ? '🕒 ' + profil.horaires : '');
-          setIf('[data-profil-tel]', profil.telephone || '');
-          setIf('[data-profil-om]', profil.orangeMoney || '');
-        }
-      } catch (e) { /* localStorage indisponible : valeurs statiques conservées */ }
+        appliquerProfil(JSON.parse(localStorage.getItem('konate_profil_v2') || 'null'));
+      } catch { /* localStorage indisponible : valeurs statiques conservées */ }
+
+      // Mise à jour en direct quand le profil est modifié depuis un autre onglet (ex : le back-office admin)
+      window.addEventListener('storage', (e) => {
+        if (e.key !== 'konate_profil_v2') return;
+        try { appliquerProfil(JSON.parse(e.newValue || 'null')); } catch { /* valeur illisible : état courant conservé */ }
+      });
     </script>
 
     <script>
@@ -240,6 +272,8 @@ const commerce = {
           el.classList.toggle('hidden', n === 0);
         });
       };
+      maj();
+      window.addEventListener('commande-maj', maj);
       let timer: any;
       document.addEventListener('click', (e) => {
         const btn = (e.target as HTMLElement).closest('.js-ajouter') as HTMLElement | null;

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Photo à venir">
-  <rect width="800" height="600" fill="#0f172a"/>
-  <g fill="#c8f031">
-    <rect x="190" y="270" width="40" height="60" rx="8"/><rect x="240" y="240" width="40" height="120" rx="8"/>
-    <rect x="280" y="288" width="240" height="24" rx="6"/>
-    <rect x="520" y="240" width="40" height="120" rx="8"/><rect x="570" y="270" width="40" height="60" rx="8"/>
-  </g>
-  <text x="400" y="440" font-family="Arial, sans-serif" font-size="30" fill="#94a3b8" text-anchor="middle">Photo à venir</text>
-</svg>

@@ -270,4 +270,6 @@ html.admin-sidebar-collapsed .admin-content { padding-left: 0; }
 /* Badge compteurs : réduit à un point en mode replié */
 html.admin-sidebar-collapsed .js-nav-badge { width: 8px; height: 8px; min-width: 8px; padding: 0; font-size: 0; }
 
-
+/* ─── Vidéo Héro ─── */
+/* L'image fallback disparaît quand la vidéo est en lecture */
+video:not([src=""]) ~ .video-fallback { opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }

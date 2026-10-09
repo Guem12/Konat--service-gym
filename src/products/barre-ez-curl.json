@@ -1,6 +1,6 @@
 {
   "nom": "Barre EZ de curl",
-  "categorie": "musculation",
+  "categorie": "poids",
   "prix": 35000,
   "disponibilite": "en-stock",
   "description": "Barre coudée pour les curls biceps et les extensions triceps, plus confortable pour les poignets qu'une barre droite.",
@@ -10,6 +10,6 @@
     "Poignées moletées antidérapantes"
   ],
   "images": [
-    "/images/barre-ez-curl.svg"
+    "/images/barre-ez-curl.jpg"
   ]
 }

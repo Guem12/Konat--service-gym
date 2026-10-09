@@ -2,10 +2,10 @@
 import Layout from '../layouts/Layout.astro';
 ---
 <Layout titre="Ma Commande" description="Finalisez votre commande de matériel de gym avec livraison gratuite à Bamako.">
-  <div class="container-x py-10 max-w-3xl space-y-6">
-    <div class="space-y-2">
-      <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Panier & Finalisation de Commande</h1>
-      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Vérifiez vos articles et transmettez votre commande sur WhatsApp pour livraison gratuite à Bamako.</p>
+  <div class="container-x py-10 max-w-3xl mx-auto space-y-6">
+    <div class="space-y-2 text-center">
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight text-center">Panier & Finalisation de Commande</h1>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 text-center max-w-xl mx-auto">Vérifiez vos articles et transmettez votre commande sur WhatsApp pour livraison gratuite à Bamako.</p>
     </div>
 
     <div id="vide" class="hidden rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-10 text-center space-y-4 shadow-sm">
@@ -67,6 +67,21 @@ import Layout from '../layouts/Layout.astro';
             Vider la liste de commande
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale de confirmation moderne (vider le panier) -->
+  <div id="js-confirm-vider" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
+      <div class="p-5 space-y-2 text-center">
+        <div class="text-3xl">🗑️</div>
+        <h3 class="text-sm font-black text-slate-900 dark:text-white">Vider votre panier ?</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Tous les articles de votre commande seront retirés.</p>
+      </div>
+      <div class="flex gap-2 p-4 pt-0">
+        <button id="js-confirm-vider-non" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
+        <button id="js-confirm-vider-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-black transition shadow-lg shadow-red-500/20 cursor-pointer">Oui, vider</button>
       </div>
     </div>
   </div>
@@ -139,7 +154,25 @@ import Layout from '../layouts/Layout.astro';
     });
 
     document.getElementById('vider')!.addEventListener('click', () => {
-      if (confirm('Voulez-vous vider votre panier de commande ?')) vider();
+      // Modale de confirmation moderne (plus de confirm() natif)
+      const fond = document.getElementById('js-confirm-vider')!;
+      fond.classList.remove('hidden');
+      const boutonOk = document.getElementById('js-confirm-vider-ok')!;
+      const boutonNon = document.getElementById('js-confirm-vider-non')!;
+      const fermer = (decision: boolean) => {
+        fond.classList.add('hidden');
+        boutonOk.removeEventListener('click', oui);
+        boutonNon.removeEventListener('click', non);
+        document.removeEventListener('keydown', echap);
+        if (decision) vider();
+      };
+      const oui = () => fermer(true);
+      const non = () => fermer(false);
+      const echap = (ev: KeyboardEvent) => { if (ev.key === 'Escape') fermer(false); };
+      boutonOk.addEventListener('click', oui);
+      boutonNon.addEventListener('click', non);
+      document.addEventListener('keydown', echap);
+      fond.addEventListener('click', (ev) => { if (ev.target === fond) fermer(false); }, { once: true });
     });
 
     nomClient.addEventListener('input', rendre);
@@ -147,5 +180,24 @@ import Layout from '../layouts/Layout.astro';
     repere.addEventListener('input', rendre);
     window.addEventListener('commande-maj', rendre);
     rendre();
+
+    // Enregistrement serveur de la commande (Netlify Blobs) avant l'ouverture WhatsApp :
+    // le gérant la voit dans l'admin → Commandes clients, sans dépendre du seul WhatsApp.
+    envoyer.addEventListener('click', () => {
+      const l = lire();
+      if (!l.length || !nomClient.value.trim()) return; // le lien WhatsApp reste fonctionnel sans serveur
+      fetch('/api/commande', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          nom: nomClient.value.trim(),
+          telephone: '',
+          quartier: quartier.value.trim(),
+          repere: repere.value.trim(),
+          items: l.map((x: any) => ({ slug: x.slug, nom: x.nom, prix: x.prix, qte: x.qte }))
+        })
+      }).catch(() => {}); // silencieux : la commande WhatsApp reste le canal principal
+    });
   </script>
 </Layout>

@@ -23,6 +23,8 @@ const couleurDispo = {
   </a>
 
   <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
+    <!-- Prix / dispo mis à jour en direct depuis l'API catalogue (données admin partagées) -->
+    <span class="js-prix-live hidden" data-slug={p.slug} data-prix-build={p.prix} data-dispo-build={p.disponibilite}></span>
     <div class="space-y-1.5">
       <span class="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">{nomCategorie(p.categorie)}</span>
       <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">

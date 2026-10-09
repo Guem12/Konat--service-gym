@@ -5,6 +5,7 @@ import type {
   Product,
   ProductVariant,
   Order,
+  OrderItem,
   Delivery,
   Customer,
   Supplier,
@@ -14,10 +15,17 @@ import type {
   ReportMetrics,
   DeliveryStatus,
   OrderStatus,
-  AppNotification
+  AppNotification,
+  CommandeClient,
+  CommandeClientItem,
+  EmployeeProfile
 } from './types';
 
-const STORAGE_KEYS = {
+/** Clé des données partagées décrivant l'état anti-brute-force du login (écrite par l'API serveur). */
+export const CLE_ETAT_BRUTE = 'konate_admin_brute_v1';
+
+// Exporté pour la synchronisation cloud (cloud-sync.ts) : mêmes noms que côté serveur.
+export const STORAGE_KEYS = {
   PRODUCTS: 'konate_products_v2',
   ORDERS: 'konate_orders_v2',
   DELIVERIES: 'konate_deliveries_v2',
@@ -28,9 +36,12 @@ const STORAGE_KEYS = {
   AUTH: 'konate_auth_session_v2',
   NOTIFS_READ_AT: 'konate_notifs_read_at_v2',
   PROFILE: 'konate_profil_v2',
-  ADMIN_PIN: 'konate_admin_pin_v2',
   ADMIN_PASSWORD: 'konate_admin_pwd_v2',
-  DEPENSES: 'konate_depenses_v2'
+  EMPLOYE_PASSWORD: 'konate_employe_pwd_v2',
+  EMPLOYE_PROFILE: 'konate_employe_profil_v2',
+  EMPLOYEES: 'konate_employees_v3',
+  DEPENSES: 'konate_depenses_v2',
+  COMMANDES_CLIENTES: 'konate_commandes_clientes_v2'
 };
 
 // Seed Data Initialization
@@ -568,8 +579,8 @@ export const DEFAULT_STOCK_MOVEMENTS: StockMovement[] = [
 export const DEFAULT_AUDIT_LOGS: AuditLog[] = [
   {
     id: 'audit-1',
-    action: 'CONNEXION_2FA_SUCCES',
-    details: 'Connexion réussie du propriétaire avec validation TOTP 2FA.',
+    action: 'CONNEXION_SUCCES',
+    details: 'Connexion réussie du propriétaire.',
     date: '2026-10-04T08:00:00Z',
     utilisateur: 'Propriétaire'
   },
@@ -611,21 +622,42 @@ class Store {
 
   // Auth Session
   getAuthSession(): { authenticated: boolean; timestamp: number } {
-    return this.getItem(STORAGE_KEYS.AUTH, { authenticated: false, timestamp: 0 });
+    const session = this.getItem(STORAGE_KEYS.AUTH, { authenticated: false, timestamp: 0 });
+    // Expiration automatique : une session admin expire après 8 heures.
+    // La durée de vie est bornée même si le marqueur localStorage est altéré manuellement.
+    const MAX_SESSION_MS = 8 * 60 * 60 * 1000;
+    if (session.authenticated && Date.now() - session.timestamp > MAX_SESSION_MS) {
+      return { authenticated: false, timestamp: 0 };
+    }
+    return session;
+  }
+
+  /** Rôle de la session courante : « proprietaire » (défaut) ou « employe ». */
+  getAuthRole(): 'proprietaire' | 'employe' {
+    return this.getItem('konate_auth_role_v2', 'proprietaire' as const);
+  }
+
+  /** Enregistre le rôle (employé ou propriétaire) au moment de la connexion. */
+  setAuthRole(role: 'proprietaire' | 'employe'): void {
+    this.setItem('konate_auth_role_v2', role);
   }
 
   setAuthSession(auth: boolean): void {
-    this.setItem(STORAGE_KEYS.AUTH, { authenticated: auth, timestamp: Date.now() });
+    if (!auth) {
+      this.setItem(STORAGE_KEYS.AUTH, { authenticated: false, timestamp: 0 });
+    } else {
+      this.setItem(STORAGE_KEYS.AUTH, { authenticated: true, timestamp: Date.now() });
+    }
     this.addAuditLog('AUTHENTIFICATION', auth ? 'Connexion administrateur réussie' : 'Déconnexion session');
   }
 
-  // Paramètres administrateur (profil, code PIN 2FA, mot de passe)
+  // Paramètres administrateur (profil, mot de passe)
   getAdminProfile(): {
     nom: string; role: string; email: string; telephone: string;
     boutiqueNom: string; orangeMoney: string; adresse: string; horaires: string;
   } {
     return this.getItem(STORAGE_KEYS.PROFILE, {
-      nom: 'Lassana Konaté',
+      nom: 'Aliou Konaté',
       role: 'Fondateur & Gérant Principal',
       email: 'admin@konate-service.ml',
       telephone: site.telephone,
@@ -642,18 +674,111 @@ class Store {
     this.addAuditLog('MISE_A_JOUR_PROFIL', 'Paramètres du profil administrateur et coordonnées boutique mis à jour.');
   }
 
-  getAdminPin(): string {
-    return this.getItem(STORAGE_KEYS.ADMIN_PIN, '123456');
-  }
-
-  setAdminPin(pin: string): void {
-    this.setItem(STORAGE_KEYS.ADMIN_PIN, pin);
-    this.addAuditLog('SECURITE_PIN', 'Code PIN 2FA administrateur modifié depuis la page profil.');
-  }
-
   getAdminPassword(): string {
     return this.getItem(STORAGE_KEYS.ADMIN_PASSWORD, 'Konate2026!Gym');
   }
+
+  // ─── Gestion Multi-Employés ───
+
+  /** Retourne la liste complète des employés (migre l'ancien profil unique si besoin). */
+  getEmployees(): EmployeeProfile[] {
+    const list = this.getItem<EmployeeProfile[] | null>(STORAGE_KEYS.EMPLOYEES, null);
+    if (list !== null) return list;
+    // Migration : ancien profil unique → liste
+    const ancien = this.getItem(STORAGE_KEYS.EMPLOYE_PROFILE, null) as EmployeeProfile | null;
+    if (ancien && ancien.email) {
+      const migrated: EmployeeProfile[] = [{
+        id: 'emp-1',
+        nom: ancien.nom || 'Employé de la boutique',
+        email: ancien.email || 'employe@konate-service.ml',
+        actif: ancien.actif !== false,
+        restrictions: ancien.restrictions ?? ['sauvegarde', 'depenses', 'profil']
+      }];
+      this.setItem(STORAGE_KEYS.EMPLOYEES, migrated);
+      return migrated;
+    }
+    return [];
+  }
+
+  saveEmployees(employees: EmployeeProfile[]): void {
+    this.setItem(STORAGE_KEYS.EMPLOYEES, employees);
+  }
+
+  addEmployee(emp: Omit<EmployeeProfile, 'id'>): EmployeeProfile {
+    const list = this.getEmployees();
+    const newEmp: EmployeeProfile = { ...emp, id: 'emp-' + Date.now() };
+    list.push(newEmp);
+    this.saveEmployees(list);
+    this.addAuditLog('CREATION_EMPLOYE', `Compte employé « ${emp.nom} » (${emp.email}) créé.`);
+    return newEmp;
+  }
+
+  updateEmployee(id: string, updates: Partial<Omit<EmployeeProfile, 'id'>>): void {
+    const list = this.getEmployees();
+    const idx = list.findIndex((e) => e.id === id);
+    if (idx === -1) return;
+    list[idx] = { ...list[idx], ...updates };
+    this.saveEmployees(list);
+    this.addAuditLog('MISE_A_JOUR_EMPLOYE', `Compte employé « ${list[idx].nom} » mis à jour.`);
+  }
+
+  deleteEmployee(id: string): void {
+    const list = this.getEmployees();
+    const emp = list.find((e) => e.id === id);
+    const filtered = list.filter((e) => e.id !== id);
+    this.saveEmployees(filtered);
+    if (emp) this.addAuditLog('SUPPRESSION_EMPLOYE', `Compte employé « ${emp.nom} » supprimé.`);
+  }
+
+  /** Retourne les mots de passe de tous les employés (map id → pwd). */
+  getEmployeePasswords(): Record<string, string> {
+    return this.getItem<Record<string, string>>(STORAGE_KEYS.EMPLOYE_PASSWORD + '_map', {});
+  }
+
+  setEmployeePassword(id: string, pwd: string): void {
+    const map = this.getEmployeePasswords();
+    map[id] = pwd;
+    this.setItem(STORAGE_KEYS.EMPLOYE_PASSWORD + '_map', map);
+    this.addAuditLog('MOT_DE_PASSE_EMPLOYE', `Mot de passe de l'employé modifié.`);
+  }
+
+  getEmployeePasswordById(id: string): string {
+    const map = this.getEmployeePasswords();
+    // Fallback sur l'ancien mot de passe unique pour la migration
+    return map[id] || this.getItem(STORAGE_KEYS.EMPLOYE_PASSWORD, 'Employe2026!Ks');
+  }
+
+  getEmployeeRestrictions(): string[] {
+    // Retourne les restrictions de l'employé courant (via auth session)
+    const role = this.getAuthRole();
+    if (role !== 'employe') return [];
+    const empId = this.getItem<string | null>('konate_current_emp_id', null);
+    if (empId) {
+      const emp = this.getEmployees().find((e) => e.id === empId);
+      return emp?.restrictions ?? ['sauvegarde', 'depenses', 'profil'];
+    }
+    // Fallback liste
+    const employees = this.getEmployees();
+    return employees[0]?.restrictions ?? ['sauvegarde', 'depenses', 'profil'];
+  }
+
+  // Compat legacy (utilisé dans AdminLayout)
+  getEmployeeProfile(): EmployeeProfile {
+    const employees = this.getEmployees();
+    return employees[0] ?? {
+      id: 'emp-default',
+      nom: 'Employé de la boutique',
+      email: 'employe@konate-service.ml',
+      actif: true,
+      restrictions: ['sauvegarde', 'depenses', 'profil']
+    };
+  }
+
+  saveEmployeeProfile(p: Partial<EmployeeProfile>): void {
+    const emp = this.getEmployeeProfile();
+    this.updateEmployee(emp.id, p);
+  }
+
 
   // ─── Dépenses fournisseurs & marge réelle ───
   getDepenses(): Depense[] {
@@ -730,6 +855,15 @@ class Store {
 
   saveCustomers(customers: Customer[]): void {
     this.setItem(STORAGE_KEYS.CUSTOMERS, customers);
+  }
+
+  // Suppliers
+  getSuppliers(): Supplier[] {
+    return this.getItem(STORAGE_KEYS.SUPPLIERS, DEFAULT_SUPPLIERS);
+  }
+
+  saveSuppliers(suppliers: Supplier[]): void {
+    this.setItem(STORAGE_KEYS.SUPPLIERS, suppliers);
   }
 
   // Stock Movements
@@ -1020,6 +1154,160 @@ class Store {
     return true;
   }
 
+  // ─── Réception de commandes clientes (WhatsApp / téléphone / boutique) ───
+  // Une commande reçue n'a AUCUN effet sur le stock ni sur le Kanban : ces effets
+  // ne surviennent qu'à la confirmation (confirmCommandeCliente → createOrder).
+  getCommandesClientes(): CommandeClient[] {
+    return this.getItem(STORAGE_KEYS.COMMANDES_CLIENTES, []);
+  }
+
+  addCommandeCliente(data: {
+    nomClient: string;
+    telephoneClient: string;
+    quartier?: string;
+    canal: CommandeClient['canal'];
+    mode: CommandeClient['mode'];
+    items: CommandeClientItem[];
+    notes?: string;
+  }): { success: boolean; commande?: CommandeClient; error?: string } {
+    const nom = (data.nomClient || '').trim();
+    const tel = (data.telephoneClient || '').trim();
+    if (!nom) return { success: false, error: 'Le nom du client est obligatoire.' };
+    if (!tel) return { success: false, error: 'Le numéro WhatsApp / téléphone est obligatoire.' };
+    if (!Array.isArray(data.items) || data.items.length === 0) {
+      return { success: false, error: 'Ajoutez au moins un article à la commande.' };
+    }
+
+    // Résolution depuis le catalogue réel : pas de données fabriquées par le formulaire
+    const products = this.getProducts();
+    const items: CommandeClientItem[] = [];
+    for (const it of data.items) {
+      let prod: Product | undefined;
+      let variant: ProductVariant | undefined;
+      for (const p of products) {
+        const v = p.variants.find((x) => x.id === it.variantId);
+        if (v) { prod = p; variant = v; break; }
+      }
+      if (!prod || !variant) {
+        return { success: false, error: 'Un article de la commande est introuvable dans le catalogue.' };
+      }
+      const qte = Math.abs(Math.floor(Number(it.quantite) || 0));
+      if (qte <= 0) return { success: false, error: `Quantité invalide pour « ${prod.nom} ».` };
+      items.push({
+        variantId: variant.id,
+        produitNom: prod.nom,
+        variantNom: variant.nom,
+        quantite: qte,
+        prixVente: variant.prixVente,
+        prixAchat: variant.prixAchat
+      });
+    }
+
+    const commande: CommandeClient = {
+      id: `cc-${Date.now()}`,
+      date: new Date().toISOString(),
+      nomClient: nom,
+      telephoneClient: tel,
+      quartier: (data.quartier || '').trim() || undefined,
+      canal: data.canal,
+      mode: data.mode,
+      items,
+      notes: (data.notes || '').trim() || undefined,
+      statut: 'recue'
+    };
+
+    const list = this.getCommandesClientes();
+    list.unshift(commande);
+    this.setItem(STORAGE_KEYS.COMMANDES_CLIENTES, list);
+
+    const total = items.reduce((a, it) => a + it.prixVente * it.quantite, 0);
+    this.addAuditLog(
+      'COMMANDE_CLIENT_RECUE',
+      `Commande cliente reçue de ${nom} (${tel}) : ${items.length} article(s), total ${total.toLocaleString('fr-FR')} FCFA, ${data.mode === 'livraison' ? 'livraison' : 'retrait comptoir'}. En attente de confirmation.`
+    );
+
+    return { success: true, commande };
+  }
+
+  confirmCommandeCliente(id: string): { success: boolean; order?: Order; error?: string } {
+    const list = this.getCommandesClientes();
+    const cc = list.find((c) => c.id === id);
+    if (!cc) return { success: false, error: 'Commande cliente introuvable.' };
+    if (cc.statut !== 'recue') return { success: false, error: 'Cette commande a déjà été traitée.' };
+
+    const sousTotal = cc.items.reduce((a, it) => a + it.prixVente * it.quantite, 0);
+    const orderItems: OrderItem[] = cc.items.map((it, i) => ({
+      id: `item-${Date.now()}-${i}`,
+      orderId: '',
+      variantId: it.variantId,
+      produitNom: it.produitNom,
+      variantNom: it.variantNom,
+      quantite: it.quantite,
+      prixVente: it.prixVente,
+      prixAchat: it.prixAchat
+    }));
+
+    // createOrder vérifie le stock, déduit les quantités, trace les mouvements « vente »,
+    // crée la livraison au Kanban (si mode livraison) et met à jour la fiche client.
+    const notesLivraison = [cc.quartier ? `Quartier : ${cc.quartier}` : null, cc.notes]
+      .filter(Boolean)
+      .join(' — ') || undefined;
+
+    const res = this.createOrder({
+      nomClient: cc.nomClient,
+      telephoneClient: cc.telephoneClient,
+      // Canal de la vente : une demande reçue sur place (boutique) reste un comptoir,
+      // les demandes à distance (WhatsApp / téléphone) sont des ventes WhatsApp.
+      canal: cc.canal === 'boutique' ? 'comptoir' : 'whatsapp',
+      mode: cc.mode,
+      remise: 0,
+      tva: 0,
+      sousTotal,
+      total: sousTotal,
+      montantPaye: 0,
+      soldeDu: sousTotal,
+      statut: 'en_attente_paiement',
+      items: orderItems,
+      payments: [],
+      notes: notesLivraison
+    });
+
+    if (!res.success || !res.order) {
+      return { success: false, error: res.error || 'Confirmation impossible.' };
+    }
+
+    cc.statut = 'confirmee';
+    cc.orderId = res.order.id;
+    this.setItem(STORAGE_KEYS.COMMANDES_CLIENTES, list);
+
+    this.addAuditLog(
+      'COMMANDE_CLIENT_CONFIRMEE',
+      `Commande client de ${cc.nomClient} confirmée → vente ${res.order.numeroFacture} (${sousTotal.toLocaleString('fr-FR')} FCFA). Stock déduit${cc.mode === 'livraison' ? ', livraison ajoutée au Kanban (À préparer)' : ' (retrait comptoir, pas de livraison)'}.`
+    );
+
+    return { success: true, order: res.order };
+  }
+
+  refuseCommandeCliente(id: string, motif: string): { success: boolean; error?: string } {
+    const list = this.getCommandesClientes();
+    const cc = list.find((c) => c.id === id);
+    if (!cc) return { success: false, error: 'Commande cliente introuvable.' };
+    if (cc.statut !== 'recue') return { success: false, error: 'Cette commande a déjà été traitée.' };
+    const motifPropre = (motif || '').trim();
+    if (!motifPropre) return { success: false, error: 'Le motif du refus est obligatoire.' };
+
+    cc.statut = 'refusee';
+    cc.motifRefus = motifPropre;
+    this.setItem(STORAGE_KEYS.COMMANDES_CLIENTES, list);
+
+    this.addAuditLog(
+      'COMMANDE_CLIENT_REFUSEE',
+      `Commande client de ${cc.nomClient} refusée. Motif : ${motifPropre}. Aucun impact sur le stock ni sur le Kanban.`
+    );
+
+    return { success: true };
+  }
+
   // ─── Notifications dérivées ───
   getNotifications(): AppNotification[] {
     const notifs: AppNotification[] = [];
@@ -1082,12 +1370,55 @@ class Store {
       }
     }
 
+    // 4. Blocage anti-brute-force du login (état écrit par l'API serveur, synchronisé dans les données partagées)
+    try {
+      const brut = localStorage.getItem(CLE_ETAT_BRUTE);
+      if (brut) {
+        const e = JSON.parse(brut) as { echecs?: number; blocageJusqua?: number; dernierEchec?: number };
+        const nb = Number(e.echecs) || 0;
+        const resteMs = (Number(e.blocageJusqua) || 0) - now;
+        if (nb >= 5) {
+          const bloque = resteMs > 0;
+          notifs.push({
+            id: 'brute-force-etat',
+            type: 'securite',
+            titre: bloque ? 'Tentatives de connexion bloquées' : "Tentatives d'intrusion (bloquées)",
+            message: bloque
+              ? `${nb} échecs — connexion suspendue ${Math.ceil(resteMs / 60000)} min. Source : tentatives anormales sur la page de connexion.`
+              : `${nb} échecs récents — blocage expiré, surveillance active.`,
+            date: Number(e.dernierEchec) || now,
+            lu: false,
+            href: '/admin/audit'
+          });
+        }
+      }
+    } catch { /* état illisible : aucune notification de sécurité */ }
     // Tri : plus récentes d'abord
     return notifs.sort((a, b) => b.date - a.date);
   }
 
   markNotificationsRead(): void {
+    // « Tout marquer comme lu » : on enregistre l'instant du marquage global.
     this.setItem(STORAGE_KEYS.NOTIFS_READ_AT, Date.now());
+  }
+
+  /** Clés localStorage des notifications marquées lues individuellement. */
+  private notifsLues(): string[] {
+    return this.getItem('konate_notifs_lues_ids_v2', [] as string[]);
+  }
+
+  /** Marque UNE notification comme lue (persistant, par identifiant). */
+  markNotificationRead(id: string): void {
+    const lues = this.notifsLues();
+    if (!lues.includes(id)) {
+      lues.push(id);
+      this.setItem('konate_notifs_lues_ids_v2', lues);
+    }
+  }
+
+  /** Cette notification précise est-elle lue ? (individuel OU marquage global antérieur) */
+  isNotificationRead(id: string, date: number): boolean {
+    return this.notifsLues().includes(id) || date <= this.getNotificationsReadAt();
   }
 
   getNotificationsReadAt(): number {
@@ -1152,6 +1483,7 @@ class Store {
     this.setItem(STORAGE_KEYS.STOCK_MOVEMENTS, DEFAULT_STOCK_MOVEMENTS);
     this.setItem(STORAGE_KEYS.AUDIT_LOGS, DEFAULT_AUDIT_LOGS);
     this.setItem(STORAGE_KEYS.NOTIFS_READ_AT, 0);
+    this.setItem(STORAGE_KEYS.COMMANDES_CLIENTES, []);
     this.setItem(STORAGE_KEYS.DEPENSES, [
       { id: 'dep-1', libelle: "Réapprovisionnement haltères & disques", fournisseur: 'GymPro Import Chine', categorie: 'reappro', montant: 420000, date: '2026-10-01', notes: 'Lot de 20 haltères + 10 paires de disques' },
       { id: 'dep-2', libelle: 'Transport conteneur Bamako', fournisseur: 'SOCOMA Logistique', categorie: 'logistique', montant: 85000, date: '2026-10-02', notes: 'Fret + dédouanement' },

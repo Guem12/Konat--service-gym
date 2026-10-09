@@ -13,7 +13,7 @@ import { site } from '../../config';
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-2xl font-black text-slate-900 dark:text-white">Lassana Konaté</h1>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white">Aliou Konaté</h1>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase">
               Administrateur Principal
             </span>
@@ -43,7 +43,7 @@ import { site } from '../../config';
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-nom">Nom & Prénom</label>
-              <input id="prof-nom" type="text" value="Lassana Konaté" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+              <input id="prof-nom" type="text" value="Aliou Konaté" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
             <div>
@@ -96,11 +96,38 @@ import { site } from '../../config';
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-devise">Devise Principale</label>
               <input id="prof-devise" type="text" value="FCFA (XOF)" readonly class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-500 dark:text-slate-400 font-mono font-bold cursor-not-allowed" />
             </div>
+            </div>
           </div>
+        </div>
+
+        <!-- Card 2.5: Gestion Multi-Employés -->
+        <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-md">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">
+              <span class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 inline-flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3 3 3 0 013 3z"/></svg>
+              </span>
+              Équipe &amp; Accès Employés
+            </div>
+            <button id="js-emp-add-btn" type="button"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black transition active:scale-95 shadow-md shadow-indigo-500/20 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+              Ajouter
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Gérez les comptes de votre équipe. Chaque employé a son propre email de connexion, mot de passe et permissions d'accès.
+          </p>
+
+          <!-- Liste des employés -->
+          <div id="js-emp-list" class="space-y-3"></div>
+          <p id="js-emp-empty" class="hidden text-center text-xs text-slate-400 py-4 italic">Aucun employé. Cliquez sur « Ajouter » pour créer le premier.</p>
         </div>
       </div>
 
-      <!-- Right Column: Sécurité 2FA & Statuts -->
+      <!-- Right Column: Sécurité de l'accès & Statuts -->
+
       <div class="space-y-6">
         <!-- Card 3: Sécurité & Authentification -->
         <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md">
@@ -116,18 +143,13 @@ import { site } from '../../config';
               <input id="prof-pwd" type="password" placeholder="••••••••••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
-              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pin">Code PIN 2FA (TOTP)</label>
-              <input id="prof-pin" type="password" value="824458" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-mono text-slate-900 dark:text-white font-bold focus:outline-none focus:border-emerald-500 transition" />
-            </div>
-
             <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 space-y-1">
               <div class="font-extrabold flex items-center gap-1.5 text-xs">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                Double Authentification (2FA) Actives
+              Accès protégé par mot de passe
               </div>
               <p class="text-[11px] leading-relaxed opacity-90">
-                La clé TOTP est liée à votre application Authenticator. Chaque connexion exige un code unique à 6 chiffres.
+                La connexion à l'espace administrateur se fait avec votre adresse email et ce mot de passe. Changez-le régulièrement pour garder l'accès sécurisé.
               </p>
             </div>
           </div>
@@ -160,16 +182,16 @@ import { site } from '../../config';
     </div>
   </div>
 
-  <div id="toast-profil" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-emerald-500 px-6 py-3.5 text-xs font-black text-slate-950 opacity-0 shadow-2xl transition-opacity"></div>
-
+  <div id="toast-profil" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] rounded-2xl bg-emerald-500 px-6 py-3.5 text-xs font-black text-slate-950 opacity-0 shadow-2xl transition-all duration-300"></div>
   <script>
     import { store } from '../../lib/store';
+    import type { EmployeeProfile } from '../../lib/types';
 
     const saveBtn = document.getElementById('js-save-profil')!;
     const toast = document.getElementById('toast-profil')!;
 
-    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-    const val = (id: string) => ($<HTMLInputElement>(id).value.trim());
+    const $ = (id: string) => document.getElementById(id) as any;
+    const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
 
     function showToast(msg: string, ok = true) {
       toast.textContent = msg;
@@ -180,7 +202,7 @@ import { site } from '../../config';
       (toast as any)._t = setTimeout(() => { toast.style.opacity = '0'; }, 3200);
     }
 
-    // Pré-remplissage depuis le store (valeurs persistées)
+    // ── Pré-remplissage profil admin ──────────────────────────────────────────
     const profil = store.getAdminProfile();
     const fields: [string, string][] = [
       ['prof-nom', profil.nom], ['prof-role', profil.role], ['prof-email', profil.email],
@@ -192,7 +214,6 @@ import { site } from '../../config';
       if (el && v) el.value = v;
     }
 
-    // Titre de page + avatar synchronisés avec le nom enregistré
     const applyName = (nom: string) => {
       const parts = nom.split(/\s+/).filter(Boolean);
       const initials = parts.slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'KS';
@@ -203,36 +224,297 @@ import { site } from '../../config';
     };
     applyName(profil.nom);
 
-    saveBtn.addEventListener('click', () => {
+    // ── Bouton "Enregistrer les Modifications" (profil admin uniquement) ──────
+    saveBtn.addEventListener('click', async () => {
       const nom = val('prof-nom');
       const email = val('prof-email');
 
-      if (!nom) { showToast('❌ Le nom & prénom sont obligatoires.', false); return; }
-      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('❌ Adresse email invalide.', false); return; }
+      if (!nom) { showToast('❌ Le nom & prénom du gérant sont obligatoires.', false); return; }
+      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('❌ Adresse email administrateur invalide.', false); return; }
 
-      const pin = val('prof-pin');
-      if (pin && !/^\d{6}$/.test(pin)) { showToast('❌ Le code PIN 2FA doit contenir exactement 6 chiffres.', false); return; }
       const pwd = $<HTMLInputElement>('prof-pwd').value;
-      if (pwd && pwd.length < 8) { showToast('❌ Le mot de passe doit contenir au moins 8 caractères.', false); return; }
+      if (pwd && !(pwd.length >= 8)) { showToast('❌ Le mot de passe administrateur doit contenir au moins 8 caractères.', false); return; }
+
+      const emailActuel = store.getAdminProfile().email.trim().toLowerCase();
+      const emailChange = email.trim().toLowerCase() !== emailActuel;
+      if (emailChange) {
+        const mdpConfirmation = await demanderConfirmationMotDePasse();
+        if (mdpConfirmation === null) { showToast(' Modification annulée.'); return; }
+        const verif = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: emailActuel, password: mdpConfirmation })
+        });
+        if (!verif.ok) { showToast('❌ Mot de passe incorrect — email non modifié.', false); return; }
+      }
 
       store.saveAdminProfile({
-        nom,
-        role: val('prof-role'),
-        email,
-        telephone: val('prof-tel'),
-        boutiqueNom: val('prof-boutique-nom'),
-        orangeMoney: val('prof-om'),
-        adresse: val('prof-adresse'),
-        horaires: val('prof-horaires')
+        nom, role: val('prof-role'), email, telephone: val('prof-tel'),
+        boutiqueNom: val('prof-boutique-nom'), orangeMoney: val('prof-om'),
+        adresse: val('prof-adresse'), horaires: val('prof-horaires')
       });
-      if (pin) store.setAdminPin(pin);
       if (pwd) store.setAdminPassword(pwd);
 
+      document.dispatchEvent(new CustomEvent('admin:data-changed'));
       applyName(nom);
       $<HTMLInputElement>('prof-pwd').value = '';
-
-      const extra = pin ? ' Code PIN mis à jour — utilisez-le à la prochaine connexion.' : '';
-      showToast('✅ Paramètres enregistrés et persistés.' + extra);
+      showToast(emailChange
+        ? '✅ Paramètres enregistrés. Nouvelle adresse admin active.'
+        : '✅ Paramètres administrateur enregistrés avec succès !');
     });
+
+    // ── Gestion multi-employés ────────────────────────────────────────────────
+    const PAGES = [
+      { id: 'dashboard', label: '📊 Tableau de Bord' },
+      { id: 'pos',       label: '🛒 Point de Vente (POS)' },
+      { id: 'stock',     label: '📦 Stocks & Catalogue' },
+      { id: 'livraisons',label: '🚚 Livraisons & Kanban' },
+      { id: 'clients',   label: '👥 Clients' },
+      { id: 'retours',   label: '🔄 Retours & Impayés' },
+      { id: 'audit',     label: '🛡️ Journal d\'Audit' },
+    ];
+    const PROTECTED = ['sauvegarde', 'depenses', 'profil'];
+
+    function renderEmployees() {
+      const list = document.getElementById('js-emp-list')!;
+      const empty = document.getElementById('js-emp-empty')!;
+      const employees = store.getEmployees();
+      list.innerHTML = '';
+      if (employees.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      for (const emp of employees) {
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-indigo-400/50 transition';
+        const initials = emp.nom.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'EM';
+        const badgeCls = emp.actif
+          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+          : 'bg-red-500/10 text-red-500 border border-red-500/20';
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-black text-xs flex items-center justify-center shadow">${initials}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-black text-slate-900 dark:text-white truncate">${emp.nom}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${emp.email}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${badgeCls}">${emp.actif ? 'Actif' : 'Suspendu'}</span>
+            <button data-emp-edit="${emp.id}" title="Modifier" class="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.5-6.5a2 2 0 012.828 2.828L11.828 15.828a4 4 0 01-1.414.94l-3.414.854.854-3.414A4 4 0 019 13z"/></svg>
+            </button>
+            <button data-emp-toggle="${emp.id}" data-emp-actif="${emp.actif}" title="${emp.actif ? 'Suspendre' : 'Activer'}" class="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-400 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${emp.actif ? 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636' : 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'}"/></svg>
+            </button>
+            <button data-emp-delete="${emp.id}" title="Supprimer" class="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-900/40 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>`;
+        list.appendChild(card);
+      }
+
+      // Events
+      list.querySelectorAll<HTMLButtonElement>('[data-emp-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => ouvrirModaleEmploye(btn.dataset.empEdit!));
+      });
+      list.querySelectorAll<HTMLButtonElement>('[data-emp-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.empToggle!;
+          const actif = btn.dataset.empActif === 'true';
+          store.updateEmployee(id, { actif: !actif });
+          document.dispatchEvent(new CustomEvent('admin:data-changed'));
+          renderEmployees();
+          showToast(`${!actif ? '✅ Compte activé' : '⛔ Compte suspendu'}`);
+        });
+      });
+      list.querySelectorAll<HTMLButtonElement>('[data-emp-delete]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.empDelete!;
+          const emp = store.getEmployees().find((e) => e.id === id);
+          if (!emp) return;
+          if (!confirm(`Supprimer le compte de « ${emp.nom} » ? Cette action est irréversible.`)) return;
+          store.deleteEmployee(id);
+          document.dispatchEvent(new CustomEvent('admin:data-changed'));
+          renderEmployees();
+          showToast(`🗑️ Compte de « ${emp.nom} » supprimé.`);
+        });
+      });
+    }
+
+    // Bouton "Ajouter"
+    document.getElementById('js-emp-add-btn')!.addEventListener('click', () => ouvrirModaleEmploye(null));
+
+    /** Ouvre la modale d'ajout/édition d'un employé. */
+    function ouvrirModaleEmploye(id: string | null) {
+      const employe = id ? store.getEmployees().find((e) => e.id === id) : null;
+      const restrictions = new Set(employe?.restrictions ?? PROTECTED);
+
+      const fond = document.createElement('div');
+      fond.className = 'fixed inset-0 z-[110] bg-slate-950/70 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto';
+
+      const permissionsHtml = PAGES.map((p) => `
+        <label class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition cursor-pointer">
+          <input type="checkbox" data-perm="${p.id}" ${!restrictions.has(p.id) ? 'checked' : ''} class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-700" />
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${p.label}</span>
+        </label>`).join('');
+
+      fond.innerHTML = `
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5 my-8 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-black text-slate-900 dark:text-white">${employe ? '✏️ Modifier l\'employé' : '➕ Nouvel employé'}</p>
+            <button id="js-emp-modal-close" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Nom & Prénom</label>
+              <input id="js-emp-modal-nom" type="text" value="${employe?.nom ?? ''}" placeholder="ex: Moussa Diarra"
+                class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Email de connexion</label>
+              <input id="js-emp-modal-email" type="email" value="${employe?.email ?? ''}" placeholder="employe@konate-service.ml"
+                class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mot de passe ${employe ? '(laisser vide = inchangé)' : ''}</label>
+              <input id="js-emp-modal-pwd" type="password" placeholder="••••••••" autocomplete="new-password"
+                class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Statut du compte</label>
+              <select id="js-emp-modal-statut" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-bold focus:outline-none focus:border-indigo-500 transition cursor-pointer">
+                <option value="actif" ${(employe?.actif ?? true) ? 'selected' : ''}>✅ Actif — Connexion autorisée</option>
+                <option value="suspendu" ${employe?.actif === false ? 'selected' : ''}>⛔ Suspendu — Accès bloqué</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <p class="text-xs font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Modules autorisés</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${permissionsHtml}</div>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 opacity-60 cursor-not-allowed">
+              <input type="checkbox" disabled checked class="w-4 h-4 rounded text-slate-400" />
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">🔒 Profil, Sauvegarde & Dépenses — Réservé Propriétaire</span>
+            </div>
+          </div>
+
+          <p id="js-emp-modal-err" class="hidden text-xs text-red-500 font-bold"></p>
+
+          <div class="flex gap-3">
+            <button id="js-emp-modal-cancel" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black transition cursor-pointer">Annuler</button>
+            <button id="js-emp-modal-save" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black transition cursor-pointer">
+              ${employe ? 'Enregistrer les changements' : 'Créer l\'employé'}
+            </button>
+          </div>
+        </div>`;
+
+      document.body.appendChild(fond);
+
+      const errEl = fond.querySelector<HTMLElement>('#js-emp-modal-err')!;
+      const showErr = (msg: string) => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+
+      const fermer = () => fond.remove();
+      fond.querySelector('#js-emp-modal-close')!.addEventListener('click', fermer);
+      fond.querySelector('#js-emp-modal-cancel')!.addEventListener('click', fermer);
+      fond.addEventListener('click', (e) => { if (e.target === fond) fermer(); });
+
+      fond.querySelector('#js-emp-modal-save')!.addEventListener('click', async () => {
+        const nom = (fond.querySelector<HTMLInputElement>('#js-emp-modal-nom')!.value ?? '').trim();
+        const email = (fond.querySelector<HTMLInputElement>('#js-emp-modal-email')!.value ?? '').trim();
+        const pwd = (fond.querySelector<HTMLInputElement>('#js-emp-modal-pwd')!.value ?? '');
+        const actif = (fond.querySelector<HTMLSelectElement>('#js-emp-modal-statut')!.value ?? 'actif') === 'actif';
+
+        if (!nom) { showErr('❌ Le nom est obligatoire.'); return; }
+        if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showErr('❌ Email invalide.'); return; }
+        if (!employe && !pwd) { showErr('❌ Le mot de passe est obligatoire pour un nouvel employé.'); return; }
+        if (pwd && !(pwd.length >= 6)) { showErr('❌ Mot de passe trop court (6 caractères minimum).'); return; }
+
+        // Vérifier doublon email (sauf si c'est le même employé)
+        const autresEmployes = store.getEmployees().filter((e) => e.id !== (employe?.id ?? ''));
+        if (autresEmployes.some((e) => e.email.toLowerCase() === email.toLowerCase())) {
+          showErr('❌ Cet email est déjà utilisé par un autre employé.'); return;
+        }
+
+        const nouvRestric = [...PROTECTED];
+        fond.querySelectorAll<HTMLInputElement>('[data-perm]').forEach((cb) => {
+          if (!cb.checked && cb.dataset.perm) nouvRestric.push(cb.dataset.perm);
+        });
+
+        if (employe) {
+          store.updateEmployee(employe.id, { nom, email, actif, restrictions: nouvRestric });
+          if (pwd) store.setEmployeePassword(employe.id, pwd);
+        } else {
+          const newEmp = store.addEmployee({ nom, email, actif, restrictions: nouvRestric });
+          if (pwd) store.setEmployeePassword(newEmp.id, pwd);
+        }
+
+        // Persiste aussi côté serveur (Blobs) via l'API
+        try {
+          const employees = store.getEmployees();
+          const pwdMap: Record<string, string> = {};
+          for (const e of employees) {
+            pwdMap[e.id] = store.getEmployeePasswordById(e.id);
+          }
+          await fetch('/api/admin/employees', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              action: 'upsert',
+              employee: employe ? { id: employe.id, nom, email, actif, restrictions: nouvRestric } : { nom, email, actif, restrictions: nouvRestric },
+              password: pwd || undefined
+            })
+          });
+        } catch { /* offline — localStorage déjà mis à jour */ }
+
+        document.dispatchEvent(new CustomEvent('admin:data-changed'));
+        fermer();
+        renderEmployees();
+        showToast(employe
+          ? `✅ Compte de « ${nom} » mis à jour.`
+          : `✅ Employé « ${nom} » créé avec succès !`);
+      });
+    }
+
+    // Rendu initial
+    renderEmployees();
+
+    /** Modale de confirmation de sécurité pour changement d'email admin. */
+    function demanderConfirmationMotDePasse(): Promise<string | null> {
+      return new Promise((resolve) => {
+        const fond = document.createElement('div');
+        fond.className = 'fixed inset-0 z-[90] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4';
+        fond.innerHTML = `
+          <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 animate-fade-up">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 inline-flex items-center justify-center text-amber-600 dark:text-amber-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </span>
+              <div>
+                <p class="text-sm font-black text-slate-900 dark:text-white">Confirmer votre identité</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Vous modifiez l'adresse email de connexion admin. Saisissez votre mot de passe actuel.</p>
+              </div>
+            </div>
+            <input id="js-email-confirm-pwd" type="password" placeholder="Mot de passe actuel" autocomplete="current-password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            <div class="flex gap-3">
+              <button id="js-email-confirm-cancel" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black transition cursor-pointer">Annuler</button>
+              <button id="js-email-confirm-ok" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition cursor-pointer">Valider</button>
+            </div>
+          </div>`;
+        document.body.appendChild(fond);
+        const champ = fond.querySelector('#js-email-confirm-pwd') as HTMLInputElement;
+        champ.focus();
+        const finir = (valeur: string | null) => { fond.remove(); resolve(valeur); };
+        fond.querySelector('#js-email-confirm-ok')!.addEventListener('click', () => finir(champ.value));
+        champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') finir(champ.value); });
+        fond.querySelector('#js-email-confirm-cancel')!.addEventListener('click', () => finir(null));
+        fond.addEventListener('click', (e) => { if (e.target === fond) finir(null); });
+      });
+    }
   </script>
 </AdminLayout>
+

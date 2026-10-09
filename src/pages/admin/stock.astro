@@ -1,5 +1,6 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { categories } from '../../config';
 ---
 
 <AdminLayout titre="Gestion des Stocks & Catalogue" activeTab="stock">
@@ -117,9 +118,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <div>
             <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1" for="np-cat">Catégorie *</label>
             <select id="np-cat" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none">
-              <option value="musculation">Musculation</option>
-              <option value="machines">Machines</option>
-              <option value="cardio">Cardio</option>
+              {categories.map((c) => <option value={c.id}>{c.nom}</option>)}
             </select>
           </div>
           <div>
@@ -229,7 +228,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       </div>
     </div>
 
-    <div id="js-toast-stock" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-opacity bg-emerald-500 text-slate-950"></div>
+    <div id="js-toast-stock" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-all duration-300 bg-emerald-500 text-slate-950"></div>
 
     <!-- Section 3: Suppliers -->
     <div id="section-suppliers" class="space-y-4 hidden">
@@ -244,6 +243,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { store } from '../../lib/store';
+    import { esc } from '../../lib/escape';
+    import type { Product, CategoryId } from '../../lib/types';
 
     function renderStockTable() {
       const tbody = document.getElementById('js-stock-table-body')!;
@@ -269,8 +270,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           rows.push(`
             <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition">
               <td class="p-3.5">
-                <div class="font-bold text-slate-900 dark:text-white">${p.nom}</div>
-                <div class="text-[11px] text-slate-400">Marque: ${p.marque} • ${v.nom}</div>
+                <div class="font-bold text-slate-900 dark:text-white">${esc(p.nom)}</div>
+                <div class="text-[11px] text-slate-400">Marque: ${esc(p.marque)} • ${esc(v.nom)}</div>
               </td>
               <td class="p-3.5 font-mono text-slate-600 dark:text-slate-300">${v.sku}<br><span class="text-[10px] text-slate-500">${v.codeBarres}</span></td>
               <td class="p-3.5 capitalize"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">${p.categorieId}</span></td>
@@ -288,10 +289,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                   <button data-id="${p.id}" class="js-edit-product p-1.5 rounded-lg bg-slate-100 hover:bg-lime-400/20 dark:bg-slate-800 dark:hover:bg-lime-400/20 text-slate-500 hover:text-lime-600 dark:text-slate-400 transition cursor-pointer" title="Modifier le produit">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                   </button>
-                  <button data-id="${v.id}" data-nom="${p.nom}" data-stock="${v.stock}" class="js-mv-product p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500/20 dark:bg-slate-800 dark:hover:bg-sky-500/20 text-slate-500 hover:text-sky-600 dark:text-slate-400 transition cursor-pointer" title="Mouvement de stock (entrée / sortie / ajustement)">
+                  <button data-id="${v.id}" data-nom="${esc(p.nom)}" data-stock="${v.stock}" class="js-mv-product p-1.5 rounded-lg bg-slate-100 hover:bg-sky-500/20 dark:bg-slate-800 dark:hover:bg-sky-500/20 text-slate-500 hover:text-sky-600 dark:text-slate-400 transition cursor-pointer" title="Mouvement de stock (entrée / sortie / ajustement)">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
                   </button>
-                  <button data-id="${p.id}" data-nom="${p.nom}" class="js-del-product p-1.5 rounded-lg bg-slate-100 hover:bg-red-500/20 dark:bg-slate-800 dark:hover:bg-red-500/20 text-slate-500 hover:text-red-600 dark:text-slate-400 transition cursor-pointer" title="Supprimer le produit">
+                  <button data-id="${p.id}" data-nom="${esc(p.nom)}" class="js-del-product p-1.5 rounded-lg bg-slate-100 hover:bg-red-500/20 dark:bg-slate-800 dark:hover:bg-red-500/20 text-slate-500 hover:text-red-600 dark:text-slate-400 transition cursor-pointer" title="Supprimer le produit">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                   </button>
                 </div>
@@ -322,7 +323,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td class="p-3 text-center font-mono font-bold ${m.type === 'entree' ? 'text-emerald-400' : 'text-red-400'}">
             ${m.type === 'entree' ? '+' : '-'}${m.quantite}
           </td>
-          <td class="p-3 text-slate-600 dark:text-slate-300">${m.motif}</td>
+          <td class="p-3 text-slate-600 dark:text-slate-300">${esc(m.motif)}</td>
           <td class="p-3 text-slate-400">${m.utilisateur}</td>
         </tr>
       `
@@ -332,13 +333,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     function renderSuppliers() {
       const list = document.getElementById('js-suppliers-list')!;
-      const suppliers = store.getItem('konate_suppliers_v2', []);
+      const suppliers = store.getSuppliers();
 
       list.innerHTML = suppliers
         .map(
-          (s: any) => `
+          (s) => `
         <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
-          <div class="font-extrabold text-slate-900 dark:text-white text-base">${s.nom}</div>
+          <div class="font-extrabold text-slate-900 dark:text-white text-base">${esc(s.nom)}</div>
           <div class="text-xs text-slate-600 dark:text-slate-300">📞 Tél: ${s.telephone} • ✉️ ${s.email}</div>
           <div class="text-xs text-slate-400">📍 ${s.adresse}</div>
           <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap gap-1">
@@ -407,11 +408,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const modal = document.getElementById('js-modal-produit')!;
     const npErreur = document.getElementById('np-erreur')!;
     const toastStock = document.getElementById('js-toast-stock')!;
-    const modalTitre = document.getElementById('js-modal-titre')!;
     const modalSubmit = document.getElementById('js-modal-create')!;
     let editId: string | null = null;
 
-    const openModal = (p?: { id: string; nom: string; marque: string; categorieId: string; garantieMois: number; variants: { nom: string; prixAchat: number; prixVente: number; stock: number; seuilAlerte: number }[] }) => {
+    const openModal = (p?: Product) => {
       npErreur.classList.add('hidden');
       editId = p?.id ?? null;
       document.getElementById('js-modal-titre-texte')!.textContent = p ? 'Modifier le produit' : 'Nouveau Produit';
@@ -454,7 +454,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       const marque = (document.getElementById('np-marque') as HTMLInputElement).value.trim() || 'Sans marque';
       const variante = (document.getElementById('np-variante') as HTMLInputElement).value.trim() || 'Standard';
-      const cat = (document.getElementById('np-cat') as HTMLSelectElement).value;
+      const cat = (document.getElementById('np-cat') as HTMLSelectElement).value as CategoryId;
       const garantie = Number((document.getElementById('np-garantie') as HTMLInputElement).value) || 0;
       const seuil = Number((document.getElementById('np-seuil') as HTMLInputElement).value) || 0;
       const produits = store.getProducts();
@@ -483,10 +483,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           marque,
           slug,
           categorieId: cat,
+          description: nom,
+          photo: '/images/placeholder.svg',
+          images: ['/images/placeholder.svg'],
+          prixVente: vente,
+          prixAchat: achat,
+          disponibilite: stock > 0 ? 'en-stock' : 'epuise',
           garantieMois: garantie,
           variants: [{
             id: 'v-' + now,
-            produitId: 'p-' + now,
+            productId: 'p-' + now,
             nom: variante,
             sku,
             codeBarres: '60' + String(now).slice(-9),
@@ -508,7 +514,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     // ─── Modal Mouvement de Stock ───
     const mvModal = document.getElementById('js-modal-mouvement')!;
     let mvType: 'entree' | 'casse' | 'correction' = 'entree';
-    let mvVariantId = '';
 
     function refreshMvVariantLabel() {
       const sel = document.getElementById('mv-variant') as HTMLSelectElement;
@@ -519,7 +524,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     function fillMvVariants() {
       const sel = document.getElementById('mv-variant') as HTMLSelectElement;
-      sel.innerHTML = store.getProducts().flatMap((p) => p.variants.map((v) => `<option value="${v.id}">${p.nom} — ${v.nom} (stock : ${v.stock})</option>`)).join('');
+      sel.innerHTML = store.getProducts().flatMap((p) => p.variants.map((v) => `<option value="${v.id}">${esc(p.nom)} — ${esc(v.nom)} (stock : ${v.stock})</option>`)).join('');
     }
 
     function setMvType(t: 'entree' | 'casse' | 'correction') {

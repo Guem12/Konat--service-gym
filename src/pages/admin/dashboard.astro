@@ -167,6 +167,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { store } from '../../lib/store';
+    import { esc } from '../../lib/escape';
     import { icon } from '../../lib/icons';
 
     function fmt(n: number) { return n.toLocaleString('fr-FR') + ' FCFA'; }
@@ -223,7 +224,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-7 h-7 shrink-0 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-center text-xs border border-emerald-500/20">#${idx + 1}</div>
                 <div class="min-w-0">
-                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${p.nom}</div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${esc(p.nom)}</div>
                   <div class="text-xs text-slate-500 dark:text-slate-400">${p.quantite} unité(s) vendue(s)</div>
                 </div>
               </div>
@@ -305,7 +306,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }
 
       const actionIcons: Record<string, string> = {
-        CONNEXION_2FA_SUCCES: icon('lock'),
+        CONNEXION_SUCCES: icon('lock'),
         VALIDATION_VENTE: icon('receipt'),
         CREATION_VENTE: icon('cart'),
         PAIEMENT_ENREGISTRE: icon('card'),
@@ -360,7 +361,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl">
           <span class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 inline-flex items-center justify-center text-slate-400">${icon('receipt', 'w-4 h-4')}</span>
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${o.numeroFacture} — ${o.nomClient || 'Client comptoir'}</div>
+            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${o.numeroFacture} — ${o.nomClient ? esc(o.nomClient) : 'Client comptoir'}</div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400">${new Date(o.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} • ${o.canal === 'whatsapp' ? 'WhatsApp' : 'Comptoir'}${o.mode === 'livraison' ? ' • Livraison' : ''}</div>
           </div>
           <span class="text-xs font-black font-mono text-slate-900 dark:text-white shrink-0">${fmt(o.total)}</span>

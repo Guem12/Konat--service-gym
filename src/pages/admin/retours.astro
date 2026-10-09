@@ -71,6 +71,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { store } from '../../lib/store';
+    import { esc } from '../../lib/escape';
 
     function renderRetoursPage() {
       const orders = store.getOrders();
@@ -79,7 +80,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const validOrders = orders.filter((o) => o.statut !== 'annulee');
 
       select.innerHTML = validOrders
-        .map((o) => `<option value="${o.id}">${o.numeroFacture} - ${o.nomClient} (${o.total.toLocaleString('fr-FR')} FCFA)</option>`)
+        .map((o) => `<option value="${o.id}">${o.numeroFacture} - ${esc(o.nomClient)} (${o.total.toLocaleString('fr-FR')} FCFA)</option>`)
         .join('');
 
       const tbody = document.getElementById('js-recent-orders-body')!;
@@ -88,7 +89,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           (o) => `
         <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40">
           <td class="p-3 font-mono font-bold text-slate-900 dark:text-white">${o.numeroFacture}</td>
-          <td class="p-3 text-slate-600 dark:text-slate-300">${o.nomClient}</td>
+          <td class="p-3 text-slate-600 dark:text-slate-300">${esc(o.nomClient)}</td>
           <td class="p-3 text-right font-mono font-bold text-lime-600 dark:text-lime-400">${o.total.toLocaleString('fr-FR')} FCFA</td>
           <td class="p-3 text-center">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${o.statut === 'annulee' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400'}">
@@ -190,5 +191,5 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
   </div>
 
-  <div id="js-toast-retours" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-opacity bg-emerald-500 text-slate-950"></div>
+  <div id="js-toast-retours" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] rounded-2xl px-6 py-3.5 text-xs font-black opacity-0 shadow-2xl transition-all duration-300 bg-emerald-500 text-slate-950"></div>
 </AdminLayout>

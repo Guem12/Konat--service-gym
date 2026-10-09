@@ -1,4 +1,15 @@
-{ "nom": "Set de disques 20 kg", "categorie": "musculation", "prix": 40000, "disponibilite": "en-stock",
+{
+  "nom": "Set de disques 20 kg",
+  "categorie": "poids",
+  "prix": 40000,
+  "disponibilite": "en-stock",
   "description": "Set de disques de musculation compatibles avec les barres standard.",
-  "caracteristiques": ["Poids total : 20 kg", "Diamètre de l'axe : 28 mm", "Matière : fonte"],
-  "images": ["/images/disques-20kg.jpg"] }
+  "caracteristiques": [
+    "Poids total : 20 kg",
+    "Diamètre de l'axe : 28 mm",
+    "Matière : fonte"
+  ],
+  "images": [
+    "/images/disques-20kg.jpg"
+  ]
+}

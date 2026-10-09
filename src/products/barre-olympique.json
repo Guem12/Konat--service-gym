@@ -1,4 +1,17 @@
-{ "nom": "Barre olympique 20 kg", "categorie": "musculation", "prix": 55000, "disponibilite": "en-stock", "vedette": true,
+{
+  "nom": "Barre olympique 20 kg",
+  "categorie": "poids",
+  "prix": 55000,
+  "disponibilite": "en-stock",
+  "vedette": true,
   "description": "Barre olympique droite en acier chromé, idéale pour le développé couché, le squat et le soulevé de terre.",
-  "caracteristiques": ["Longueur : 220 cm", "Diamètre de l'axe : 50 mm", "Charge max : 300 kg", "Garantie : 1 an"],
-  "images": ["/images/barre-olympique.jpg"] }
+  "caracteristiques": [
+    "Longueur : 220 cm",
+    "Diamètre de l'axe : 50 mm",
+    "Charge max : 300 kg",
+    "Garantie : 1 an"
+  ],
+  "images": [
+    "/images/barre-olympique.jpg"
+  ]
+}

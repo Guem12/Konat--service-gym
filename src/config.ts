@@ -21,11 +21,16 @@ export const site = {
   url: 'https://konate-service.netlify.app',
 };
 
+// Catégories complètes pour une boutique de salle de gym.
+// SOURCE UNIQUE partagée par la vitrine (accueil, catalogue) ET l'admin
+// (stock, POS) : ajouter une catégorie ici suffit à la faire apparaître partout.
 export const categories = [
-  { id: 'musculation', nom: 'Musculation' },
-  { id: 'bancs', nom: 'Bancs et supports' },
-  { id: 'machines', nom: 'Machines' },
-  { id: 'cardio', nom: 'Cardio' },
-  { id: 'accessoires', nom: 'Accessoires' },
-  { id: 'nutrition', nom: 'Nutrition & Compléments' },
+  { id: 'musculation', nom: 'Musculation', icone: '💪' },
+  { id: 'bancs', nom: 'Bancs et supports', icone: '🛏️' },
+  { id: 'machines', nom: 'Machines', icone: '⚙️' },
+  { id: 'cardio', nom: 'Cardio', icone: '🏃' },
+  { id: 'poids', nom: 'Poids et barres', icone: '🏋️' },
+  { id: 'accessoires', nom: 'Accessoires', icone: '🧤' },
+  { id: 'textile', nom: 'Textile et protection', icone: '👕' },
+  { id: 'nutrition', nom: 'Nutrition & Compléments', icone: '🥤' },
 ];

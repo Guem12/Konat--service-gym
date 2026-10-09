@@ -4,12 +4,11 @@ import { site } from '../config';
 
 interface Props {
   titre: string;
-  activeTab: 'dashboard' | 'pos' | 'stock' | 'livraisons' | 'clients' | 'retours' | 'audit' | 'profil' | 'sauvegarde';
+  activeTab: 'dashboard' | 'pos' | 'stock' | 'livraisons' | 'clients' | 'retours' | 'audit' | 'profil' | 'sauvegarde' | 'depenses';
 }
 
 const { titre, activeTab } = Astro.props;
 
-const icone = (path: string) => `M${path}`;
 const tabs = [
   { id: 'dashboard', href: '/admin/dashboard', icon: 'M9 17V7m4 10V4m4 13v-6M4 21h16a1 1 0 001-1V4a1 1 0 00-1-1H4a1 1 0 00-1 1v16a1 1 0 001 1z', label: 'Tableau de Bord' },
   { id: 'pos', href: '/admin/pos', icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z', label: 'Point de Vente' },
@@ -25,7 +24,7 @@ const tabs = [
 
 const groups = [
   { titre: 'Pilotage', items: [tabs[0]] },
-  { titre: 'Opérations', items: [tabs[1], tabs[2], tabs[3], tabs[4], tabs[5]] },
+  { titre: 'Opérations', items: [tabs[1], tabs[2], tabs[3], tabs[4], tabs[5], tabs[6]] },
   { titre: 'Système', items: [tabs[7], tabs[8], tabs[9]] }
 ];
 ---
@@ -78,7 +77,7 @@ const groups = [
 
       <span class="js-sidebar-hide mx-4 mt-4 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase tracking-wider">
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-        Propriétaire 2FA Actif
+        Accès Protégé
       </span>
 
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Navigation admin">
@@ -86,12 +85,12 @@ const groups = [
           <div>
             <p class="js-sidebar-hide px-3 mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{g.titre}</p>
             <ul class="space-y-1">
-              {g.items.map((t, idx) => {
+              {g.items.map((t) => {
                 const badgeId = t.id === 'stock' ? 'js-badge-stock' : t.id === 'livraisons' ? 'js-badge-livraisons' : t.id === 'retours' ? 'js-badge-impayes' : '';
                 const gkey = String.fromCharCode(49 + tabs.indexOf(t));
                 return (
                   <li>
-                    <a href={t.href} aria-current={activeTab === t.id ? 'page' : undefined} class={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${activeTab === t.id ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'}`}>
+                    <a href={t.href} data-tab-id={t.id} aria-current={activeTab === t.id ? 'page' : undefined} class={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${activeTab === t.id ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-extrabold shadow-sm' : 'text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'}`}>
                       <span class={`w-8 h-8 shrink-0 rounded-lg inline-flex items-center justify-center transition ${activeTab === t.id ? 'bg-emerald-500/15 border border-emerald-500/25' : 'bg-slate-100 dark:bg-slate-800 border border-transparent group-hover:scale-105'}`}>
                         <svg class="w-4.5 h-4.5 w-[18px] h-[18px] text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d={t.icon} /></svg>
                       </span>
@@ -109,46 +108,12 @@ const groups = [
       </nav>
 
       <div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-3 space-y-2">
-        <div class="js-sidebar-hide px-1 flex items-center justify-between text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-          <span>Raccourcis</span>
-          <button id="js-kbd-help-open" type="button" class="inline-flex items-center justify-center w-5 h-5 rounded-md border border-slate-300 dark:border-slate-600 font-mono text-[10px] hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Aide des raccourcis clavier" title="Aide des raccourcis (?)">?</button>
-        </div>
-        <div class="js-sidebar-hide flex items-center gap-1.5 px-1">
-          <kbd class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">G</kbd>
-          <span class="text-slate-400 dark:text-slate-500 text-[10px]">puis</span>
-          <kbd class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">1–0</kbd>
-        </div>
         <a href="/" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition border border-slate-200 dark:border-slate-700 whitespace-nowrap">
           <svg class="w-4 h-4 shrink-0 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           <span class="js-sidebar-label">Voir Site Vitrine</span>
         </a>
 
-        <!-- Menu utilisateur -->
-        <div class="relative pt-1" id="js-user-menu-root">
-          <button id="js-user-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="js-user-menu"
-            class="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/70 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition cursor-pointer text-left">
-            <span id="js-user-avatar" class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-sm flex items-center justify-center shadow-md" aria-hidden="true">LK</span>
-            <span class="js-sidebar-label min-w-0 flex-1">
-              <span id="js-user-name" class="block text-xs font-black text-slate-900 dark:text-white truncate">Lassana Konaté</span>
-              <span class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider truncate">Propriétaire · 2FA</span>
-            </span>
-            <svg class="js-sidebar-label w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
-          </button>
-          <div id="js-user-menu" role="menu" aria-label="Menu utilisateur" class="hidden absolute bottom-full left-0 right-0 mb-2 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-up">
-            <a href="/admin/profil" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition">
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-              Mon Profil
-            </a>
-            <a href="/admin/sauvegarde" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition">
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H5a2 2 0 00-2 2v5a2 2 0 002 2z"/></svg>
-              Sauvegarde des données
-            </a>
-            <button type="button" role="menuitem" class="js-deconnexion w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 border-t border-slate-100 dark:border-slate-800 transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-              Déconnexion
-            </button>
-          </div>
-        </div>
+        <!-- Le profil et la déconnexion vivent désormais dans la navbar du haut (menu avatar). -->
         <p class="js-sidebar-hide text-center text-[10px] text-slate-400 dark:text-slate-500 font-medium">Admin Console v1.6 • Bamako, Mali</p>
       </div>
     </aside>
@@ -209,9 +174,30 @@ const groups = [
             <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
             <span class="font-bold text-slate-700 dark:text-slate-300 text-xs">Session Sécurisée</span>
           </div>
-          <button type="button" aria-label="Déconnexion" class="js-deconnexion lg:hidden px-2.5 sm:px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 text-xs font-bold transition shrink-0 cursor-pointer">
-            <span class="hidden min-[440px]:inline">Déconnexion</span><span class="min-[440px]:hidden" aria-hidden="true">⏻</span><span class="sr-only min-[440px]:hidden">Déconnexion</span>
-          </button>
+
+          <!-- Menu profil (navbar) : Paramètres du profil + Déconnexion -->
+          <div class="relative" id="js-user-menu-root">
+            <button id="js-user-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="js-user-menu" title="Mon profil"
+              class="flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition active:scale-95 shadow-sm cursor-pointer">
+              <span id="js-user-avatar" class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-black text-xs flex items-center justify-center shadow-md" aria-hidden="true">AK</span>
+              <span id="js-user-name" class="hidden sm:block max-w-[9rem] text-xs font-black text-slate-800 dark:text-slate-100 truncate">Aliou Konaté</span>
+              <svg class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="js-user-menu" role="menu" aria-label="Menu utilisateur" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-up z-50">
+              <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+                <p id="js-user-menu-name" class="text-xs font-black text-slate-900 dark:text-white truncate">Aliou Konaté</p>
+                <p id="js-user-menu-role" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Propriétaire</p>
+              </div>
+              <a href="/admin/profil" role="menuitem" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg>
+                Paramètres du profil
+              </a>
+              <button type="button" role="menuitem" class="js-deconnexion w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 border-t border-slate-100 dark:border-slate-800 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                Déconnexion
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -225,7 +211,7 @@ const groups = [
     </main>
 
     <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-[#111827]/80 backdrop-blur py-4 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
-      Konaté Service Admin Console v1.6 • Bamako, Mali • Double Authentification & Traçabilité
+      Konaté Service Admin Console v1.6 • Bamako, Mali • Accès protégé & Traçabilité
     </footer>
     </div><!-- /zone de contenu -->
 
@@ -250,16 +236,83 @@ const groups = [
     <script>
       import { store } from '../lib/store';
       import { icon } from '../lib/icons';
+      import { esc } from '../lib/escape';
+      import { initCloudSync } from '../scripts/cloud-sync';
 
       const session = store.getAuthSession();
       if (!session.authenticated && window.location.pathname !== '/admin/login' && window.location.pathname !== '/admin/login/') {
         window.location.href = '/admin/login';
       }
 
-      document.querySelectorAll('.js-deconnexion').forEach((b) => b.addEventListener('click', () => {
+      // Synchronisation cloud : tire les données partagées (Netlify Blobs) au chargement,
+      // pousse chaque mutation admin (débouncée), garde les autres onglets à jour.
+      initCloudSync();
+
+      document.querySelectorAll('.js-deconnexion').forEach((b) => b.addEventListener('click', async () => {
         store.setAuthSession(false);
+        store.setAuthRole('proprietaire');
+        // Déconnexion côté serveur aussi (efface le cookie de session admin).
+        try { await fetch('/api/admin/logout', { method: 'POST' }); } catch {}
         window.location.href = '/admin/login';
       }));
+
+      // ─── Restriction d'accès du compte employé ───
+      // Pages réservées au propriétaire + restrictions personnalisées : masquées du menu et refusées.
+      const PAGES_PROPRIETAIRE = ['sauvegarde', 'depenses', 'profil'];
+      const masquerPagesSensibles = (restrictionsList: string[]) => {
+        document.querySelectorAll<HTMLAnchorElement>('a[data-tab-id]').forEach((a) => {
+          const id = a.dataset.tabId || '';
+          if (restrictionsList.includes(id)) a.closest('li')?.remove();
+        });
+      };
+
+      (async () => {
+        let role = store.getAuthRole();
+        let restrictions = store.getEmployeeRestrictions();
+        let userProfile = { nom: 'Aliou Konaté', email: 'admin@konate-service.ml' };
+
+        try {
+          const r = await fetch('/api/admin/session', { credentials: 'same-origin' });
+          if (r.ok) {
+            const j = await r.json();
+            role = j.role === 'employe' ? 'employe' : 'proprietaire';
+            if (Array.isArray(j.restrictions)) restrictions = j.restrictions;
+            if (j.userProfile) userProfile = j.userProfile;
+            if (role !== store.getAuthRole()) store.setAuthRole(role);
+          }
+        } catch { /* hors ligne */ }
+
+        // Mise à jour de l'affichage de l'utilisateur connecté dans le menu profil
+        if (role === 'employe') {
+          const empProfile = store.getEmployeeProfile();
+          const nom = userProfile.nom || empProfile.nom || 'Employé de la boutique';
+          const initials = nom.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'EB';
+
+          const avatarEl = document.getElementById('js-user-avatar');
+          const nameEl = document.getElementById('js-user-name');
+          const menuNameEl = document.getElementById('js-user-menu-name');
+          const menuRoleEl = document.getElementById('js-user-menu-role');
+
+          if (avatarEl) avatarEl.textContent = initials;
+          if (nameEl) nameEl.textContent = nom;
+          if (menuNameEl) menuNameEl.textContent = nom;
+          if (menuRoleEl) menuRoleEl.textContent = 'Employé boutique';
+        }
+
+        if (role !== 'employe') return;
+
+        // Combinaison des restrictions obligatoire (propriétaire) + configurées par l'admin
+        const restrictionsCompletes = Array.from(new Set([...PAGES_PROPRIETAIRE, ...restrictions]));
+        const ici = window.location.pathname.replace(/\/$/, '');
+
+        if (restrictionsCompletes.some((p) => ici === `/admin/${p}`)) {
+          const TABS_ORDRE = ['dashboard', 'pos', 'stock', 'livraisons', 'clients', 'retours', 'audit'];
+          const premierePageAutorisee = TABS_ORDRE.find((p) => !restrictionsCompletes.includes(p)) || 'pos';
+          window.location.replace(`/admin/${premierePageAutorisee}`);
+          return;
+        }
+        masquerPagesSensibles(restrictionsCompletes);
+      })();
 
       // Theme toggle handler
       const toggleBtn = document.getElementById('theme-toggle');
@@ -273,23 +326,38 @@ const groups = [
       const sidebarBackdrop = document.getElementById('js-sidebar-backdrop');
       const sidebarToggle = document.getElementById('js-sidebar-toggle');
 
-      function setSidebar(open: boolean) {
-        if (!sidebar) return;
+      function setSidebar(open: boolean): boolean {
+        if (!sidebar) return false;
         sidebar.classList.toggle('-translate-x-full', !open);
         sidebar.classList.toggle('translate-x-0', open);
         sidebarBackdrop?.classList.toggle('hidden', !open);
         document.body.classList.toggle('overflow-hidden', open);
         sidebarToggle?.setAttribute('aria-expanded', String(open));
+        return open;
       }
 
-      sidebarToggle?.addEventListener('click', () => setSidebar(sidebar.classList.contains('-translate-x-full')));
-      document.getElementById('js-sidebar-close')?.addEventListener('click', () => setSidebar(false));
-      sidebarBackdrop?.addEventListener('click', () => setSidebar(false));
+      sidebarToggle?.addEventListener('click', () => {
+        const ouverte = setSidebar(sidebar.classList.contains('-translate-x-full'));
+        try { sessionStorage.setItem('adminSidebarMobile', ouverte ? 'open' : 'closed'); } catch {}
+      });
+      document.getElementById('js-sidebar-close')?.addEventListener('click', () => {
+        setSidebar(false);
+        try { sessionStorage.setItem('adminSidebarMobile', 'closed'); } catch {}
+      });
+      sidebarBackdrop?.addEventListener('click', () => {
+        setSidebar(false);
+        try { sessionStorage.setItem('adminSidebarMobile', 'closed'); } catch {}
+      });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !sidebar?.classList.contains('-translate-x-full')) setSidebar(false);
       });
+      // La sidebar reste ouverte d'une page à l'autre : elle ne se referme que
+      // par une action explicite (bouton ✕, fond sombre ou Échap).
+      if (sessionStorage.getItem('adminSidebarMobile') === 'open' && window.innerWidth < 1024) {
+        setSidebar(true);
+      }
       sidebar?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
-        if (window.innerWidth < 1024) setSidebar(false);
+        try { sessionStorage.setItem('adminSidebarMobile', 'open'); } catch {}
       }));
 
       // ─── Repli sidebar (icônes seules, desktop uniquement, mémorisé) ───
@@ -327,42 +395,7 @@ const groups = [
           userMenu.classList.add('hidden');
           userMenuBtn?.setAttribute('aria-expanded', 'false');
         }
-      });
-
-      // ─── Raccourcis clavier : G puis 1-9, et ? pour l'aide ───
-      const NAV_URLS = ['/admin/dashboard', '/admin/pos', '/admin/stock', '/admin/livraisons', '/admin/clients', '/admin/retours', '/admin/audit', '/admin/depenses', '/admin/sauvegarde', '/admin/profil'];
-      let gPending = false;
-      let gTimer: ReturnType<typeof setTimeout> | undefined;
-
-      document.addEventListener('keydown', (e) => {
-        const tag = (e.target as HTMLElement)?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if ((e.ctrlKey || e.metaKey) || e.altKey) return;
-
-        if (e.key === '?') {
-          e.preventDefault();
-          openSearch();
-          const r = searchResults;
-          if (r) r.innerHTML = '<div class="px-4 py-4 text-xs text-slate-500 dark:text-slate-400 font-semibold">⌨️ Raccourcis : <b class="text-slate-900 dark:text-white">G</b> puis <b class="text-slate-900 dark:text-white">1–9</b> pour naviguer • <b class="text-slate-900 dark:text-white">Ctrl K</b> recherche • <b class="text-slate-900 dark:text-white">?</b> cette aide • <b class="text-slate-900 dark:text-white">Échap</b> fermer</div>';
-          return;
-        }
-
-        if (gPending && /^[0-9]$/.test(e.key)) {
-          e.preventDefault();
-          const idx = e.key === '0' ? 9 : Number(e.key) - 1;
-          if (NAV_URLS[idx]) window.location.href = NAV_URLS[idx];
-          return;
-        }
-        if (e.key.toLowerCase() === 'g') {
-          gPending = true;
-          clearTimeout(gTimer);
-          gTimer = setTimeout(() => { gPending = false; }, 1200);
-        } else {
-          gPending = false;
-        }
-      });
-
-      // ─── Notifications ───
+      });      // ─── Notifications ───
       const bell = document.getElementById('js-notif-bell');
       const badge = document.getElementById('js-notif-badge');
       const panel = document.getElementById('js-notif-panel');
@@ -370,8 +403,8 @@ const groups = [
       function renderNotifs() {
         if (!panel || !badge) return;
         const notifs = store.getNotifications();
-        const readAt = store.getNotificationsReadAt();
-        const unread = notifs.filter((n) => n.date > readAt);
+        // Badge = messages NON lus selon le marquage individuel (+ global antérieur).
+        const unread = notifs.filter((n) => !store.isNotificationRead(n.id, n.date));
 
         if (unread.length > 0) {
           badge.textContent = unread.length > 9 ? '9+' : String(unread.length);
@@ -385,11 +418,12 @@ const groups = [
           return;
         }
 
-        const icons: Record<string, string> = { stock: icon('cube'), paiement: icon('card'), livraison: icon('truck') };
+        const icons: Record<string, string> = { stock: icon('cube'), paiement: icon('card'), livraison: icon('truck'), securite: icon('key') };
         const colors: Record<string, string> = {
           stock: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
           paiement: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
-          livraison: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
+          livraison: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+          securite: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
         };
 
         panel.innerHTML = `
@@ -398,16 +432,17 @@ const groups = [
             <button id="js-notif-readall" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">Tout marquer comme lu</button>
           </div>
           ${notifs.map((n) => {
-            const isUnread = n.date > readAt;
+            // Lu = marqué individuellement OU antérieur au dernier « tout marquer lu ».
+            const isUnread = !store.isNotificationRead(n.id, n.date);
             return `
-            <a href="${n.href}" class="block px-4 py-3 border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition ${isUnread ? '' : 'opacity-60'}">
+            <a href="${n.href}" data-notif-id="${esc(n.id)}" data-notif-date="${n.date}" class="js-notif-item block px-4 py-3 border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition ${isUnread ? 'bg-emerald-500/5' : 'opacity-60'}">
               <div class="flex items-start gap-3">
                 <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg border ${colors[n.type] || colors.stock} text-slate-500 dark:text-slate-300">${icons[n.type] || icon('bell')}</span>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    ${n.titre} ${isUnread ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>' : ''}
+                    ${esc(n.titre)} ${isUnread ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>' : ''}
                   </div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${n.message}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${esc(n.message)}</div>
                 </div>
               </div>
             </a>`;
@@ -417,6 +452,20 @@ const groups = [
           e.preventDefault();
           store.markNotificationsRead();
           renderNotifs();
+        });
+
+        // Clic sur un message → il devient LU immédiatement (badge + style en direct),
+        // puis navigation vers la page concernée.
+        panel.querySelectorAll<HTMLElement>('.js-notif-item').forEach((item) => {
+          item.addEventListener('click', () => {
+            const id = item.dataset.notifId;
+            const date = Number(item.dataset.notifDate) || 0;
+            if (id && !store.isNotificationRead(id, date)) {
+              store.markNotificationRead(id);
+              renderNotifs(); // badge et liste se mettent à jour avant la navigation
+            }
+            // navigation native via le href du lien
+          });
         });
       }
 
@@ -469,11 +518,15 @@ const groups = [
         { label: 'Retours', href: '/admin/retours', icon: 'M3 3v5h5M3.05 13A9 9 0 106 5.3L3 8m0-5v5h5', keywords: 'retours annulations remboursement' },
         { label: 'Audit', href: '/admin/audit', icon: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z', keywords: 'audit journal trace securite' },
         { label: 'Sauvegarde', href: '/admin/sauvegarde', icon: 'M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H5a2 2 0 00-2 2v5a2 2 0 002 2z', keywords: 'sauvegarde export import backup reset' },
-        { label: 'Profil Admin', href: '/admin/profil', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', keywords: 'profil mot de passe parametres 2fa' }
+        { label: 'Profil Admin', href: '/admin/profil', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', keywords: 'profil mot de passe parametres email' }
       ];
 
       function doSearch() {
         if (!searchResults || !searchInput) return;
+        // Le compte employé ne voit pas les pages réservées au propriétaire, même via la recherche.
+        const PAGES_UTILISABLES = store.getAuthRole() === 'employe'
+          ? PAGES.filter((p) => !['sauvegarde', 'depenses', 'profil'].includes(/\/admin\/([a-z]+)/.exec(p.href)?.[1] || ''))
+          : PAGES;
         const q = searchInput.value.trim().toLowerCase();
         if (q.length < 2) {
           searchResults.innerHTML = '<div class="px-3 py-6 text-center text-xs text-slate-400">Tapez au moins 2 caractères pour lancer la recherche.</div>';
@@ -483,7 +536,7 @@ const groups = [
         type Hit = { label: string; sub: string; href: string; icon: string };
         const hits: Hit[] = [];
 
-        for (const p of PAGES) {
+        for (const p of PAGES_UTILISABLES) {
           if ((p.label + ' ' + p.keywords).toLowerCase().includes(q)) {
             hits.push({ label: p.label, sub: 'Page admin', href: p.href, icon: svg(p.icon) });
           }
@@ -491,17 +544,17 @@ const groups = [
         for (const prod of store.getProducts()) {
           const hay = `${prod.nom} ${prod.slug} ${prod.marque || ''}`.toLowerCase();
           if (hay.includes(q)) {
-            hits.push({ label: prod.nom, sub: `Produit — ${prod.marque || 'sans marque'}`, href: `/admin/stock?q=${encodeURIComponent(prod.slug)}`, icon: svg('M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4') });
+            hits.push({ label: esc(prod.nom), sub: `Produit — ${esc(prod.marque || 'sans marque')}`, href: `/admin/stock?q=${encodeURIComponent(prod.slug)}`, icon: svg('M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4') });
           }
         }
         for (const c of store.getCustomers()) {
           if (`${c.nom} ${c.telephone} ${c.quartier}`.toLowerCase().includes(q)) {
-            hits.push({ label: c.nom, sub: `Client — ${c.quartier}`, href: `/admin/clients?q=${encodeURIComponent(c.telephone)}`, icon: svg('M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3 3 3 0 013 3z') });
+            hits.push({ label: esc(c.nom), sub: `Client — ${esc(c.quartier)}`, href: `/admin/clients?q=${encodeURIComponent(c.telephone)}`, icon: svg('M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3 3 3 0 013 3z') });
           }
         }
         for (const o of store.getOrders()) {
           if (`${o.numeroFacture} ${o.nomClient} ${o.telephoneClient}`.toLowerCase().includes(q)) {
-            hits.push({ label: `${o.numeroFacture} — ${o.nomClient}`, sub: `Vente — ${o.total.toLocaleString('fr-FR')} FCFA`, href: '/admin/retours', icon: svg('M9 14h6m-5 4h4m8.402-12.748L17.6 4.03a48.106 48.106 0 00-11.2 0L4.6 7.252A1.5 1.5 0 003.5 8.72v8.9a1.5 1.5 0 001.5 1.5h14a1.5 1.5 0 001.5-1.5v-8.9a1.5 1.5 0 00-.598-1.198z') });
+            hits.push({ label: `${o.numeroFacture} — ${esc(o.nomClient)}`, sub: `Vente — ${o.total.toLocaleString('fr-FR')} FCFA`, href: '/admin/retours', icon: svg('M9 14h6m-5 4h4m8.402-12.748L17.6 4.03a48.106 48.106 0 00-11.2 0L4.6 7.252A1.5 1.5 0 003.5 8.72v8.9a1.5 1.5 0 001.5 1.5h14a1.5 1.5 0 001.5-1.5v-8.9a1.5 1.5 0 00-.598-1.198z') });
           }
         }
 
@@ -533,9 +586,17 @@ const groups = [
         const nameEl = document.getElementById('js-user-name');
         const avatarEl = document.getElementById('js-user-avatar');
         if (!nameEl || !avatarEl) return;
-        nameEl.textContent = p.nom || 'Propriétaire';
-        const parts = p.nom.split(/\s+/).filter(Boolean);
+        // Un employé connecté conserve son propre nom de compte (il ne partage pas
+        // l'identité du propriétaire), le reste de l'affichage vient du profil boutique.
+        const role = store.getAuthRole();
+        const nomAffiche = role === 'employe' ? 'Employé de la boutique' : (p.nom || 'Propriétaire');
+        nameEl.textContent = nomAffiche;
+        const parts = nomAffiche.split(/\s+/).filter(Boolean);
         avatarEl.textContent = parts.slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'KS';
+        const menuName = document.getElementById('js-user-menu-name');
+        if (menuName) menuName.textContent = nomAffiche;
+        const menuRole = document.getElementById('js-user-menu-role');
+        if (menuRole) menuRole.textContent = role === 'employe' ? 'Employé' : 'Propriétaire';
       }
 
       function renderNavBadges() {
@@ -564,32 +625,30 @@ const groups = [
       renderNavBadges();
       renderUserMenu();
 
-      // ─── Aide raccourcis via le bouton ? de la sidebar ───
-      document.getElementById('js-kbd-help-open')?.addEventListener('click', () => {
-        openSearch();
-        if (searchInput) searchInput.value = '?';
-        const r = searchResults;
-        if (r) r.innerHTML = '<div class="px-4 py-4 text-xs text-slate-500 dark:text-slate-400 font-semibold">⌨️ Raccourcis : <b class="text-slate-900 dark:text-white">G</b> puis <b class="text-slate-900 dark:text-white">1–9</b> pour naviguer • <b class="text-slate-900 dark:text-white">Ctrl K</b> recherche • <b class="text-slate-900 dark:text-white">?</b> cette aide • <b class="text-slate-900 dark:text-white">Échap</b> fermer</div>';
-      });
-
       // ─── Badges temps réel : refresh après mutations + polling léger ───
-      for (const method of ['createOrder', 'cancelOrder', 'addPaymentToOrder', 'updateDelivery', 'saveProducts', 'saveOrders', 'saveDeliveries', 'saveAdminProfile', 'setAdminPin', 'setAdminPassword', 'importAllData', 'resetAllData'] as const) {
-        // @ts-expect-error enveloppe des mutations store pour rafraîchir badges + cloche
-        const orig = store[method].bind(store);
-        // @ts-expect-error typage dynamique accepté ici
-        store[method] = (...args: unknown[]) => {
-          const out = orig(...args);
-          Promise.resolve().then(() => {
-            renderNavBadges();
-            renderNotifs();
-            document.dispatchEvent(new CustomEvent('admin:data-changed'));
-          });
-          return out;
-        };
+      const methodsToWrap = ['createOrder', 'cancelOrder', 'addPaymentToOrder', 'updateDelivery', 'saveProducts', 'saveOrders', 'saveDeliveries', 'addDepense', 'deleteDepense', 'addManualStockMovement', 'addCommandeCliente', 'refuseCommandeCliente', 'saveAdminProfile', 'setAdminPassword', 'importAllData', 'resetAllData'] as const;
+      for (const method of methodsToWrap) {
+        const targetStore = store as unknown as Record<string, (...args: unknown[]) => unknown>;
+        const orig = targetStore[method]?.bind(store);
+        if (orig) {
+          targetStore[method] = (...args: unknown[]) => {
+            const out = orig(...args);
+            Promise.resolve().then(() => {
+              renderNavBadges();
+              renderNotifs();
+              document.dispatchEvent(new CustomEvent('admin:data-changed'));
+            });
+            return out;
+          };
+        }
       }
       window.setInterval(renderNavBadges, 15000);
       document.addEventListener('admin:refresh-badges', () => { renderNavBadges(); renderNotifs(); renderUserMenu(); });
-      document.addEventListener('admin:data-changed', () => renderUserMenu());
+      document.addEventListener('admin:data-changed', () => { renderUserMenu(); renderNavBadges(); renderNotifs(); });
+      // Dynamique multi-onglets : un changement du localStorage (autre onglet/navigateur via cloud-sync) rafraîchit la cloche.
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key.startsWith('konate_')) { renderNavBadges(); renderNotifs(); }
+      });
 
       // ─── Badge notifications au chargement ───
       renderNotifs();

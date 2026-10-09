@@ -23,42 +23,26 @@ import '../../styles/global.css';
       <div class="text-center mb-8">
         <img src={site.logo} alt={site.nom} class="w-20 h-20 object-contain mx-auto mb-4 rounded-2xl bg-slate-950 border border-slate-800 p-2 shadow-xl" />
         <h1 class="text-2xl font-black tracking-tight text-white">KONATÉ <span class="text-lime-400">SERVICE</span></h1>
-        <p class="text-xs text-slate-400 mt-1">Espace Administrateur Unique • Authentification Sécurisée</p>
+        <p class="text-xs text-slate-400 mt-1">Espace Administrateur • Authentification Sécurisée</p>
       </div>
 
-      <div id="login-step-1" class="space-y-4">
+      <form id="js-form-login" class="space-y-4" novalidate>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Compte Propriétaire</label>
-          <input type="text" value="admin@konate-service.ml" readonly class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-slate-300 font-medium text-sm focus:outline-none cursor-not-allowed" />
+          <label for="js-email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Adresse email</label>
+          <input type="email" id="js-email" autocomplete="username" placeholder="admin@konate-service.ml" class="w-full bg-slate-950 border border-slate-700 focus:border-lime-400 rounded-xl px-4 py-3 text-white font-medium text-sm focus:outline-none transition" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Mot de Passe Principal</label>
-          <input type="password" id="js-password" value="Konate2026!Gym" placeholder="Entrez le mot de passe" class="w-full bg-slate-950 border border-slate-700 focus:border-lime-400 rounded-xl px-4 py-3 text-white font-medium text-sm focus:outline-none transition" />
-        </div>
-
-        <button id="js-btn-next" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold rounded-xl py-3.5 text-sm transition shadow-lg shadow-lime-400/20 active:scale-98">
-          Continuer vers la Validation 2FA →
-        </button>
-      </div>
-
-      <div id="login-step-2" class="space-y-4 hidden">
-        <div class="p-3 bg-lime-500/10 border border-lime-500/20 rounded-xl text-center">
-          <p class="text-xs text-lime-400 font-semibold"> Double Authentification (2FA) Requise</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Saisissez le code de sécurité 2FA à 6 chiffres (Code Démo: <b class="text-white">123456</b>)</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Code Authentificateur 2FA</label>
-          <input type="text" id="js-totp" maxlength="6" placeholder="Ex: 123456" class="w-full bg-slate-950 border border-slate-700 focus:border-lime-400 rounded-xl px-4 py-3 text-center text-2xl font-mono tracking-widest text-lime-400 font-bold focus:outline-none transition" />
+          <label for="js-password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Mot de passe</label>
+          <input type="password" id="js-password" autocomplete="current-password" placeholder="Entrez votre mot de passe" class="w-full bg-slate-950 border border-slate-700 focus:border-lime-400 rounded-xl px-4 py-3 text-white font-medium text-sm focus:outline-none transition" />
         </div>
 
         <div id="js-error" class="hidden text-xs text-red-400 text-center font-semibold bg-red-500/10 p-2 rounded-lg border border-red-500/20"></div>
 
-        <button id="js-btn-login" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold rounded-xl py-3.5 text-sm transition shadow-lg shadow-lime-400/20 active:scale-98">
-          Déverrouiller le Tableau de Bord 🔓
+        <button type="submit" id="js-btn-login" class="w-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold rounded-xl py-3.5 text-sm transition shadow-lg shadow-lime-400/20 active:scale-98">
+          Se connecter
         </button>
-      </div>
+      </form>
 
       <div class="mt-8 border-t border-slate-800/80 pt-4 text-center">
         <a href="/" class="text-xs text-slate-400 hover:text-lime-400 font-medium transition">← Retour au site vitrine public</a>
@@ -68,39 +52,56 @@ import '../../styles/global.css';
     <script>
       import { store } from '../../lib/store';
 
-      const step1 = document.getElementById('login-step-1')!;
-      const step2 = document.getElementById('login-step-2')!;
-      const btnNext = document.getElementById('js-btn-next')!;
-      const btnLogin = document.getElementById('js-btn-login')!;
+      const form = document.getElementById('js-form-login') as HTMLFormElement;
+      const btnLogin = document.getElementById('js-btn-login') as HTMLButtonElement;
+      const emailInput = document.getElementById('js-email') as HTMLInputElement;
       const pwdInput = document.getElementById('js-password') as HTMLInputElement;
-      const totpInput = document.getElementById('js-totp') as HTMLInputElement;
       const errorDiv = document.getElementById('js-error')!;
 
-      btnNext.addEventListener('click', () => {
-        if (!pwdInput.value) {
-          alert('Veuillez saisir le mot de passe.');
-          return;
-        }
-        if (pwdInput.value !== store.getAdminPassword()) {
-          errorDiv.textContent = 'Mot de passe incorrect. (Démo : Konate2026!Gym)';
-          errorDiv.classList.remove('hidden');
-          return;
-        }
-        step1.classList.add('hidden');
-        step2.classList.remove('hidden');
-        totpInput.focus();
+      function montrerErreur(msg: string) {
+        errorDiv.textContent = msg;
+        errorDiv.classList.remove('hidden');
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errorDiv.classList.add('hidden');
+
+        const email = emailInput.value.trim();
+        const password = pwdInput.value;
+        if (!email) { montrerErreur('Veuillez saisir votre adresse email.'); emailInput.focus(); return; }
+        if (!password) { montrerErreur('Veuillez saisir votre mot de passe.'); pwdInput.focus(); return; }
+
+        btnLogin.disabled = true;
+        btnLogin.textContent = 'Connexion en cours…';
+
+        // Validation SERVEUR (email + mot de passe partagés depuis Netlify Blobs).
+        fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        })
+          .then(async (r) => {
+            if (r.ok) {
+              const contenu = await r.json().catch(() => null as { role?: string } | null);
+              store.setAuthSession(true);
+              store.setAuthRole(contenu?.role === 'employe' ? 'employe' : 'proprietaire');
+              window.location.href = '/admin/dashboard';
+              return;
+            }
+            const j = await r.json().catch(() => null);
+            btnLogin.disabled = false;
+            btnLogin.textContent = 'Se connecter';
+            montrerErreur(j?.error || 'Identifiants invalides.');
+          })
+          .catch(() => {
+            btnLogin.disabled = false;
+            btnLogin.textContent = 'Se connecter';
+            montrerErreur('Serveur injoignable. Réessayez.');
+          });
       });
 
-      btnLogin.addEventListener('click', () => {
-        const code = totpInput.value.trim();
-        if (code === store.getAdminPin() || (code === '123456' && code.length === 6)) {
-          store.setAuthSession(true);
-          window.location.href = '/admin/dashboard';
-        } else {
-          errorDiv.textContent = 'Code 2FA invalide. (Code enregistré dans Profil Admin)';
-          errorDiv.classList.remove('hidden');
-        }
-      });
+      emailInput.focus();
     </script>
   </body>
 </html>
