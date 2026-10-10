@@ -99,15 +99,38 @@ function donneesParDefaut(): DonneesAdmin {
   };
 }
 
-/** Lit l'intégralité des données partagées (seed auto si vide). */
+/** Garantit que la liste des produits contient bien tous les 36 articles par défaut. */
+function garantirTousProduits(d: DonneesAdmin): boolean {
+  let modifie = false;
+  if (!Array.isArray(d[CLES.PRODUCTS])) {
+    d[CLES.PRODUCTS] = DEFAULT_PRODUCTS;
+    return true;
+  }
+  const existants = d[CLES.PRODUCTS] as { id: string; slug: string }[];
+  const slugsExistants = new Set(existants.map((p) => p.slug || p.id));
+  for (const prodDefaut of DEFAULT_PRODUCTS) {
+    if (!slugsExistants.has(prodDefaut.slug) && !slugsExistants.has(prodDefaut.id)) {
+      existants.push(prodDefaut);
+      slugsExistants.add(prodDefaut.slug);
+      modifie = true;
+    }
+  }
+  return modifie;
+}
+
+/** Lit l'intégralité des données partagées (seed auto si vide + auto-complétion à 36 produits). */
 export async function lireDonnees(): Promise<DonneesAdmin> {
   const store = storeBlobs();
   if (store) {
     try {
       const brut = await store.get('donnees', { type: 'json' });
       if (brut && typeof brut === 'object') {
-        initialiserVersions(brut as DonneesAdmin);
-        return brut as DonneesAdmin;
+        const d = brut as DonneesAdmin;
+        initialiserVersions(d);
+        if (garantirTousProduits(d)) {
+          await store.setJSON('donnees', d);
+        }
+        return d;
       }
       const defaut = donneesParDefaut();
       initialiserVersions(defaut);
@@ -122,6 +145,9 @@ export async function lireDonnees(): Promise<DonneesAdmin> {
     if (fs.existsSync(CHEMIN_REPLI)) {
       const donnees = JSON.parse(fs.readFileSync(CHEMIN_REPLI, 'utf-8')) as DonneesAdmin;
       initialiserVersions(donnees);
+      if (garantirTousProduits(donnees)) {
+        fs.writeFileSync(CHEMIN_REPLI, JSON.stringify(donnees, null, 2), 'utf-8');
+      }
       return donnees;
     }
   } catch (e) {

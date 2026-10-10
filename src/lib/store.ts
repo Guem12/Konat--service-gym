@@ -1861,7 +1861,20 @@ class Store {
 
   // Products & Variants
   getProducts(): Product[] {
-    return this.getItem(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+    const list = this.getItem(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
+    if (Array.isArray(list) && list.length < DEFAULT_PRODUCTS.length) {
+      const slugs = new Set(list.map((p) => p.slug || p.id));
+      let mod = false;
+      for (const pdef of DEFAULT_PRODUCTS) {
+        if (!slugs.has(pdef.slug) && !slugs.has(pdef.id)) {
+          list.push(pdef);
+          slugs.add(pdef.slug);
+          mod = true;
+        }
+      }
+      if (mod) this.saveProducts(list);
+    }
+    return list;
   }
 
   saveProducts(products: Product[]): void {

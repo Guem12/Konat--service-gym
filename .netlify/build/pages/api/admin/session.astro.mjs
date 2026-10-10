@@ -1,4 +1,4 @@
-import { a as jetonDepuisEnTete, j as jetonValide, r as roleDepuisJeton, i as idEmployeDepuisJeton, l as lireDonnees, C as CLES } from '../../../chunks/server-data_DgOVs0t_.mjs';
+import { a as jetonDepuisEnTete, j as jetonValide, r as roleDepuisJeton, i as idEmployeDepuisJeton, l as lireDonnees, C as CLES } from '../../../chunks/server-data_JYMT_M-v.mjs';
 export { renderers } from '../../../renderers.mjs';
 
 const prerender = false;
