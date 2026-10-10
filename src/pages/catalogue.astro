@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { categories, site } from '../config';
 import { produits } from '../lib/products';
+const produitsVisibles = produits.filter((p) => p.disponibilite !== 'epuise');
 ---
 <Layout titre="Catalogue Complet" description={`Catalogue de matériel de gym de ${site.nom} : haltères, bancs, machines, cardio, accessoires. Prix en FCFA, livraison gratuite à Bamako.`}>
   <div class="container-x py-10 space-y-8">
@@ -36,7 +37,7 @@ import { produits } from '../lib/products';
 
     <!-- Product Grid -->
     <div id="grille" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {produits.map((p) => <ProductCard p={p} />)}
+      {produitsVisibles.map((p) => <ProductCard p={p} />)}
     </div>
 
     <p id="vide" class="hidden py-12 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
@@ -58,7 +59,7 @@ import { produits } from '../lib/products';
       const q = normaliser(rech.value.trim());
       let visibles = 0;
       cartes.forEach((c) => {
-        const ok = (!cat || c.dataset.cat === cat) && (!q || normaliser(c.dataset.nom!).includes(q));
+        const ok = (!cat || c.dataset.cat === cat) && (!q || normaliser(c.dataset.nom!).includes(q)) && c.dataset.dispo !== 'epuise';
         c.classList.toggle('hidden', !ok);
         if (ok) visibles++;
       });

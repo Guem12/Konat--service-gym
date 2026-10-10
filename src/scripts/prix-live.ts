@@ -32,6 +32,15 @@ function appliquer(produits: ProduitLive[]) {
       }
     }
 
+    // Si le produit passe à épuisé depuis l'admin → masquer la carte côté client vitrine.
+    if (prod.disponibilite === 'epuise') {
+      carte.dataset.dispo = 'epuise';
+      carte.classList.add('hidden');
+      continue;
+    } else {
+      carte.dataset.dispo = prod.disponibilite;
+    }
+
     // Disponibilité différente du build → on met à jour le badge.
     if (prod.disponibilite && prod.disponibilite !== marqueur.dataset.dispoBuild) {
       const badges = carte.querySelectorAll('span.rounded-full');

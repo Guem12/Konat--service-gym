@@ -5,7 +5,7 @@ import { site } from '../config';
 import { produits } from '../lib/products';
 import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
 
-const vedettes = produits.filter((p) => p.vedette).slice(0, 4);
+const vedettes = produits.filter((p) => p.vedette && p.disponibilite !== 'epuise').slice(0, 4);
 
 const etapesLivraison = [
   ['1. Choisissez vos produits', 'Parcourez le catalogue et ajoutez vos haltères, disques, bancs ou machines à votre panier.'],

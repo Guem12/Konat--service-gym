@@ -12,7 +12,7 @@ const couleurDispo = {
 }[p.disponibilite];
 ---
 <article class="product-card flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition-all duration-300 shadow-md dark:shadow-xl group"
-  data-cat={p.categorie} data-nom={p.nom.toLowerCase()} data-prix={p.prix}>
+  data-cat={p.categorie} data-nom={p.nom.toLowerCase()} data-prix={p.prix} data-dispo={p.disponibilite}>
   <a href={`/produits/${p.slug}/`} class="relative block aspect-[4/3] bg-slate-100 dark:bg-[#090d16] overflow-hidden">
     <img src={p.images[0]} alt={p.nom} width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/images/placeholder.svg'" decoding="async" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
     <div class="absolute top-3 right-3">
