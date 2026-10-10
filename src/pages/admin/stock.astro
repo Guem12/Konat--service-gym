@@ -270,8 +270,13 @@ import { categories } from '../../config';
           rows.push(`
             <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition">
               <td class="p-3.5">
-                <div class="font-bold text-slate-900 dark:text-white">${esc(p.nom)}</div>
-                <div class="text-[11px] text-slate-400">Marque: ${esc(p.marque)} • ${esc(v.nom)}</div>
+                <div class="flex items-center gap-3">
+                  <img src="${p.photo || (p.images && p.images[0]) || '/images/placeholder.svg'}" alt="${esc(p.nom)}" class="w-10 h-10 object-cover rounded-lg border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-900" onerror="this.onerror=null;this.src='/images/placeholder.svg'" />
+                  <div>
+                    <div class="font-bold text-slate-900 dark:text-white">${esc(p.nom)}</div>
+                    <div class="text-[11px] text-slate-400">Marque: ${esc(p.marque)} • ${esc(v.nom)}</div>
+                  </div>
+                </div>
               </td>
               <td class="p-3.5 font-mono text-slate-600 dark:text-slate-300">${v.sku}<br><span class="text-[10px] text-slate-500">${v.codeBarres}</span></td>
               <td class="p-3.5 capitalize"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">${p.categorieId}</span></td>

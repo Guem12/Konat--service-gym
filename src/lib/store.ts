@@ -47,234 +47,1276 @@ export const STORAGE_KEYS = {
 // Seed Data Initialization
 export const DEFAULT_PRODUCTS: Product[] = [
   {
-    id: 'prod-1',
-    slug: 'haltere-10kg',
-    nom: 'Haltère 10 kg (la paire)',
-    marque: 'GymPro',
-    categorieId: 'musculation',
-    prixVente: 25000,
-    prixAchat: 16000,
-    disponibilite: 'en-stock',
-    vedette: true,
-    garantieMois: 6,
-    photo: '/images/haltere-10kg.jpg',
-    images: ['/images/haltere-10kg.jpg'],
-    description: 'Paire d\'haltères de 10 kg avec revêtement en caoutchouc résistant et prise moletée antidérapante.',
-    caracteristiques: ['Poids : 2 × 10 kg', 'Garantie : 6 mois', 'Revêtement d\'absorption des chocs'],
-    variants: [
+    "id": "prod-1",
+    "slug": "banc-plat",
+    "nom": "Banc de musculation plat",
+    "marque": "GymPro",
+    "categorieId": "bancs",
+    "prixVente": 45000,
+    "prixAchat": 29250,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 12,
+    "photo": "/images/banc-plat.jpg",
+    "images": [
+      "/images/banc-plat.jpg"
+    ],
+    "description": "Banc plat robuste pour le développé couché, les haltères et les exercices au sol.",
+    "caracteristiques": [
+      "Structure acier renforcé",
+      "Assise rembourrée antidérapante",
+      "Charge max : 300 kg"
+    ],
+    "variants": [
       {
-        id: 'var-1-1',
-        productId: 'prod-1',
-        nom: 'Paire 10 kg',
-        sku: 'HAL-10KG-PR',
-        codeBarres: '6001002001',
-        prixAchat: 16000,
-        prixVente: 25000,
-        stock: 14,
-        seuilAlerte: 3
+        "id": "var-1-1",
+        "productId": "prod-1",
+        "nom": "Standard",
+        "sku": "BANCPLAT-PRO",
+        "codeBarres": "6001002001",
+        "prixAchat": 29250,
+        "prixVente": 45000,
+        "stock": 17,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-2',
-    slug: 'disques-20kg',
-    nom: 'Lot de 2 Disques 20 kg (Olympique 50 mm)',
-    marque: 'PowerFit',
-    categorieId: 'musculation',
-    prixVente: 65000,
-    prixAchat: 42000,
-    disponibilite: 'en-stock',
-    vedette: true,
-    garantieMois: 12,
-    photo: '/images/disques-20kg.jpg',
-    images: ['/images/disques-20kg.jpg'],
-    description: 'Disques olympiques de 20 kg en acier fontes recouvertes de fonte haute densité, alésage 50 mm.',
-    caracteristiques: ['Poids : 2 × 20 kg (40 kg au total)', 'Alésage : 50 mm olympique', 'Garantie : 12 mois'],
-    variants: [
+    "id": "prod-2",
+    "slug": "banc-reglable",
+    "nom": "Banc de musculation réglable",
+    "marque": "KonatéFit",
+    "categorieId": "bancs",
+    "prixVente": 85000,
+    "prixAchat": 55250,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 12,
+    "photo": "/images/banc-reglable.jpg",
+    "images": [
+      "/images/banc-reglable.jpg"
+    ],
+    "description": "Banc réglable en plusieurs positions (plat, incliné, dossier droit), solide et stable.",
+    "caracteristiques": [
+      "Charge maximale : 200 kg",
+      "Dossier réglable en 5 positions",
+      "Garantie : 1 an"
+    ],
+    "variants": [
       {
-        id: 'var-2-1',
-        productId: 'prod-2',
-        nom: 'Lot 2x20kg Fonte',
-        sku: 'DISQ-20KG-OLYMP',
-        codeBarres: '6001002002',
-        prixAchat: 42000,
-        prixVente: 65000,
-        stock: 8,
-        seuilAlerte: 2
+        "id": "var-2-1",
+        "productId": "prod-2",
+        "nom": "Standard",
+        "sku": "BANCREGL-PRO",
+        "codeBarres": "6001002002",
+        "prixAchat": 55250,
+        "prixVente": 85000,
+        "stock": 22,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-3',
-    slug: 'banc-reglable',
-    nom: 'Banc de musculation inclinable / déclinable PRO',
-    marque: 'HeavyDuty',
-    categorieId: 'bancs',
-    prixVente: 120000,
-    prixAchat: 78000,
-    disponibilite: 'en-stock',
-    vedette: true,
-    garantieMois: 12,
-    photo: '/images/banc-reglable.jpg',
-    images: ['/images/banc-reglable.jpg'],
-    description: 'Banc de musculation professionnel multi-positions avec 7 réglages d\'dossier et 3 réglages d\'assise.',
-    caracteristiques: ['Charge max : 350 kg', '7 angles d\'inclinaison', 'Garantie : 12 mois', 'Mousse haute densité'],
-    variants: [
+    "id": "prod-3",
+    "slug": "barre-ez-curl",
+    "nom": "Barre EZ de curl",
+    "marque": "GymPro",
+    "categorieId": "poids",
+    "prixVente": 35000,
+    "prixAchat": 22750,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 6,
+    "photo": "/images/barre-ez-curl.jpg",
+    "images": [
+      "/images/barre-ez-curl.jpg"
+    ],
+    "description": "Barre coudée pour les curls biceps et les extensions triceps, plus confortable pour les poignets qu'une barre droite.",
+    "caracteristiques": [
+      "Longueur : environ 120 cm",
+      "Compatible disques à trou de 30 mm",
+      "Poignées moletées antidérapantes"
+    ],
+    "variants": [
       {
-        id: 'var-3-1',
-        productId: 'prod-3',
-        nom: 'Noir Mat Standard',
-        sku: 'BANC-INCL-PRO',
-        codeBarres: '6001002003',
-        prixAchat: 78000,
-        prixVente: 120000,
-        stock: 5,
-        seuilAlerte: 2
+        "id": "var-3-1",
+        "productId": "prod-3",
+        "nom": "Standard",
+        "sku": "BARREEZC-PRO",
+        "codeBarres": "6001002003",
+        "prixAchat": 22750,
+        "prixVente": 35000,
+        "stock": 27,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-4',
-    slug: 'station-musculation',
-    nom: 'Station de musculation complète Multi-Gym 100 kg',
-    marque: 'TitanFitness',
-    categorieId: 'machines',
-    prixVente: 650000,
-    prixAchat: 420000,
-    disponibilite: 'sur-commande',
-    vedette: true,
-    garantieMois: 24,
-    photo: '/images/station-musculation.jpg',
-    images: ['/images/station-musculation.jpg'],
-    description: 'Appareil de musculation multifonctions avec colonne de poids de 100 kg incluse. Développé couché, tirage haut/bas, leg extension et butterfly.',
-    caracteristiques: ['Poids d\'entraînement : 100 kg', 'Structure acier tubulaire 60x60 mm', 'Garantie : 24 mois', 'Montage offert à Bamako'],
-    variants: [
+    "id": "prod-4",
+    "slug": "barre-olympique",
+    "nom": "Barre olympique 20 kg",
+    "marque": "KonatéFit",
+    "categorieId": "poids",
+    "prixVente": 55000,
+    "prixAchat": 35750,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 6,
+    "photo": "/images/barre-olympique.jpg",
+    "images": [
+      "/images/barre-olympique.jpg"
+    ],
+    "description": "Barre olympique droite en acier chromé, idéale pour le développé couché, le squat et le soulevé de terre.",
+    "caracteristiques": [
+      "Longueur : 220 cm",
+      "Diamètre de l'axe : 50 mm",
+      "Charge max : 300 kg",
+      "Garantie : 1 an"
+    ],
+    "variants": [
       {
-        id: 'var-4-1',
-        productId: 'prod-4',
-        nom: 'Station Complète 100kg',
-        sku: 'STATION-MULTI-100',
-        codeBarres: '6001002004',
-        prixAchat: 420000,
-        prixVente: 650000,
-        stock: 2,
-        seuilAlerte: 1
+        "id": "var-4-1",
+        "productId": "prod-4",
+        "nom": "Standard",
+        "sku": "BARREOLY-PRO",
+        "codeBarres": "6001002004",
+        "prixAchat": 35750,
+        "prixVente": 55000,
+        "stock": 14,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-5',
-    slug: 'tapis-de-course',
-    nom: 'Tapis de course électrique connecté 3.5 HP',
-    marque: 'NordicRunner',
-    categorieId: 'cardio',
-    prixVente: 450000,
-    prixAchat: 310000,
-    disponibilite: 'en-stock',
-    vedette: true,
-    garantieMois: 12,
-    photo: '/images/tapis-de-course.jpg',
-    images: ['/images/tapis-de-course.jpg'],
-    description: 'Tapis de course pliable haut de gamme avec moteur 3.5 HP, écran LCD 10", inclinaison automatique 15% et amortisseurs de foulée.',
-    caracteristiques: ['Moteur : 3.5 HP continu', 'Vitesse : 1 à 18 km/h', 'Inclinaison automatique 15%', 'Garantie : 12 mois'],
-    variants: [
+    "id": "prod-5",
+    "slug": "barre-traction",
+    "nom": "Barre de traction murale",
+    "marque": "GymPro",
+    "categorieId": "poids",
+    "prixVente": 18000,
+    "prixAchat": 11700,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 6,
+    "photo": "/images/barre-traction.jpg",
+    "images": [
+      "/images/barre-traction.jpg"
+    ],
+    "description": "Barre de traction à fixer sur encadrement de porte, idéale pour les tractions et les dips à domicile.",
+    "caracteristiques": [
+      "Charge max : 120 kg",
+      "Longueur réglable : 60–90 cm",
+      "Poignées mousse antidérapantes",
+      "Sans perçage"
+    ],
+    "variants": [
       {
-        id: 'var-5-1',
-        productId: 'prod-5',
-        nom: 'Modèle 3.5HP Pliable',
-        sku: 'TAPIS-RUN-35HP',
-        codeBarres: '6001002005',
-        prixAchat: 310000,
-        prixVente: 450000,
-        stock: 3,
-        seuilAlerte: 1
+        "id": "var-5-1",
+        "productId": "prod-5",
+        "nom": "Standard",
+        "sku": "BARRETRA-PRO",
+        "codeBarres": "6001002005",
+        "prixAchat": 11700,
+        "prixVente": 18000,
+        "stock": 19,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-6',
-    slug: 'velo-spinning',
-    nom: 'Vélo de Spinning Pro Roue d\'inertie 20 kg',
-    marque: 'RiderPro',
-    categorieId: 'cardio',
-    prixVente: 220000,
-    prixAchat: 145000,
-    disponibilite: 'en-stock',
-    vedette: false,
-    garantieMois: 12,
-    photo: '/images/velo-spinning.jpg',
-    images: ['/images/velo-spinning.jpg'],
-    description: 'Vélo de biking professionnel avec roue d\'inertie lourde de 20 kg, transmission par courroie silencieuse et résistance micrométrique.',
-    caracteristiques: ['Rolle d\'inertie : 20 kg', 'Transmission courroie ultra silencieuse', 'Écran cardiaque et calories', 'Garantie : 12 mois'],
-    variants: [
+    "id": "prod-6",
+    "slug": "bcaa",
+    "nom": "BCAA 300 g",
+    "marque": "KonatéFit",
+    "categorieId": "nutrition",
+    "prixVente": 18000,
+    "prixAchat": 11700,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 3,
+    "photo": "/images/bcaa.jpg",
+    "images": [
+      "/images/bcaa.jpg"
+    ],
+    "description": "Acides aminés ramifiés à boire pendant ou après l'entraînement pour soutenir la récupération.",
+    "caracteristiques": [
+      "Contenance : 300 g",
+      "Format poudre à diluer",
+      "À utiliser avec un shaker"
+    ],
+    "variants": [
       {
-        id: 'var-6-1',
-        productId: 'prod-6',
-        nom: 'Inertie 20kg Noir/Jaune',
-        sku: 'VELO-SPIN-20KG',
-        codeBarres: '6001002006',
-        prixAchat: 145000,
-        prixVente: 220000,
-        stock: 4,
-        seuilAlerte: 1
+        "id": "var-6-1",
+        "productId": "prod-6",
+        "nom": "Standard",
+        "sku": "BCAA-PRO",
+        "codeBarres": "6001002006",
+        "prixAchat": 11700,
+        "prixVente": 18000,
+        "stock": 24,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-7',
-    slug: 'corde-a-sauter',
-    nom: 'Corde à sauter de vitesse réglable avec roulements',
-    marque: 'SpeedFlex',
-    categorieId: 'accessoires',
-    prixVente: 7500,
-    prixAchat: 3500,
-    disponibilite: 'en-stock',
-    vedette: false,
-    garantieMois: 3,
-    photo: '/images/corde-a-sauter.jpg',
-    images: ['/images/corde-a-sauter.jpg'],
-    description: 'Corde à sauter haute vitesse avec poignées en aluminium moleté et roulements à billes en acier inoxydable.',
-    caracteristiques: ['Câble acier gainé 3 mètres', 'Roulements à billes 360°', 'Longueur ajustable'],
-    variants: [
+    "id": "prod-7",
+    "slug": "ceinture-lombaire",
+    "nom": "Ceinture lombaire de musculation",
+    "marque": "GymPro",
+    "categorieId": "accessoires",
+    "prixVente": 11000,
+    "prixAchat": 7150,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 3,
+    "photo": "/images/ceinture-lombaire.jpg",
+    "images": [
+      "/images/ceinture-lombaire.jpg"
+    ],
+    "description": "Ceinture lombaire en néoprène haute densité pour soutenir le dos pendant les exercices lourds. Indispensable pour le squat, le soulevé de terre et le rowing.",
+    "caracteristiques": [
+      "Néoprène haute densité",
+      "Fermeture velcro double",
+      "Tailles M, L, XL, XXL",
+      "Soutien lombaire renforcé"
+    ],
+    "variants": [
       {
-        id: 'var-7-1',
-        productId: 'prod-7',
-        nom: 'Câble Noir 3m',
-        sku: 'CORDE-SPEED-BK',
-        codeBarres: '6001002007',
-        prixAchat: 3500,
-        prixVente: 7500,
-        stock: 25,
-        seuilAlerte: 5
+        "id": "var-7-1",
+        "productId": "prod-7",
+        "nom": "Standard",
+        "sku": "CEINTURE-PRO",
+        "codeBarres": "6001002007",
+        "prixAchat": 7150,
+        "prixVente": 11000,
+        "stock": 29,
+        "seuilAlerte": 3
       }
     ]
   },
   {
-    id: 'prod-8',
-    slug: 'tapis-de-sol',
-    nom: 'Tapis de sol antidérapant Fitness 15 mm',
-    marque: 'ComfortMat',
-    categorieId: 'accessoires',
-    prixVente: 15000,
-    prixAchat: 8000,
-    disponibilite: 'en-stock',
-    vedette: false,
-    garantieMois: 3,
-    photo: '/images/tapis-de-sol.jpg',
-    images: ['/images/tapis-de-sol.jpg'],
-    description: 'Tapis d\'exercice épais 15 mm NBR haute densité avec sangle de transport incluse. Idéal pour étirements, abdos et yoga.',
-    caracteristiques: ['Épaisseur : 15 mm grand confort', 'Matière NBR écologique haute densité', 'Sangle de transport offerte'],
-    variants: [
+    "id": "prod-8",
+    "slug": "corde-a-sauter",
+    "nom": "Corde à sauter",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 3000,
+    "prixAchat": 1950,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 3,
+    "photo": "/images/corde-a-sauter.jpg",
+    "images": [
+      "/images/corde-a-sauter.jpg"
+    ],
+    "description": "Corde à sauter légère et réglable pour l'échauffement et le cardio.",
+    "caracteristiques": [
+      "Longueur réglable",
+      "Poignées antidérapantes"
+    ],
+    "variants": [
       {
-        id: 'var-8-1',
-        productId: 'prod-8',
-        nom: 'Bleu Nuit 15mm',
-        sku: 'TAPIS-MAT-15MM',
-        codeBarres: '6001002008',
-        prixAchat: 8000,
-        prixVente: 15000,
-        stock: 18,
-        seuilAlerte: 4
+        "id": "var-8-1",
+        "productId": "prod-8",
+        "nom": "Standard",
+        "sku": "CORDEASA-PRO",
+        "codeBarres": "6001002008",
+        "prixAchat": 1950,
+        "prixVente": 3000,
+        "stock": 16,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-9",
+    "slug": "creatine",
+    "nom": "Créatine Monohydrate 500 g",
+    "marque": "GymPro",
+    "categorieId": "nutrition",
+    "prixVente": 14000,
+    "prixAchat": 9100,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/creatine.jpg",
+    "images": [
+      "/images/creatine.jpg"
+    ],
+    "description": "Créatine monohydrate micronisée pure à 99,9%, pour augmenter la force, la puissance et les performances en musculation.",
+    "caracteristiques": [
+      "Pureté : 99,9%",
+      "500 g = 100 portions × 5 g",
+      "Sans arômes ni additifs",
+      "Dissolution rapide"
+    ],
+    "variants": [
+      {
+        "id": "var-9-1",
+        "productId": "prod-9",
+        "nom": "Standard",
+        "sku": "CREATINE-PRO",
+        "codeBarres": "6001002009",
+        "prixAchat": 9100,
+        "prixVente": 14000,
+        "stock": 21,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-10",
+    "slug": "disques-20kg",
+    "nom": "Set de disques 20 kg",
+    "marque": "KonatéFit",
+    "categorieId": "poids",
+    "prixVente": 40000,
+    "prixAchat": 26000,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 6,
+    "photo": "/images/disques-20kg.jpg",
+    "images": [
+      "/images/disques-20kg.jpg"
+    ],
+    "description": "Set de disques de musculation compatibles avec les barres standard.",
+    "caracteristiques": [
+      "Poids total : 20 kg",
+      "Diamètre de l'axe : 28 mm",
+      "Matière : fonte"
+    ],
+    "variants": [
+      {
+        "id": "var-10-1",
+        "productId": "prod-10",
+        "nom": "Standard",
+        "sku": "DISQUES2-PRO",
+        "codeBarres": "6001002010",
+        "prixAchat": 26000,
+        "prixVente": 40000,
+        "stock": 26,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-11",
+    "slug": "elastiques-resistance",
+    "nom": "Set d'élastiques de résistance (5 niveaux)",
+    "marque": "GymPro",
+    "categorieId": "accessoires",
+    "prixVente": 12000,
+    "prixAchat": 7800,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 3,
+    "photo": "/images/elastiques-resistance.jpg",
+    "images": [
+      "/images/elastiques-resistance.jpg"
+    ],
+    "description": "Lot de 5 bandes élastiques de résistance progressive, pour musculation, stretching et rééducation.",
+    "caracteristiques": [
+      "5 résistances : 10 à 50 kg",
+      "Latex naturel haute durabilité",
+      "Sac de rangement inclus"
+    ],
+    "variants": [
+      {
+        "id": "var-11-1",
+        "productId": "prod-11",
+        "nom": "Standard",
+        "sku": "ELASTIQU-PRO",
+        "codeBarres": "6001002011",
+        "prixAchat": 7800,
+        "prixVente": 12000,
+        "stock": 13,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-12",
+    "slug": "gants-musculation",
+    "nom": "Gants de musculation",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 8500,
+    "prixAchat": 5525,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/gants-musculation.jpg",
+    "images": [
+      "/images/gants-musculation.jpg"
+    ],
+    "description": "Gants de musculation en cuir synthétique avec protection de la paume et soutien du poignet. Améliore la prise en main et protège la peau.",
+    "caracteristiques": [
+      "Cuir synthétique renforcé",
+      "Soutien poignet intégré",
+      "Tailles S, M, L, XL",
+      "Doigts ouverts pour la sensibilité"
+    ],
+    "variants": [
+      {
+        "id": "var-12-1",
+        "productId": "prod-12",
+        "nom": "Standard",
+        "sku": "GANTSMUS-PRO",
+        "codeBarres": "6001002012",
+        "prixAchat": 5525,
+        "prixVente": 8500,
+        "stock": 18,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-13",
+    "slug": "gourde-sport",
+    "nom": "Gourde de sport 1 L",
+    "marque": "GymPro",
+    "categorieId": "accessoires",
+    "prixVente": 3500,
+    "prixAchat": 2275,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/gourde-sport.jpg",
+    "images": [
+      "/images/gourde-sport.jpg"
+    ],
+    "description": "Grande gourde réutilisable avec bouchon anti-fuite pour rester hydraté pendant la séance.",
+    "caracteristiques": [
+      "Contenance : 1 litre",
+      "Plastique sans BPA",
+      "Bouchon anti-fuite"
+    ],
+    "variants": [
+      {
+        "id": "var-13-1",
+        "productId": "prod-13",
+        "nom": "Standard",
+        "sku": "GOURDESP-PRO",
+        "codeBarres": "6001002013",
+        "prixAchat": 2275,
+        "prixVente": 3500,
+        "stock": 23,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-14",
+    "slug": "haltere-10kg",
+    "nom": "Haltère 10 kg (la paire)",
+    "marque": "KonatéFit",
+    "categorieId": "musculation",
+    "prixVente": 25000,
+    "prixAchat": 16250,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 6,
+    "photo": "/images/haltere-10kg.jpg",
+    "images": [
+      "/images/haltere-10kg.jpg"
+    ],
+    "description": "Paire d'haltères en fonte avec revêtement antidérapant. Idéale pour la musculation à la maison ou en salle.",
+    "caracteristiques": [
+      "Poids : 2 × 10 kg",
+      "Matière : fonte et caoutchouc",
+      "Garantie : 6 mois"
+    ],
+    "variants": [
+      {
+        "id": "var-14-1",
+        "productId": "prod-14",
+        "nom": "Standard",
+        "sku": "HALTERE1-PRO",
+        "codeBarres": "6001002014",
+        "prixAchat": 16250,
+        "prixVente": 25000,
+        "stock": 28,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-15",
+    "slug": "haltere-5kg",
+    "nom": "Haltère 5 kg (la paire)",
+    "marque": "GymPro",
+    "categorieId": "musculation",
+    "prixVente": 14000,
+    "prixAchat": 9100,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 6,
+    "photo": "/images/haltere-5kg.jpg",
+    "images": [
+      "/images/haltere-5kg.jpg"
+    ],
+    "description": "Paire d'haltères hexagonaux en fonte revêtue de caoutchouc, idéale pour débuter ou pour les exercices d'épaules et de bras.",
+    "caracteristiques": [
+      "Poids : 2 × 5 kg",
+      "Revêtement caoutchouc anti-roulement",
+      "Poignée chromée moletée"
+    ],
+    "variants": [
+      {
+        "id": "var-15-1",
+        "productId": "prod-15",
+        "nom": "Standard",
+        "sku": "HALTERE5-PRO",
+        "codeBarres": "6001002015",
+        "prixAchat": 9100,
+        "prixVente": 14000,
+        "stock": 15,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-16",
+    "slug": "halteres-reglables",
+    "nom": "Haltères réglables 2–24 kg (paire)",
+    "marque": "KonatéFit",
+    "categorieId": "musculation",
+    "prixVente": 95000,
+    "prixAchat": 61750,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 6,
+    "photo": "/images/halteres-reglables.jpg",
+    "images": [
+      "/images/halteres-reglables.jpg"
+    ],
+    "description": "Paire d'haltères réglables par sélection de disques intégrée, de 2 à 24 kg par haltère. Remplace un rack entier d'haltères fixes.",
+    "caracteristiques": [
+      "2 à 24 kg par haltère en 15 réglages",
+      "Sélecteur de poids rotatif",
+      "Socle de rangement inclus",
+      "Garantie : 2 ans"
+    ],
+    "variants": [
+      {
+        "id": "var-16-1",
+        "productId": "prod-16",
+        "nom": "Standard",
+        "sku": "HALTERES-PRO",
+        "codeBarres": "6001002016",
+        "prixAchat": 61750,
+        "prixVente": 95000,
+        "stock": 20,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-17",
+    "slug": "kettlebell-16kg",
+    "nom": "Kettlebell 16 kg",
+    "marque": "GymPro",
+    "categorieId": "musculation",
+    "prixVente": 30000,
+    "prixAchat": 19500,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 6,
+    "photo": "/images/kettlebell-16kg.jpg",
+    "images": [
+      "/images/kettlebell-16kg.jpg"
+    ],
+    "description": "Kettlebell en fonte solide, parfait pour les balancés, Turkish get-up et exercices fonctionnels.",
+    "caracteristiques": [
+      "Poids : 16 kg",
+      "Matière : fonte brute",
+      "Poignée large antidérapante",
+      "Base plate anti-roulement"
+    ],
+    "variants": [
+      {
+        "id": "var-17-1",
+        "productId": "prod-17",
+        "nom": "Standard",
+        "sku": "KETTLEBE-PRO",
+        "codeBarres": "6001002017",
+        "prixAchat": 19500,
+        "prixVente": 30000,
+        "stock": 25,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-18",
+    "slug": "lat-pulldown",
+    "nom": "Poulie haute / tirage vertical",
+    "marque": "KonatéFit",
+    "categorieId": "machines",
+    "prixVente": 300000,
+    "prixAchat": 195000,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/lat-pulldown.jpg",
+    "images": [
+      "/images/lat-pulldown.jpg"
+    ],
+    "description": "Machine de tirage pour développer le dos et les épaules, avec poulie haute et siège réglable.",
+    "caracteristiques": [
+      "Barre de tirage large incluse",
+      "Cuissardes de maintien réglables",
+      "Câble acier gainé"
+    ],
+    "variants": [
+      {
+        "id": "var-18-1",
+        "productId": "prod-18",
+        "nom": "Standard",
+        "sku": "LATPULLD-PRO",
+        "codeBarres": "6001002018",
+        "prixAchat": 195000,
+        "prixVente": 300000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-19",
+    "slug": "leg-press",
+    "nom": "Presse à cuisses (leg press)",
+    "marque": "GymPro",
+    "categorieId": "machines",
+    "prixVente": 420000,
+    "prixAchat": 273000,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/leg-press.jpg",
+    "images": [
+      "/images/leg-press.jpg"
+    ],
+    "description": "Machine pour travailler cuisses et fessiers en sécurité, avec charge guidée sur disques.",
+    "caracteristiques": [
+      "Plateau de poussée large antidérapant",
+      "Verrous de sécurité réglables",
+      "Charge max : 400 kg"
+    ],
+    "variants": [
+      {
+        "id": "var-19-1",
+        "productId": "prod-19",
+        "nom": "Standard",
+        "sku": "LEGPRESS-PRO",
+        "codeBarres": "6001002019",
+        "prixAchat": 273000,
+        "prixVente": 420000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-20",
+    "slug": "medecine-ball-5kg",
+    "nom": "Medicine ball 5 kg",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 15000,
+    "prixAchat": 9750,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/medecine-ball-5kg.jpg",
+    "images": [
+      "/images/medecine-ball-5kg.jpg"
+    ],
+    "description": "Balle lestée pour les exercices explosifs, le gainage et le travail fonctionnel.",
+    "caracteristiques": [
+      "Poids : 5 kg",
+      "Surface texturée antidérapante",
+      "Rebond contrôlé"
+    ],
+    "variants": [
+      {
+        "id": "var-20-1",
+        "productId": "prod-20",
+        "nom": "Standard",
+        "sku": "MEDECINE-PRO",
+        "codeBarres": "6001002020",
+        "prixAchat": 9750,
+        "prixVente": 15000,
+        "stock": 22,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-21",
+    "slug": "pupitre-biceps",
+    "nom": "Pupitre à biceps (preacher curl)",
+    "marque": "GymPro",
+    "categorieId": "bancs",
+    "prixVente": 60000,
+    "prixAchat": 39000,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/pupitre-biceps.jpg",
+    "images": [
+      "/images/pupitre-biceps.jpg"
+    ],
+    "description": "Pupitre incliné qui isole le biceps pendant les curls, utilisable avec une barre EZ ou des haltères.",
+    "caracteristiques": [
+      "Appui-bras rembourré",
+      "Assise réglable en hauteur",
+      "Structure acier"
+    ],
+    "variants": [
+      {
+        "id": "var-21-1",
+        "productId": "prod-21",
+        "nom": "Standard",
+        "sku": "PUPITREB-PRO",
+        "codeBarres": "6001002021",
+        "prixAchat": 39000,
+        "prixVente": 60000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-22",
+    "slug": "push-up-bars",
+    "nom": "Poignées de pompes (push-up bars)",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 7000,
+    "prixAchat": 4550,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/push-up-bars.jpg",
+    "images": [
+      "/images/push-up-bars.jpg"
+    ],
+    "description": "Poignées surélevées pour des pompes plus profondes et moins de pression sur les poignets.",
+    "caracteristiques": [
+      "Paire de poignées",
+      "Base antidérapante",
+      "Poignée mousse confortable"
+    ],
+    "variants": [
+      {
+        "id": "var-22-1",
+        "productId": "prod-22",
+        "nom": "Standard",
+        "sku": "PUSHUPBA-PRO",
+        "codeBarres": "6001002022",
+        "prixAchat": 4550,
+        "prixVente": 7000,
+        "stock": 14,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-23",
+    "slug": "rack-squat",
+    "nom": "Rack squat / Power rack",
+    "marque": "GymPro",
+    "categorieId": "bancs",
+    "prixVente": 180000,
+    "prixAchat": 117000,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/rack-squat.jpg",
+    "images": [
+      "/images/rack-squat.jpg"
+    ],
+    "description": "Power rack en acier robuste avec barres de sécurité réglables, idéal pour le squat, le développé couché et le rowing barre.",
+    "caracteristiques": [
+      "Charge max : 500 kg",
+      "Hauteur : 210 cm",
+      "Barres de sécurité réglables",
+      "Compatible barre olympique",
+      "Garantie : 2 ans"
+    ],
+    "variants": [
+      {
+        "id": "var-23-1",
+        "productId": "prod-23",
+        "nom": "Standard",
+        "sku": "RACKSQUA-PRO",
+        "codeBarres": "6001002023",
+        "prixAchat": 117000,
+        "prixVente": 180000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-24",
+    "slug": "rameur",
+    "nom": "Rameur à câble",
+    "marque": "KonatéFit",
+    "categorieId": "cardio",
+    "prixVente": 280000,
+    "prixAchat": 182000,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/rameur.jpg",
+    "images": [
+      "/images/rameur.jpg"
+    ],
+    "description": "Rameur à câble résistance réglable, travaille 86% des muscles du corps. Silencieux et pliable pour un rangement facile à domicile.",
+    "caracteristiques": [
+      "8 niveaux de résistance",
+      "Écran LCD : temps, distance, calories",
+      "Pliable pour le rangement",
+      "Charge max utilisateur : 120 kg",
+      "Garantie : 1 an"
+    ],
+    "variants": [
+      {
+        "id": "var-24-1",
+        "productId": "prod-24",
+        "nom": "Standard",
+        "sku": "RAMEUR-PRO",
+        "codeBarres": "6001002024",
+        "prixAchat": 182000,
+        "prixVente": 280000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-25",
+    "slug": "roue-abdominaux",
+    "nom": "Roue abdominale double",
+    "marque": "GymPro",
+    "categorieId": "accessoires",
+    "prixVente": 6000,
+    "prixAchat": 3900,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/roue-abdominaux.jpg",
+    "images": [
+      "/images/roue-abdominaux.jpg"
+    ],
+    "description": "Roue abdominale double roue pour un équilibre parfait. Renforce les abdos, le dos et les épaules.",
+    "caracteristiques": [
+      "Double roue stable",
+      "Poignées mousse antidérapantes",
+      "Genouillère incluse"
+    ],
+    "variants": [
+      {
+        "id": "var-25-1",
+        "productId": "prod-25",
+        "nom": "Standard",
+        "sku": "ROUEABDO-PRO",
+        "codeBarres": "6001002025",
+        "prixAchat": 3900,
+        "prixVente": 6000,
+        "stock": 29,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-26",
+    "slug": "rouleau-massage",
+    "nom": "Rouleau de massage (foam roller)",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 9000,
+    "prixAchat": 5850,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/rouleau-massage.jpg",
+    "images": [
+      "/images/rouleau-massage.jpg"
+    ],
+    "description": "Rouleau de massage en mousse haute densité pour la récupération musculaire, réduction des courbatures et amélioration de la souplesse.",
+    "caracteristiques": [
+      "Longueur : 45 cm",
+      "Diamètre : 15 cm",
+      "Mousse haute densité EVA",
+      "Surface texturée pour massage en profondeur"
+    ],
+    "variants": [
+      {
+        "id": "var-26-1",
+        "productId": "prod-26",
+        "nom": "Standard",
+        "sku": "ROULEAUM-PRO",
+        "codeBarres": "6001002026",
+        "prixAchat": 5850,
+        "prixVente": 9000,
+        "stock": 16,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-27",
+    "slug": "sangles-tirage",
+    "nom": "Sangles de tirage (lifting straps)",
+    "marque": "GymPro",
+    "categorieId": "accessoires",
+    "prixVente": 4500,
+    "prixAchat": 2925,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/sangles-tirage.jpg",
+    "images": [
+      "/images/sangles-tirage.jpg"
+    ],
+    "description": "Sangles en coton renforcé qui soulagent la prise sur les tractions, rowing et soulevés de terre.",
+    "caracteristiques": [
+      "Paire de sangles",
+      "Coton renforcé",
+      "Boucle ajustable au poignet"
+    ],
+    "variants": [
+      {
+        "id": "var-27-1",
+        "productId": "prod-27",
+        "nom": "Standard",
+        "sku": "SANGLEST-PRO",
+        "codeBarres": "6001002027",
+        "prixAchat": 2925,
+        "prixVente": 4500,
+        "stock": 21,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-28",
+    "slug": "shaker-sport",
+    "nom": "Shaker de sport 700 ml",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 4500,
+    "prixAchat": 2925,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/shaker-sport.jpg",
+    "images": [
+      "/images/shaker-sport.jpg"
+    ],
+    "description": "Shaker de sport robuste avec bille de mélange en métal pour une texture lisse. Graduation précise et couvercle étanche.",
+    "caracteristiques": [
+      "Capacité : 700 ml",
+      "Bille de mélange inox incluse",
+      "Couvercle étanche",
+      "Graduation intégrée",
+      "Sans BPA"
+    ],
+    "variants": [
+      {
+        "id": "var-28-1",
+        "productId": "prod-28",
+        "nom": "Standard",
+        "sku": "SHAKERSP-PRO",
+        "codeBarres": "6001002028",
+        "prixAchat": 2925,
+        "prixVente": 4500,
+        "stock": 26,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-29",
+    "slug": "station-musculation",
+    "nom": "Station de musculation multifonction",
+    "marque": "GymPro",
+    "categorieId": "machines",
+    "prixVente": 350000,
+    "prixAchat": 227500,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/station-musculation.jpg",
+    "images": [
+      "/images/station-musculation.jpg"
+    ],
+    "description": "Station complète pour travailler tout le corps. Livraison gratuite et conseils de montage sur demande.",
+    "caracteristiques": [
+      "Dimensions : à confirmer",
+      "Poids : à confirmer",
+      "Garantie : 1 an"
+    ],
+    "variants": [
+      {
+        "id": "var-29-1",
+        "productId": "prod-29",
+        "nom": "Standard",
+        "sku": "STATIONM-PRO",
+        "codeBarres": "6001002029",
+        "prixAchat": 227500,
+        "prixVente": 350000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-30",
+    "slug": "stepper",
+    "nom": "Stepper (mini-escalier)",
+    "marque": "KonatéFit",
+    "categorieId": "cardio",
+    "prixVente": 95000,
+    "prixAchat": 61750,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 3,
+    "photo": "/images/stepper.jpg",
+    "images": [
+      "/images/stepper.jpg"
+    ],
+    "description": "Stepper compact pour travailler cuisses, fessiers et endurance sans prendre de place.",
+    "caracteristiques": [
+      "Résistance hydraulique réglable",
+      "Compteur de pas et de temps",
+      "Pédales larges antidérapantes"
+    ],
+    "variants": [
+      {
+        "id": "var-30-1",
+        "productId": "prod-30",
+        "nom": "Standard",
+        "sku": "STEPPER-PRO",
+        "codeBarres": "6001002030",
+        "prixAchat": 61750,
+        "prixVente": 95000,
+        "stock": 18,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-31",
+    "slug": "tapis-de-course",
+    "nom": "Tapis de course électrique",
+    "marque": "GymPro",
+    "categorieId": "cardio",
+    "prixVente": 450000,
+    "prixAchat": 292500,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 12,
+    "photo": "/images/tapis-de-course.jpg",
+    "images": [
+      "/images/tapis-de-course.jpg"
+    ],
+    "description": "Tapis de course électrique pliable, avec écran de suivi de la vitesse, du temps et des calories.",
+    "caracteristiques": [
+      "Vitesse : 1 à 14 km/h",
+      "Pliable pour le rangement",
+      "Garantie : 1 an"
+    ],
+    "variants": [
+      {
+        "id": "var-31-1",
+        "productId": "prod-31",
+        "nom": "Standard",
+        "sku": "TAPISDEC-PRO",
+        "codeBarres": "6001002031",
+        "prixAchat": 292500,
+        "prixVente": 450000,
+        "stock": 23,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-32",
+    "slug": "tapis-de-sol",
+    "nom": "Tapis de sol (yoga et fitness)",
+    "marque": "KonatéFit",
+    "categorieId": "accessoires",
+    "prixVente": 7500,
+    "prixAchat": 4875,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 12,
+    "photo": "/images/tapis-de-sol.jpg",
+    "images": [
+      "/images/tapis-de-sol.jpg"
+    ],
+    "description": "Tapis de sol épais et antidérapant pour les étirements, le yoga et les exercices au sol.",
+    "caracteristiques": [
+      "Épaisseur : 10 mm",
+      "Dimensions : 180 × 60 cm"
+    ],
+    "variants": [
+      {
+        "id": "var-32-1",
+        "productId": "prod-32",
+        "nom": "Standard",
+        "sku": "TAPISDES-PRO",
+        "codeBarres": "6001002032",
+        "prixAchat": 4875,
+        "prixVente": 7500,
+        "stock": 28,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-33",
+    "slug": "velo-appartement",
+    "nom": "Vélo d'appartement droit",
+    "marque": "GymPro",
+    "categorieId": "cardio",
+    "prixVente": 120000,
+    "prixAchat": 78000,
+    "disponibilite": "en-stock",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/velo-appartement.jpg",
+    "images": [
+      "/images/velo-appartement.jpg"
+    ],
+    "description": "Vélo d'appartement simple et silencieux pour le cardio quotidien à la maison.",
+    "caracteristiques": [
+      "Résistance magnétique réglable",
+      "Écran : temps, vitesse, distance, calories",
+      "Selle réglable"
+    ],
+    "variants": [
+      {
+        "id": "var-33-1",
+        "productId": "prod-33",
+        "nom": "Standard",
+        "sku": "VELOAPPA-PRO",
+        "codeBarres": "6001002033",
+        "prixAchat": 78000,
+        "prixVente": 120000,
+        "stock": 15,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-34",
+    "slug": "velo-elliptique",
+    "nom": "Vélo elliptique",
+    "marque": "KonatéFit",
+    "categorieId": "cardio",
+    "prixVente": 320000,
+    "prixAchat": 208000,
+    "disponibilite": "sur-commande",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/velo-elliptique.jpg",
+    "images": [
+      "/images/velo-elliptique.jpg"
+    ],
+    "description": "Elliptique silencieux avec 16 niveaux de résistance et écran LCD affichant vitesse, distance, calories et fréquence cardiaque.",
+    "caracteristiques": [
+      "16 niveaux de résistance",
+      "Volant d'inertie : 8 kg",
+      "Écran LCD multifonctions",
+      "Garantie : 1 an"
+    ],
+    "variants": [
+      {
+        "id": "var-34-1",
+        "productId": "prod-34",
+        "nom": "Standard",
+        "sku": "VELOELLI-PRO",
+        "codeBarres": "6001002034",
+        "prixAchat": 208000,
+        "prixVente": 320000,
+        "stock": 3,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-35",
+    "slug": "velo-spinning",
+    "nom": "Vélo de spinning",
+    "marque": "GymPro",
+    "categorieId": "cardio",
+    "prixVente": 250000,
+    "prixAchat": 162500,
+    "disponibilite": "epuise",
+    "vedette": false,
+    "garantieMois": 12,
+    "photo": "/images/velo-spinning.jpg",
+    "images": [
+      "/images/velo-spinning.jpg"
+    ],
+    "description": "Vélo d'appartement avec volant d'inertie et résistance réglable.",
+    "caracteristiques": [
+      "Volant d'inertie : 13 kg",
+      "Selle réglable",
+      "Garantie : 1 an"
+    ],
+    "variants": [
+      {
+        "id": "var-35-1",
+        "productId": "prod-35",
+        "nom": "Standard",
+        "sku": "VELOSPIN-PRO",
+        "codeBarres": "6001002035",
+        "prixAchat": 162500,
+        "prixVente": 250000,
+        "stock": 0,
+        "seuilAlerte": 3
+      }
+    ]
+  },
+  {
+    "id": "prod-36",
+    "slug": "whey-proteine",
+    "nom": "Whey Protéine 2 kg",
+    "marque": "KonatéFit",
+    "categorieId": "nutrition",
+    "prixVente": 28000,
+    "prixAchat": 18200,
+    "disponibilite": "en-stock",
+    "vedette": true,
+    "garantieMois": 3,
+    "photo": "/images/whey-proteine.jpg",
+    "images": [
+      "/images/whey-proteine.jpg"
+    ],
+    "description": "Whey protéine concentrée de qualité premium, idéale pour la récupération musculaire après l'entraînement. Disponible en chocolat, vanille et fraise.",
+    "caracteristiques": [
+      "Protéines : 80 g / 100 g",
+      "2 kg = ≈ 66 portions",
+      "Faible en glucides",
+      "Saveurs : Chocolat, Vanille, Fraise"
+    ],
+    "variants": [
+      {
+        "id": "var-36-1",
+        "productId": "prod-36",
+        "nom": "Standard",
+        "sku": "WHEYPROT-PRO",
+        "codeBarres": "6001002036",
+        "prixAchat": 18200,
+        "prixVente": 28000,
+        "stock": 12,
+        "seuilAlerte": 3
       }
     ]
   }
