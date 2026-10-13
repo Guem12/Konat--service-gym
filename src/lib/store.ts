@@ -41,7 +41,9 @@ export const STORAGE_KEYS = {
   EMPLOYE_PROFILE: 'konate_employe_profil_v2',
   EMPLOYEES: 'konate_employees_v3',
   DEPENSES: 'konate_depenses_v2',
-  COMMANDES_CLIENTES: 'konate_commandes_clientes_v2'
+  COMMANDES_CLIENTES: 'konate_commandes_clientes_v2',
+  ADMIN_PASSWORD_HISTORY: 'konate_admin_pwd_history_v1',
+  EMPLOYEES_PASSWORD_HISTORY: 'konate_employees_pwd_history_v1'
 };
 
 // Seed Data Initialization
@@ -1777,7 +1779,28 @@ class Store {
     return this.getItem<Record<string, string>>(STORAGE_KEYS.EMPLOYE_PASSWORD + '_map', {});
   }
 
+  getEmployeePasswordHistory(empId: string): string[] {
+    const map = this.getItem<Record<string, string[]>>(STORAGE_KEYS.EMPLOYEES_PASSWORD_HISTORY, {});
+    return map[empId] ?? [];
+  }
+
+  addEmployeePasswordHistory(empId: string, pwd: string): void {
+    const map = this.getItem<Record<string, string[]>>(STORAGE_KEYS.EMPLOYEES_PASSWORD_HISTORY, {});
+    const list = map[empId] ?? [];
+    const clean = list.filter((p) => p !== pwd);
+    map[empId] = [pwd, ...clean].slice(0, 5);
+    this.setItem(STORAGE_KEYS.EMPLOYEES_PASSWORD_HISTORY, map);
+  }
+
+  isPasswordInEmployeeHistory(empId: string, pwd: string): boolean {
+    const current = this.getEmployeePasswordById(empId);
+    if (current && (current === pwd || current.endsWith(pwd))) return true;
+    const history = this.getEmployeePasswordHistory(empId);
+    return history.some((p) => p === pwd);
+  }
+
   setEmployeePassword(id: string, pwd: string): void {
+    this.addEmployeePasswordHistory(id, pwd);
     const map = this.getEmployeePasswords();
     map[id] = pwd;
     this.setItem(STORAGE_KEYS.EMPLOYE_PASSWORD + '_map', map);
@@ -1854,7 +1877,25 @@ class Store {
     return true;
   }
 
+  getAdminPasswordHistory(): string[] {
+    return this.getItem<string[]>(STORAGE_KEYS.ADMIN_PASSWORD_HISTORY, []);
+  }
+
+  addAdminPasswordHistory(pwd: string): void {
+    const list = this.getAdminPasswordHistory();
+    const clean = list.filter((p) => p !== pwd);
+    this.setItem(STORAGE_KEYS.ADMIN_PASSWORD_HISTORY, [pwd, ...clean].slice(0, 5));
+  }
+
+  isPasswordInAdminHistory(pwd: string): boolean {
+    const current = this.getAdminPassword();
+    if (current && (current === pwd || current.endsWith(pwd))) return true;
+    const history = this.getAdminPasswordHistory();
+    return history.some((p) => p === pwd);
+  }
+
   setAdminPassword(pwd: string): void {
+    this.addAdminPasswordHistory(pwd);
     this.setItem(STORAGE_KEYS.ADMIN_PASSWORD, pwd);
     this.addAuditLog('SECURITE_MDP', "Mot de passe administrateur modifié depuis la page profil.");
   }
@@ -2448,6 +2489,39 @@ class Store {
         }
       }
     } catch { /* état illisible : aucune notification de sécurité */ }
+
+    // 5. Audit de sécurité automatique : détection des mots de passe en clair dans localStorage
+    try {
+      const cles = [STORAGE_KEYS.ADMIN_PASSWORD, STORAGE_KEYS.EMPLOYE_PASSWORD, STORAGE_KEYS.EMPLOYE_PASSWORD + '_map'];
+      let mdpClairsTrouves = 0;
+      for (const k of cles) {
+        const val = localStorage.getItem(k);
+        if (!val) continue;
+        if (k.endsWith('_map')) {
+          try {
+            const m = JSON.parse(val) as Record<string, string>;
+            for (const v of Object.values(m)) {
+              if (typeof v === 'string' && v && !v.startsWith('scrypt$')) mdpClairsTrouves++;
+            }
+          } catch {}
+        } else {
+          let v = val;
+          try { v = JSON.parse(val); } catch {}
+          if (typeof v === 'string' && v && !v.startsWith('scrypt$')) mdpClairsTrouves++;
+        }
+      }
+      if (mdpClairsTrouves > 0) {
+        notifs.push({
+          id: 'sec-mdp-clair-localstorage',
+          type: 'securite',
+          titre: 'CRITIQUE : Mot de passe en clair',
+          message: `${mdpClairsTrouves} mot(s) de passe non haché(s) détecté(s) dans le stockage local du navigateur.`,
+          date: now,
+          lu: false,
+          href: '/admin/profil'
+        });
+      }
+    } catch { /* pas de localStorage */ }
     // Tri : plus récentes d'abord
     return notifs.sort((a, b) => b.date - a.date);
   }

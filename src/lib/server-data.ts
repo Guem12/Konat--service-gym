@@ -43,11 +43,58 @@ export const CLES = {
   EMPLOYEES: 'konate_employees_v3',
   EMPLOYEES_PASSWORDS: 'konate_employe_pwd_v2_map',
   DEPENSES: 'konate_depenses_v2',
-  COMMANDES_CLIENTES: 'konate_commandes_clientes_v2'
+  COMMANDES_CLIENTES: 'konate_commandes_clientes_v2',
+  ADMIN_PASSWORD_HISTORY: 'konate_admin_pwd_history_v1',
+  EMPLOYEES_PASSWORD_HISTORY: 'konate_employees_pwd_history_v1'
 } as const;
 
 export const MOT_DE_PASSE_DEFAUT = 'Konate2026!Gym';
 export const MOT_DE_PASSE_EMPLOYE_DEFAUT = 'Employe2026!Ks';
+
+/* ─────────────── Hachage des mots de passe (scrypt natif) ─────────────── */
+// Format stocké dans Blobs : "scrypt$<sel hex>$<clé hex>".
+// Les valeurs en clair encore présentes dans la base (avant migration)
+// sont reconnues par `estHache` et vérifiées en clair, puis re-hachées
+// automatiquement ; aucune action utilisateur n'est nécessaire.
+
+const SCRYPT_COUT = 16384; // N — coût CPU/mémoire (2^14, ~100 ms)
+
+/** Hache un mot de passe en clair → "scrypt$sel$clé". */
+export function hacherMotDePasse(clair: string): string {
+  const sel = crypto.randomBytes(16);
+  const cle = crypto.scryptSync(clair, sel, 64, { N: SCRYPT_COUT, r: 8, p: 1 }).toString('hex');
+  return `scrypt$${sel.toString('hex')}$${cle}`;
+}
+
+/** Un mot de passe stocké est-il déjà haché ? (les clairs n'ont pas de « $ ») */
+export function estHache(stocke: unknown): boolean {
+  return typeof stocke === 'string' && stocke.startsWith('scrypt$');
+}
+
+/** Vérifie un mot de passe proposé contre une valeur stockée (hachée ou clair héritée). */
+export function verifierMotDePasse(propose: string, stocke: string): boolean {
+  if (!estHache(stocke)) {
+    // Compat migration : comparaison directe des anciens mots de passe en clair.
+    return propose === stocke;
+  }
+  const [, selHex, cleHex] = stocke.split('$');
+  if (!selHex || !cleHex) return false;
+  const calcule = crypto.scryptSync(propose, Buffer.from(selHex, 'hex'), cleHex.length / 2, { N: SCRYPT_COUT, r: 8, p: 1 });
+  const attendu = Buffer.from(cleHex, 'hex');
+  return calcule.length === attendu.length && crypto.timingSafeEqual(calcule, attendu);
+}
+
+/** Vérifie si un mot de passe proposé correspond à une entrée dans un historique de hachages récents. */
+export function verifierHistoriqueMotDePasse(propose: string, historique: string[]): boolean {
+  if (!Array.isArray(historique)) return false;
+  return historique.some((h) => typeof h === 'string' && verifierMotDePasse(propose, h));
+}
+
+/** Ajoute un hash dans l'historique et conserve au maximum les 5 plus récents. */
+export function ajouterHistoriqueMotDePasse(hache: string, historique: string[] = []): string[] {
+  const clean = Array.isArray(historique) ? historique.filter((h) => h !== hache) : [];
+  return [hache, ...clean].slice(0, 5);
+}
 
 export type DonneesAdmin = Record<string, unknown> & { updatedAt?: string };
 
@@ -92,8 +139,8 @@ function donneesParDefaut(): DonneesAdmin {
         restrictions: ['sauvegarde', 'depenses', 'profil']
       }
     ],
-    [CLES.EMPLOYEES_PASSWORDS]: { 'emp-1': MOT_DE_PASSE_EMPLOYE_DEFAUT },
-    [CLES.ADMIN_PASSWORD]: MOT_DE_PASSE_DEFAUT,
+    [CLES.EMPLOYEES_PASSWORDS]: { 'emp-1': hacherMotDePasse(MOT_DE_PASSE_EMPLOYE_DEFAUT) },
+    [CLES.ADMIN_PASSWORD]: hacherMotDePasse(MOT_DE_PASSE_DEFAUT),
     [CLES.DEPENSES]: [],
     [CLES.COMMANDES_CLIENTES]: []
   };
@@ -118,6 +165,37 @@ function garantirTousProduits(d: DonneesAdmin): boolean {
   return modifie;
 }
 
+/**
+ * Migration sécurité : hache automatiquement tout mot de passe encore stocké
+ * en clair (admin + employés). Retourne true si une écriture est nécessaire.
+ * Aucune perte : le clair existant est vérifié tel quel jusqu'à sa première
+ * re-hachage, ce qui rend la transition invisible pour les utilisateurs.
+ */
+function migrerMotsDePasse(d: DonneesAdmin): boolean {
+  let modifie = false;
+  const adminPwd = d[CLES.ADMIN_PASSWORD];
+  if (typeof adminPwd === 'string' && adminPwd && !estHache(adminPwd)) {
+    d[CLES.ADMIN_PASSWORD] = hacherMotDePasse(adminPwd);
+    modifie = true;
+  }
+  const pwdMap = d[CLES.EMPLOYEES_PASSWORDS];
+  if (pwdMap && typeof pwdMap === 'object') {
+    for (const [id, valeur] of Object.entries(pwdMap as Record<string, unknown>)) {
+      if (typeof valeur === 'string' && valeur && !estHache(valeur)) {
+        (pwdMap as Record<string, string>)[id] = hacherMotDePasse(valeur);
+        modifie = true;
+      }
+    }
+  }
+  // Ancien stockage mono-employé (pré-v3)
+  const ancienMdp = d[CLES.EMPLOYE_PASSWORD];
+  if (typeof ancienMdp === 'string' && ancienMdp && !estHache(ancienMdp)) {
+    d[CLES.EMPLOYE_PASSWORD] = hacherMotDePasse(ancienMdp);
+    modifie = true;
+  }
+  return modifie;
+}
+
 /** Lit l'intégralité des données partagées (seed auto si vide + auto-complétion à 36 produits). */
 export async function lireDonnees(): Promise<DonneesAdmin> {
   const store = storeBlobs();
@@ -127,7 +205,9 @@ export async function lireDonnees(): Promise<DonneesAdmin> {
       if (brut && typeof brut === 'object') {
         const d = brut as DonneesAdmin;
         initialiserVersions(d);
-        if (garantirTousProduits(d)) {
+        const modifs = garantirTousProduits(d);
+        const mdpMigres = migrerMotsDePasse(d);
+        if (modifs || mdpMigres) {
           await store.setJSON('donnees', d);
         }
         return d;
@@ -145,7 +225,9 @@ export async function lireDonnees(): Promise<DonneesAdmin> {
     if (fs.existsSync(CHEMIN_REPLI)) {
       const donnees = JSON.parse(fs.readFileSync(CHEMIN_REPLI, 'utf-8')) as DonneesAdmin;
       initialiserVersions(donnees);
-      if (garantirTousProduits(donnees)) {
+      const modifs = garantirTousProduits(donnees);
+      const mdpMigres = migrerMotsDePasse(donnees);
+      if (modifs || mdpMigres) {
         fs.writeFileSync(CHEMIN_REPLI, JSON.stringify(donnees, null, 2), 'utf-8');
       }
       return donnees;
@@ -180,11 +262,24 @@ function initialiserVersions(d: DonneesAdmin): void {
 export async function ecrireDonnees(d: DonneesAdmin, clesModifiees?: string[]): Promise<void> {
   const maintenant = new Date().toISOString();
   initialiserVersions(d);
-  if (clesModifiees && clesModifiees.length > 0) {
+
+  /* Sémantique des clés modifiées :
+   *  · undefined          → remplacement complet (import/restauration) : le d
+   *                         fourni devient la référence, les clés absentes sont vidées.
+   *  · []                  → « rien n'a changé localement » : appelant internes
+   *                         (l'API /api/admin/data court-circuite ce cas et n'écrit rien).
+   *  · ['cle', …]          → fusion par clé : seules les clés listées remplacent
+   *                         la valeur serveur, les autres sont conservées.
+   */
+  if (clesModifiees === undefined || clesModifiees.length > 0) {
     // Lecture-modification-écriture : on fusionne avec ce que le serveur a déjà.
+    // · clesModifiees undefined → remplacement complet (import/restauration) :
+    //   les clés ABSENTES du d fourni sont alors volontairement vidées côté serveur.
+    // · clesModifiees fourni → seules les clés listées changent ; les autres
+    //   gardent la valeur serveur (fusion par clé).
     const actuelles = await lireDonnees();
     for (const cle of Object.values(CLES)) {
-      if (!clesModifiees.includes(cle)) {
+      if (clesModifiees === undefined || !clesModifiees.includes(cle)) {
         d[cle] = actuelles[cle]; // la clé non modifiée garde la valeur serveur
         if (d.versions) d.versions[cle] = actuelles.versions?.[cle] ?? actuelles.updatedAt ?? maintenant;
       }
@@ -194,6 +289,10 @@ export async function ecrireDonnees(d: DonneesAdmin, clesModifiees?: string[]): 
   for (const cle of clesModifiees ?? Object.values(CLES)) {
     if (d.versions) d.versions[cle] = maintenant;
   }
+  // Défense en profondeur : aucun mot de passe en clair ne doit atterrir dans Blobs.
+  // Si un client (sync cloud, restauration de sauvegarde…) envoie une valeur claire,
+  // elle est hachée avant l'écriture — la vérification reste valide après.
+  migrerMotsDePasse(d);
   const store = storeBlobs();
   if (store) {
     await store.setJSON('donnees', d);
