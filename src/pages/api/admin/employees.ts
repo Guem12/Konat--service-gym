@@ -15,7 +15,11 @@ import {
   jetonValide,
   roleDepuisJeton,
   CLES,
-  MOT_DE_PASSE_EMPLOYE_DEFAUT
+  MOT_DE_PASSE_EMPLOYE_DEFAUT,
+  hacherMotDePasse,
+  verifierMotDePasse,
+  verifierHistoriqueMotDePasse,
+  ajouterHistoriqueMotDePasse
 } from '../../../lib/server-data';
 
 type EmpEntry = { id: string; nom: string; email: string; actif: boolean; restrictions: string[] };
@@ -48,6 +52,7 @@ export const POST: APIRoute = async ({ request }) => {
   const donnees = await lireDonnees();
   let employees: EmpEntry[] = (donnees[CLES.EMPLOYEES] as EmpEntry[] | undefined) ?? [];
   let pwdMap: Record<string, string> = (donnees[CLES.EMPLOYEES_PASSWORDS] as Record<string, string> | undefined) ?? {};
+  let historyMap: Record<string, string[]> = (donnees[CLES.EMPLOYEES_PASSWORD_HISTORY] as Record<string, string[]> | undefined) ?? {};
 
   if (body.action === 'upsert') {
     const emp = body.employee;
@@ -65,15 +70,44 @@ export const POST: APIRoute = async ({ request }) => {
           ? { ...e, nom: emp.nom!, email: emp.email!, actif: emp.actif ?? e.actif, restrictions: emp.restrictions ?? e.restrictions }
           : e
       );
-      if (body.password) pwdMap[emp.id] = body.password;
+      if (body.password) {
+        if (body.password.length < 8) return json({ ok: false, error: 'Mot de passe trop court (8 caractères minimum).' }, 400);
+        if (!/[A-Z]/.test(body.password)) return json({ ok: false, error: 'Le mot de passe doit contenir au moins une majuscule.' }, 400);
+        if (!/[0-9]/.test(body.password)) return json({ ok: false, error: 'Le mot de passe doit contenir au moins un chiffre.' }, 400);
+        if (!/[^A-Za-z0-9]/.test(body.password)) return json({ ok: false, error: 'Le mot de passe doit contenir au moins un caractère spécial.' }, 400);
+
+        // Vérification de l'historique des mots de passe (5 derniers)
+        const histo = historyMap[emp.id] ?? [];
+        const mdpActuel = pwdMap[emp.id];
+        if (mdpActuel && verifierMotDePasse(body.password, mdpActuel)) {
+          return json({ ok: false, error: 'Le nouveau mot de passe doit être différent du mot de passe actuel.' }, 400);
+        }
+        if (verifierHistoriqueMotDePasse(body.password, histo)) {
+          return json({ ok: false, error: 'Ce mot de passe a déjà été utilisé récemment. Choisissez un mot de passe différent (historique des 5 derniers).' }, 400);
+        }
+
+        const hache = hacherMotDePasse(body.password);
+        pwdMap[emp.id] = hache;
+        historyMap[emp.id] = ajouterHistoriqueMotDePasse(hache, histo);
+      }
     } else {
       // Création
       const newId = 'emp-' + Date.now();
+      const mdpInitial = body.password || MOT_DE_PASSE_EMPLOYE_DEFAUT;
+      if (mdpInitial.length < 8) return json({ ok: false, error: 'Mot de passe trop court (8 caractères minimum).' }, 400);
+      if (!/[A-Z]/.test(mdpInitial)) return json({ ok: false, error: 'Le mot de passe doit contenir au moins une majuscule.' }, 400);
+      if (!/[0-9]/.test(mdpInitial)) return json({ ok: false, error: 'Le mot de passe doit contenir au moins un chiffre.' }, 400);
+      if (!/[^A-Za-z0-9]/.test(mdpInitial)) return json({ ok: false, error: 'Le mot de passe doit contenir au moins un caractère spécial.' }, 400);
       employees.push({ id: newId, nom: emp.nom!, email: emp.email!, actif: emp.actif ?? true, restrictions: emp.restrictions ?? ['sauvegarde', 'depenses', 'profil'] });
-      pwdMap[newId] = body.password || MOT_DE_PASSE_EMPLOYE_DEFAUT;
+      const hache = hacherMotDePasse(mdpInitial);
+      pwdMap[newId] = hache;
+      historyMap[newId] = [hache];
     }
 
-    await ecrireDonnees({ [CLES.EMPLOYEES]: employees, [CLES.EMPLOYEES_PASSWORDS]: pwdMap }, [CLES.EMPLOYEES, CLES.EMPLOYEES_PASSWORDS]);
+    await ecrireDonnees(
+      { [CLES.EMPLOYEES]: employees, [CLES.EMPLOYEES_PASSWORDS]: pwdMap, [CLES.EMPLOYEES_PASSWORD_HISTORY]: historyMap },
+      [CLES.EMPLOYEES, CLES.EMPLOYEES_PASSWORDS, CLES.EMPLOYEES_PASSWORD_HISTORY]
+    );
     return json({ ok: true, employees });
   }
 
@@ -81,7 +115,11 @@ export const POST: APIRoute = async ({ request }) => {
     if (!body.id) return json({ ok: false, error: 'ID requis.' }, 400);
     employees = employees.filter((e) => e.id !== body.id);
     delete pwdMap[body.id!];
-    await ecrireDonnees({ [CLES.EMPLOYEES]: employees, [CLES.EMPLOYEES_PASSWORDS]: pwdMap }, [CLES.EMPLOYEES, CLES.EMPLOYEES_PASSWORDS]);
+    delete historyMap[body.id!];
+    await ecrireDonnees(
+      { [CLES.EMPLOYEES]: employees, [CLES.EMPLOYEES_PASSWORDS]: pwdMap, [CLES.EMPLOYEES_PASSWORD_HISTORY]: historyMap },
+      [CLES.EMPLOYEES, CLES.EMPLOYEES_PASSWORDS, CLES.EMPLOYEES_PASSWORD_HISTORY]
+    );
     return json({ ok: true, employees });
   }
 
