@@ -202,9 +202,19 @@ const questionsFaq = [
           <div class="text-base font-bold text-slate-900 dark:text-white text-center">{site.adresse}</div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
-          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">🕒 Horaires d'Ouverture</div>
-          <div class="text-base font-bold text-slate-900 dark:text-white text-center">{site.horaires}</div>
+        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-3 text-center flex flex-col items-center justify-center shadow-sm sm:col-span-2">
+          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">🕒 Heures d'Ouverture</div>
+          <div id="open-status" class="text-xs font-bold px-3 py-1 rounded-full"></div>
+          <table class="w-full max-w-md text-sm">
+            <tbody>
+              {site.horairesDetail.map((h) => (
+                <tr class="schedule-row border-b border-slate-100 dark:border-slate-800 last:border-0" data-jour={h.jour}>
+                  <td class="py-1.5 px-2 text-left font-semibold text-slate-700 dark:text-slate-300">{h.jour}</td>
+                  <td class="py-1.5 px-2 text-right font-mono font-bold text-slate-900 dark:text-white">{h.ouverture} - {h.fermeture}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
@@ -262,8 +272,50 @@ const questionsFaq = [
       if (!fb) return;
       v.addEventListener('playing', function() { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; });
       v.addEventListener('error', function() { fb.style.opacity = '1'; });
-      // Si la vidéo est déjà en lecture au moment où le script s'exécute
       if (!v.paused) { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; }
+    })();
+  </script>
+
+  <script is:inline>
+    // Mise en surbrillance du jour actuel + badge Ouvert/Fermé
+    (function() {
+      var jours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+      var now = new Date();
+      var jourActuel = jours[now.getDay()];
+      // Heures au format 24h
+      var heure = now.getHours();
+      var minutes = now.getMinutes();
+      var heureNum = heure * 100 + minutes; // ex: 14h30 = 1430
+
+      document.querySelectorAll('.schedule-row').forEach(function(row) {
+        var jour = row.getAttribute('data-jour');
+        if (jour === jourActuel) {
+          row.style.background = 'rgba(16,185,129,0.12)';
+          row.style.borderRadius = '8px';
+          var cells = row.querySelectorAll('td');
+          cells.forEach(function(td) { td.style.color = '#10b981'; td.style.fontWeight = '800'; });
+        }
+      });
+
+      // Déterminer si ouvert ou fermé
+      var badge = document.getElementById('open-status');
+      if (badge) {
+        var horaires = {
+          'Lundi':    [800, 2000], 'Mardi':   [800, 2000], 'Mercredi': [800, 2000],
+          'Jeudi':    [800, 2000], 'Vendredi': [800, 2000], 'Samedi':   [800, 2000],
+          'Dimanche': [800, 1200]
+        };
+        var plage = horaires[jourActuel];
+        if (plage && heureNum >= plage[0] && heureNum < plage[1]) {
+          badge.textContent = '✅ Actuellement ouvert';
+          badge.style.background = 'rgba(16,185,129,0.15)';
+          badge.style.color = '#10b981';
+        } else {
+          badge.textContent = '🔴 Actuellement fermé';
+          badge.style.background = 'rgba(239,68,68,0.12)';
+          badge.style.color = '#ef4444';
+        }
+      }
     })();
   </script>
 </Layout>

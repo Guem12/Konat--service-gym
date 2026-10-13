@@ -17,7 +17,10 @@ const commerce = {
   url: site.url,
   telephone: site.telephone,
   address: { '@type': 'PostalAddress', streetAddress: site.adresse, addressLocality: site.ville, addressCountry: 'ML' },
-  openingHours: site.horaires,
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], opens: '08:00', closes: '20:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '08:00', closes: '12:00' },
+  ],
   image: new URL('/images/og-default.png', site.url).href,
 };
 ---
@@ -181,7 +184,14 @@ const commerce = {
         <div data-profil>
           <p class="text-white font-extrabold text-sm uppercase tracking-wider">Contact Boutique</p>
           <p class="mt-2.5"><span data-profil-adresse>📍 {site.adresse}</span></p>
-          <p class="mt-1"><span data-profil-horaires>🕒 {site.horaires}</span></p>
+          <div class="mt-1" data-profil-horaires>
+            <p class="text-slate-300 font-semibold mb-1">🕒 Heures d'ouverture</p>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs">
+              {site.horairesDetail.map((h) => (
+                <><span class="text-slate-400">{h.jour}</span><span class="text-white font-mono">{h.ouverture} - {h.fermeture}</span></>
+              ))}
+            </div>
+          </div>
           <p class="mt-1">📞 Tél. : <b class="text-white" data-profil-tel>{site.telephone}</b></p>
           <p class="mt-1">🍊 Orange Money : <b class="text-emerald-400 font-mono" data-profil-om>{site.orangeMoney}</b></p>
         </div>
