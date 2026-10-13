@@ -28,6 +28,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <option value="MISE_A_JOUR_PROFIL">Profil</option>
         <option value="SECURITE_PIN">Sécurité (PIN — ancien)</option>
         <option value="SECURITE_MDP">Sécurité (mot de passe)</option>
+        <option value="MOT_DE_PASSE_EMPLOYE">Sécurité (mot de passe employé)</option>
+        <option value="AUDIT_SECURITE">Audit de sécurité</option>
       </select>
       <select id="js-audit-filtre-date" class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer">
         <option value="all">Toutes les dates</option>
@@ -82,13 +84,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         return;
       }
 
+      const badgeStyle = (act: string) => {
+        if (act === 'AUDIT_SECURITE') return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+        if (act === 'SECURITE_MDP' || act === 'MOT_DE_PASSE_EMPLOYE') return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
+        if (act.includes('SUPPRESSION') || act.includes('ANNULATION')) return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
+        return 'bg-lime-400/10 text-lime-600 dark:text-lime-400 border-lime-400/20';
+      };
+
       tbody.innerHTML = filtres
         .map(
           (log) => `
         <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 font-mono">
           <td class="p-3.5 text-slate-400">${new Date(log.date).toLocaleString('fr-FR')}</td>
           <td class="p-3.5">
-            <span class="px-2 py-0.5 rounded bg-lime-400/10 text-lime-600 dark:text-lime-400 font-bold border border-lime-400/20 text-[10px]">${log.action}</span>
+            <span class="px-2 py-0.5 rounded font-bold border text-[10px] ${badgeStyle(log.action)}">${log.action}</span>
           </td>
           <td class="p-3.5 text-slate-900 dark:text-white font-sans font-medium">${esc(log.details)}</td>
           <td class="p-3.5 text-slate-600 dark:text-slate-300 font-semibold">${esc(log.utilisateur)}</td>

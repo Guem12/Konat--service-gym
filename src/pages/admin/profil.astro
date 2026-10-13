@@ -96,7 +96,6 @@ import { site } from '../../config';
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-devise">Devise Principale</label>
               <input id="prof-devise" type="text" value="FCFA (XOF)" readonly class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-500 dark:text-slate-400 font-mono font-bold cursor-not-allowed" />
             </div>
-            </div>
           </div>
         </div>
 
@@ -140,16 +139,27 @@ import { site } from '../../config';
           <div class="space-y-4 text-xs">
             <div>
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pwd">Nouveau Mot de Passe</label>
-              <input id="prof-pwd" type="password" placeholder="••••••••••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+              <input id="prof-pwd" type="password" placeholder="Min. 8 caractères, maj., chiffre, spécial" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+              <!-- Indicateur de robustesse -->
+              <div id="pwd-strength-container" class="mt-2 hidden">
+                <div class="flex gap-1 mb-1.5">
+                  <div id="pwd-bar-1" class="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                  <div id="pwd-bar-2" class="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                  <div id="pwd-bar-3" class="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                  <div id="pwd-bar-4" class="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                </div>
+                <p id="pwd-strength-label" class="text-[11px] font-bold"></p>
+                <div id="pwd-checklist" class="mt-2 space-y-0.5"></div>
+              </div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 space-y-1">
               <div class="font-extrabold flex items-center gap-1.5 text-xs">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              Accès protégé par mot de passe
+              Politique de sécurité renforcée
               </div>
               <p class="text-[11px] leading-relaxed opacity-90">
-                La connexion à l'espace administrateur se fait avec votre adresse email et ce mot de passe. Changez-le régulièrement pour garder l'accès sécurisé.
+                Le mot de passe doit contenir au moins 8 caractères, une majuscule, un chiffre et un caractère spécial (!@#$…). Changez-le régulièrement.
               </p>
             </div>
           </div>
@@ -178,6 +188,27 @@ import { site } from '../../config';
             </div>
           </div>
         </div>
+
+        <!-- Card 5: Audit de Sécurité Automatique -->
+        <div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md">
+          <div class="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-3">
+            <span class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 inline-flex items-center justify-center text-amber-600 dark:text-amber-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+            </span> Audit de Sécurité
+          </div>
+
+          <div id="js-security-audit" class="space-y-3">
+            <div class="flex items-center justify-center py-4">
+              <svg class="w-5 h-5 animate-spin text-slate-400" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+              <span class="ml-2 text-xs text-slate-500 dark:text-slate-400">Analyse en cours…</span>
+            </div>
+          </div>
+
+          <button id="js-run-audit" type="button" class="w-full px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-black transition cursor-pointer flex items-center justify-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Relancer l'audit
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -185,12 +216,109 @@ import { site } from '../../config';
   <div id="toast-profil" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-[100] rounded-2xl bg-emerald-500 px-6 py-3.5 text-xs font-black text-slate-950 opacity-0 shadow-2xl transition-all duration-300"></div>
   <script>
     import { store } from '../../lib/store';
-    import type { EmployeeProfile } from '../../lib/types';
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+     *  Politique de mot de passe — partagée par tous les formulaires de la page.
+     * ═══════════════════════════════════════════════════════════════════════════ */
+
+    type ForceResult = { niveau: number; texte: string; couleur: string };
+
+    /** Évalue la force d'un mot de passe (0–4 barres). */
+    function calculerForce(pwd: string): ForceResult {
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (pwd.length >= 12) score++;
+      if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+      if (/[0-9]/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+      // Pénalité pour suites ou répétitions
+      if (/(.)\1{2,}/.test(pwd) || /012|123|234|345|456|567|678|789|abc|bcd/i.test(pwd)) score = Math.max(0, score - 1);
+
+      const niveaux: ForceResult[] = [
+        { niveau: 0, texte: '', couleur: '' },
+        { niveau: 1, texte: '🔴 Très faible', couleur: '#ef4444' },
+        { niveau: 2, texte: '🟠 Faible', couleur: '#f97316' },
+        { niveau: 3, texte: '🟡 Moyen', couleur: '#eab308' },
+        { niveau: 4, texte: '🟢 Fort', couleur: '#22c55e' },
+      ];
+      return niveaux[Math.min(score, 4)];
+    }
+
+    /** Valide la politique de mot de passe. Retourne un message d'erreur ou null. */
+    function validerPolitiqueMdp(pwd: string): string | null {
+      if (pwd.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères.';
+      if (!/[A-Z]/.test(pwd)) return 'Le mot de passe doit contenir au moins une lettre majuscule.';
+      if (!/[a-z]/.test(pwd)) return 'Le mot de passe doit contenir au moins une lettre minuscule.';
+      if (!/[0-9]/.test(pwd)) return 'Le mot de passe doit contenir au moins un chiffre.';
+      if (!/[^A-Za-z0-9]/.test(pwd)) return 'Le mot de passe doit contenir au moins un caractère spécial (!@#$…).';
+      return null;
+    }
+
+    /** Checklist visuelle pour le champ admin. */
+    function genererChecklist(pwd: string): string {
+      const regles = [
+        { ok: pwd.length >= 8, label: '8 caractères minimum' },
+        { ok: /[A-Z]/.test(pwd), label: 'Une lettre majuscule' },
+        { ok: /[a-z]/.test(pwd), label: 'Une lettre minuscule' },
+        { ok: /[0-9]/.test(pwd), label: 'Un chiffre' },
+        { ok: /[^A-Za-z0-9]/.test(pwd), label: 'Un caractère spécial' },
+      ];
+      return regles.map((r) =>
+        `<div class="flex items-center gap-1.5 text-[11px] ${r.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}">
+           <span>${r.ok ? '✓' : '○'}</span> ${r.label}
+         </div>`
+      ).join('');
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+     *  Audit localStorage (client-side) — détecte les mots de passe en clair.
+     * ═══════════════════════════════════════════════════════════════════════════ */
+
+    type AlerteClient = { niveau: 'critique' | 'haute' | 'moyenne' | 'info'; titre: string; description: string };
+
+    function auditerLocalStorage(): AlerteClient[] {
+      const alertes: AlerteClient[] = [];
+      const clesMotsDePasse = ['konate_admin_pwd_v2', 'konate_employe_pwd_v2', 'konate_employe_pwd_v2_map'];
+
+      for (const cle of clesMotsDePasse) {
+        try {
+          const raw = localStorage.getItem(cle);
+          if (!raw) continue;
+
+          if (cle.endsWith('_map')) {
+            // C'est un objet JSON { id: pwd }
+            const map = JSON.parse(raw) as Record<string, string>;
+            for (const [id, valeur] of Object.entries(map)) {
+              if (typeof valeur === 'string' && valeur && !valeur.startsWith('scrypt$')) {
+                alertes.push({
+                  niveau: 'critique',
+                  titre: `localStorage : mot de passe employé en clair (${id})`,
+                  description: `La clé « ${cle} » contient un mot de passe non haché pour « ${id} ». Nettoyage recommandé.`
+                });
+              }
+            }
+          } else {
+            // Valeur simple (string JSON)
+            let valeur: string;
+            try { valeur = JSON.parse(raw); } catch { valeur = raw; }
+            if (typeof valeur === 'string' && valeur && !valeur.startsWith('scrypt$')) {
+              alertes.push({
+                niveau: 'critique',
+                titre: `localStorage : mot de passe en clair`,
+                description: `La clé « ${cle} » contient un mot de passe non haché dans ce navigateur.`
+              });
+            }
+          }
+        } catch { /* ignore parsing errors */ }
+      }
+
+      return alertes;
+    }
 
     const saveBtn = document.getElementById('js-save-profil')!;
     const toast = document.getElementById('toast-profil')!;
 
-    const $ = (id: string) => document.getElementById(id) as any;
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
     const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
 
     function showToast(msg: string, ok = true) {
@@ -224,6 +352,144 @@ import { site } from '../../config';
     };
     applyName(profil.nom);
 
+    // ── Indicateur de robustesse du mot de passe admin ──────────────────────
+    const pwdInput = document.getElementById('prof-pwd') as HTMLInputElement;
+    const pwdContainer = document.getElementById('pwd-strength-container')!;
+    const pwdBars = [1, 2, 3, 4].map((i) => document.getElementById(`pwd-bar-${i}`)!);
+    const pwdLabel = document.getElementById('pwd-strength-label')!;
+    const pwdChecklist = document.getElementById('pwd-checklist')!;
+
+    pwdInput.addEventListener('input', () => {
+      const v = pwdInput.value;
+      pwdContainer.classList.toggle('hidden', !v);
+      if (!v) return;
+      const r = calculerForce(v);
+      pwdBars.forEach((b, i) => {
+        b.style.backgroundColor = i < r.niveau ? r.couleur : '';
+      });
+      pwdLabel.textContent = r.texte;
+      pwdLabel.style.color = r.couleur;
+      pwdChecklist.innerHTML = genererChecklist(v);
+    });
+
+    // ── Audit de sécurité automatique ───────────────────────────────────────
+    const auditZone = document.getElementById('js-security-audit')!;
+    const auditBtn = document.getElementById('js-run-audit')!;
+
+    function niveauIcon(n: string) {
+      const map: Record<string, string> = {
+        critique: '🔴', haute: '🟠', moyenne: '🟡', info: '🔵'
+      };
+      return map[n] || '⚪';
+    }
+
+    function niveauCouleur(n: string) {
+      const map: Record<string, string> = {
+        critique: 'border-red-500/30 bg-red-500/5 text-red-700 dark:text-red-400',
+        haute: 'border-amber-500/30 bg-amber-500/5 text-amber-700 dark:text-amber-400',
+        moyenne: 'border-yellow-500/30 bg-yellow-500/5 text-yellow-700 dark:text-yellow-400',
+        info: 'border-sky-500/30 bg-sky-500/5 text-sky-700 dark:text-sky-400',
+      };
+      return map[n] || '';
+    }
+
+    function scoreCouleur(score: number) {
+      if (score >= 80) return 'text-emerald-500';
+      if (score >= 50) return 'text-amber-500';
+      return 'text-red-500';
+    }
+
+    async function lancerAudit() {
+      auditZone.innerHTML = `
+        <div class="flex items-center justify-center py-4">
+          <svg class="w-5 h-5 animate-spin text-slate-400" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+          <span class="ml-2 text-xs text-slate-500 dark:text-slate-400">Analyse en cours…</span>
+        </div>`;
+
+      // 1. Audit localStorage (client)
+      const alertesClient = auditerLocalStorage();
+
+      // 2. Audit serveur (Blobs)
+      type ServerAlerte = { niveau: string; titre: string; description: string; autoFixApplique?: boolean };
+      let alertesServeur: ServerAlerte[] = [];
+      let score = 100;
+      let autoFix = 0;
+      try {
+        const res = await fetch('/api/admin/security-audit');
+        if (res.ok) {
+          const json = await res.json();
+          alertesServeur = json.alertes ?? [];
+          score = json.score ?? 100;
+          autoFix = json.autoFixAppliques ?? 0;
+        }
+      } catch { /* serveur injoignable */ }
+
+      // Fusionner les alertes
+      type MergedAlerte = { niveau: string; titre: string; description: string; autoFixApplique?: boolean };
+      const toutes: MergedAlerte[] = [
+        ...alertesServeur,
+        ...alertesClient.map((a) => ({ ...a, autoFixApplique: false }))
+      ];
+
+      // Ajuster le score avec les alertes client
+      const clientCritiques = alertesClient.filter((a) => a.niveau === 'critique').length;
+      score = Math.max(0, score - clientCritiques * 20);
+
+      // Rendu
+      let html = '';
+
+      // Score global
+      html += `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Score de sécurité</p>
+            <p class="text-2xl font-black ${scoreCouleur(score)}">${score}/100</p>
+          </div>
+          <div class="text-right text-[11px]">
+            <p class="text-slate-500 dark:text-slate-400"><span class="font-bold text-slate-700 dark:text-slate-200">${toutes.length}</span> alerte${toutes.length > 1 ? 's' : ''}</p>
+            ${autoFix > 0 ? `<p class="text-emerald-600 dark:text-emerald-400 font-bold">${autoFix} correction${autoFix > 1 ? 's' : ''} auto</p>` : ''}
+          </div>
+        </div>`;
+
+      if (toutes.length === 0) {
+        html += `
+          <div class="flex items-center gap-2 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Aucune vulnérabilité détectée
+          </div>`;
+      } else {
+        for (const a of toutes) {
+          html += `
+            <div class="p-3 rounded-2xl border ${niveauCouleur(a.niveau)} space-y-1">
+              <p class="text-xs font-black">${niveauIcon(a.niveau)} ${a.titre}</p>
+              <p class="text-[11px] opacity-80">${a.description}</p>
+              ${a.autoFixApplique ? '<p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ Corrigé automatiquement sur le serveur</p>' : ''}
+            </div>`;
+        }
+        if (alertesClient.length > 0) {
+          html += `
+            <button id="js-fix-localstorage-btn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shadow-sm cursor-pointer flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Nettoyer & purger les mots de passe du localStorage
+            </button>`;
+        }
+      }
+
+      auditZone.innerHTML = html;
+
+      const fixBtn = document.getElementById('js-fix-localstorage-btn');
+      fixBtn?.addEventListener('click', () => {
+        ['konate_admin_pwd_v2', 'konate_employe_pwd_v2', 'konate_employe_pwd_v2_map'].forEach((k) => localStorage.removeItem(k));
+        showToast('🔒 Stockage local sécurisé et purgé avec succès !');
+        document.dispatchEvent(new CustomEvent('admin:refresh-badges'));
+        lancerAudit();
+      });
+    }
+
+    // Lancer l'audit automatiquement au chargement de la page
+    lancerAudit();
+    auditBtn.addEventListener('click', lancerAudit);
+
     // ── Bouton "Enregistrer les Modifications" (profil admin uniquement) ──────
     saveBtn.addEventListener('click', async () => {
       const nom = val('prof-nom');
@@ -233,7 +499,14 @@ import { site } from '../../config';
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('❌ Adresse email administrateur invalide.', false); return; }
 
       const pwd = $<HTMLInputElement>('prof-pwd').value;
-      if (pwd && !(pwd.length >= 8)) { showToast('❌ Le mot de passe administrateur doit contenir au moins 8 caractères.', false); return; }
+      if (pwd) {
+        const errPwd = validerPolitiqueMdp(pwd);
+        if (errPwd) { showToast('❌ ' + errPwd, false); return; }
+        if (store.isPasswordInAdminHistory(pwd)) {
+          showToast('❌ Ce mot de passe a déjà été utilisé récemment. Choisissez un mot de passe différent (historique des 5 derniers).', false);
+          return;
+        }
+      }
 
       const emailActuel = store.getAdminProfile().email.trim().toLowerCase();
       const emailChange = email.trim().toLowerCase() !== emailActuel;
@@ -302,6 +575,9 @@ import { site } from '../../config';
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${badgeCls}">${emp.actif ? 'Actif' : 'Suspendu'}</span>
+            <button data-emp-pwd="${emp.id}" title="Changer le mot de passe" class="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </button>
             <button data-emp-edit="${emp.id}" title="Modifier" class="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
               <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.5-6.5a2 2 0 012.828 2.828L11.828 15.828a4 4 0 01-1.414.94l-3.414.854.854-3.414A4 4 0 019 13z"/></svg>
             </button>
@@ -316,6 +592,9 @@ import { site } from '../../config';
       }
 
       // Events
+      list.querySelectorAll<HTMLButtonElement>('[data-emp-pwd]').forEach((btn) => {
+        btn.addEventListener('click', () => ouvrirModaleMotDePasseEmploye(btn.dataset.empPwd!));
+      });
       list.querySelectorAll<HTMLButtonElement>('[data-emp-edit]').forEach((btn) => {
         btn.addEventListener('click', () => ouvrirModaleEmploye(btn.dataset.empEdit!));
       });
@@ -345,6 +624,99 @@ import { site } from '../../config';
 
     // Bouton "Ajouter"
     document.getElementById('js-emp-add-btn')!.addEventListener('click', () => ouvrirModaleEmploye(null));
+
+    /**
+     * Modale « Changer le mot de passe » d'un employé — réservée au propriétaire.
+     * Le changement passe par l'API /api/admin/employees (persisté dans Blobs).
+     */
+    function ouvrirModaleMotDePasseEmploye(id: string) {
+      const employe = store.getEmployees().find((e) => e.id === id);
+      if (!employe) return;
+
+      const fond = document.createElement('div');
+      fond.className = 'fixed inset-0 z-[110] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4';
+      fond.innerHTML = `
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4 animate-fade-up">
+          <div class="flex items-start gap-3">
+            <span class="w-9 h-9 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/20 inline-flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-black text-slate-900 dark:text-white">Mot de passe de « ${employe.nom} »</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Le nouveau mot de passe sera appliqué immédiatement. L'employé devra l'utiliser à sa prochaine connexion.</p>
+            </div>
+          </div>
+          <input id="js-emp-pwd-modal-new" type="password" placeholder="Min. 8 car., maj., chiffre, spécial" autocomplete="new-password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+          <div id="js-emp-pwd-strength-zone" class="hidden">
+            <div class="flex gap-1 mb-1">
+              <div class="js-str-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+              <div class="js-str-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+              <div class="js-str-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+              <div class="js-str-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+            </div>
+            <p class="js-str-label text-[11px] font-bold"></p>
+            <div class="js-str-checklist mt-2 space-y-0.5"></div>
+          </div>
+          <input id="js-emp-pwd-modal-confirm" type="password" placeholder="Confirmer le nouveau mot de passe" autocomplete="new-password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+          <p id="js-emp-pwd-modal-err" class="hidden text-xs text-red-500 font-bold"></p>
+          <div class="flex gap-3">
+            <button id="js-emp-pwd-modal-cancel" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black transition cursor-pointer">Annuler</button>
+            <button id="js-emp-pwd-modal-ok" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition cursor-pointer">Changer le mot de passe</button>
+          </div>
+        </div>`;
+      document.body.appendChild(fond);
+
+      const errEl = fond.querySelector<HTMLElement>('#js-emp-pwd-modal-err')!;
+      const showErr = (msg: string) => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+      const champ1 = fond.querySelector<HTMLInputElement>('#js-emp-pwd-modal-new')!;
+      const champ2 = fond.querySelector<HTMLInputElement>('#js-emp-pwd-modal-confirm')!;
+      champ1.focus();
+
+      const fermer = () => fond.remove();
+      fond.querySelector('#js-emp-pwd-modal-cancel')!.addEventListener('click', fermer);
+      fond.addEventListener('click', (e) => { if (e.target === fond) fermer(); });
+
+      // Strength indicator for employee password modal
+      const strZone = fond.querySelector<HTMLElement>('#js-emp-pwd-strength-zone')!;
+      const strBars = fond.querySelectorAll<HTMLElement>('.js-str-bar');
+      const strLabel = fond.querySelector<HTMLElement>('.js-str-label')!;
+      const strChecklist = fond.querySelector<HTMLElement>('.js-str-checklist');
+      champ1.addEventListener('input', () => {
+        const val = champ1.value;
+        const r = calculerForce(val);
+        strZone.classList.toggle('hidden', !val);
+        strBars.forEach((b, i) => { b.style.backgroundColor = i < r.niveau ? r.couleur : ''; });
+        strLabel.textContent = r.texte; strLabel.style.color = r.couleur;
+        if (strChecklist) strChecklist.innerHTML = genererChecklist(val);
+      });
+
+      fond.querySelector('#js-emp-pwd-modal-ok')!.addEventListener('click', async () => {
+        const mdp = champ1.value;
+        const errPwd = validerPolitiqueMdp(mdp);
+        if (errPwd) { showErr('❌ ' + errPwd); return; }
+        if (mdp !== champ2.value) { showErr('❌ Les deux mots de passe ne correspondent pas.'); return; }
+        if (store.isPasswordInEmployeeHistory(employe.id, mdp)) {
+          showErr('❌ Ce mot de passe a déjà été utilisé récemment pour cet employé (historique des 5 derniers).');
+          return;
+        }
+
+        try {
+          const r = await fetch('/api/admin/employees', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ action: 'upsert', employee: { id: employe.id, nom: employe.nom, email: employe.email, actif: employe.actif, restrictions: employe.restrictions }, password: mdp })
+          });
+          const j = await r.json().catch(() => ({ ok: false }));
+          if (!r.ok || !j.ok) { showErr('❌ ' + (j.error || 'Échec de la modification côté serveur.')); return; }
+          store.setEmployeePassword(employe.id, mdp);
+          document.dispatchEvent(new CustomEvent('admin:data-changed'));
+          fermer();
+          showToast(`🔑 Mot de passe de « ${employe.nom} » modifié avec succès.`);
+        } catch {
+          showErr('❌ Serveur injoignable — modification non persistée.');
+        }
+      });
+    }
 
     /** Ouvre la modale d'ajout/édition d'un employé. */
     function ouvrirModaleEmploye(id: string | null) {
@@ -382,8 +754,18 @@ import { site } from '../../config';
             </div>
             <div>
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mot de passe ${employe ? '(laisser vide = inchangé)' : ''}</label>
-              <input id="js-emp-modal-pwd" type="password" placeholder="••••••••" autocomplete="new-password"
+              <input id="js-emp-modal-pwd" type="password" placeholder="Min. 8 car., maj., chiffre, spécial" autocomplete="new-password"
                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
+              <div id="js-emp-modal-pwd-str" class="hidden mt-2">
+                <div class="flex gap-1 mb-1">
+                  <div class="js-ms-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                  <div class="js-ms-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                  <div class="js-ms-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                  <div class="js-ms-bar h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 transition-all duration-300"></div>
+                </div>
+                <p class="js-ms-label text-[11px] font-bold"></p>
+                <div class="js-ms-checklist mt-2 space-y-0.5"></div>
+              </div>
             </div>
             <div>
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Statut du compte</label>
@@ -423,6 +805,23 @@ import { site } from '../../config';
       fond.querySelector('#js-emp-modal-cancel')!.addEventListener('click', fermer);
       fond.addEventListener('click', (e) => { if (e.target === fond) fermer(); });
 
+      // Strength indicator for employee creation/edit modal
+      const msPwdInput = fond.querySelector<HTMLInputElement>('#js-emp-modal-pwd');
+      const msStrZone = fond.querySelector<HTMLElement>('#js-emp-modal-pwd-str');
+      const msBars = fond.querySelectorAll<HTMLElement>('.js-ms-bar');
+      const msLabel = fond.querySelector<HTMLElement>('.js-ms-label');
+      const msChecklist = fond.querySelector<HTMLElement>('.js-ms-checklist');
+      if (msPwdInput && msStrZone && msLabel) {
+        msPwdInput.addEventListener('input', () => {
+          const val = msPwdInput.value;
+          const r = calculerForce(val);
+          msStrZone.classList.toggle('hidden', !val);
+          msBars.forEach((b, i) => { b.style.backgroundColor = i < r.niveau ? r.couleur : ''; });
+          msLabel.textContent = r.texte; msLabel.style.color = r.couleur;
+          if (msChecklist) msChecklist.innerHTML = genererChecklist(val);
+        });
+      }
+
       fond.querySelector('#js-emp-modal-save')!.addEventListener('click', async () => {
         const nom = (fond.querySelector<HTMLInputElement>('#js-emp-modal-nom')!.value ?? '').trim();
         const email = (fond.querySelector<HTMLInputElement>('#js-emp-modal-email')!.value ?? '').trim();
@@ -432,7 +831,14 @@ import { site } from '../../config';
         if (!nom) { showErr('❌ Le nom est obligatoire.'); return; }
         if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showErr('❌ Email invalide.'); return; }
         if (!employe && !pwd) { showErr('❌ Le mot de passe est obligatoire pour un nouvel employé.'); return; }
-        if (pwd && !(pwd.length >= 6)) { showErr('❌ Mot de passe trop court (6 caractères minimum).'); return; }
+        if (pwd) {
+          const errPwd = validerPolitiqueMdp(pwd);
+          if (errPwd) { showErr('❌ ' + errPwd); return; }
+          if (employe && store.isPasswordInEmployeeHistory(employe.id, pwd)) {
+            showErr('❌ Ce mot de passe a déjà été utilisé récemment pour cet employé (historique des 5 derniers).');
+            return;
+          }
+        }
 
         // Vérifier doublon email (sauf si c'est le même employé)
         const autresEmployes = store.getEmployees().filter((e) => e.id !== (employe?.id ?? ''));
