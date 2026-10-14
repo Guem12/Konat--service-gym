@@ -9,6 +9,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import {
+  initStockageKV,
   lireDonnees,
   ecrireDonnees,
   jetonDepuisEnTete,
@@ -36,14 +37,16 @@ function assertProprietaire(request: Request): boolean {
   return jetonValide(jeton) && roleDepuisJeton(jeton) === 'proprietaire';
 }
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   if (!assertProprietaire(request)) return json({ ok: false, error: 'Non autorisé.' }, 403);
   const donnees = await lireDonnees();
   const employees = ((donnees[CLES.EMPLOYEES] as EmpEntry[] | undefined) ?? []).map(({ id, nom, email, actif, restrictions }) => ({ id, nom, email, actif, restrictions }));
   return json({ ok: true, employees });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   if (!assertProprietaire(request)) return json({ ok: false, error: 'Non autorisé.' }, 403);
 
   let body: { action?: string; employee?: Partial<EmpEntry>; password?: string; id?: string };

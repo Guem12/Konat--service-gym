@@ -6,9 +6,10 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { jetonDepuisEnTete, jetonValide, roleDepuisJeton, idEmployeDepuisJeton, lireDonnees, CLES } from '../../../lib/server-data';
+import { jetonDepuisEnTete, jetonValide, roleDepuisJeton, idEmployeDepuisJeton, lireDonnees, initStockageKV, CLES } from '../../../lib/server-data';
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   const jeton = jetonDepuisEnTete(request);
   if (!jetonValide(jeton)) {
     return new Response(JSON.stringify({ ok: false, authentifie: false }), {

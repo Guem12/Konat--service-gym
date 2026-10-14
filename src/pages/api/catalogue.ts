@@ -6,9 +6,10 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { lireDonnees, CLES } from '../../lib/server-data';
+import { lireDonnees, initStockageKV, CLES } from '../../lib/server-data';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   const donnees = await lireDonnees();
   const produits = Array.isArray(donnees[CLES.PRODUCTS]) ? donnees[CLES.PRODUCTS] : [];
   return new Response(

@@ -1,17 +1,16 @@
 /**
- * MODULE SERVEUR — source de vérité partagée sur Netlify Blobs.
+ * MODULE SERVEUR — source de vérité partagée sur Cloudflare KV.
  *
- * Ce module ne tourne QUE côté serveur (routes /api/**, fonctions Netlify).
+ * Ce module ne tourne QUE côté serveur (routes /api/**, Pages Functions).
  * Il remplace le localStorage comme stockage partagé entre tous les navigateurs :
- *  - En production (Netlify) : données dans Netlify Blobs (store « konate-data »),
- *    créé automatiquement au premier accès, inclus dans le plan gratuit.
- *  - En local (astro dev / tests) : repli sur un fichier JSON (.netlify/blobs-dev/)
- *    pour pouvoir tout tester sans le CLI Netlify.
+ *  - En production (Cloudflare Pages) : données dans un namespace KV « DONNEES_KV »,
+ *    sous la clé « donnees », créé dans le dashboard Cloudflare / wrangler.toml.
+ *  - En local (astro dev / tests Node) : repli sur un fichier JSON
+ *    (.netlify/blobs-dev/) pour pouvoir tout tester sans le CLI Cloudflare.
  *
  * La sécurité admin (adresse email + mot de passe) est validée ICI, côté serveur,
  * avec un cookie de session signé (HMAC).
  */
-import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -100,13 +99,22 @@ export type DonneesAdmin = Record<string, unknown> & { updatedAt?: string };
 
 const CHEMIN_REPLI = path.join(process.cwd(), '.netlify', 'blobs-dev', 'konate-data.json');
 
-/** Store Blobs si l'environnement Netlify est présent, sinon null (repli fichier). */
-function storeBlobs() {
-  try {
-    return getStore({ name: 'konate-data', consistency: 'strong' });
-  } catch {
-    return null; // pas d'environnement Blobs (astro dev local) → repli fichier
-  }
+export type EspaceKV = {
+  get: (cle: string) => Promise<string | null>;
+  put: (cle: string, valeur: string) => Promise<void>;
+};
+
+/** Binding KV injecté par les handlers d'API (locals.runtime.env.DONNEES_KV). */
+let kvCourant: EspaceKV | null = null;
+
+/**
+ * Initialise le stockage depuis le binding Cloudflare KV. À appeler au début de
+ * chaque handler d'API : `initStockageKV((locals as any).runtime?.env?.DONNEES_KV)`.
+ * Sans binding (astro dev dans Node, harnais de test local) → repli fichier.
+ */
+export function initStockageKV(kv: unknown): void {
+  const e = kv as EspaceKV | null | undefined;
+  kvCourant = e && typeof e.get === 'function' && typeof e.put === 'function' ? e : null;
 }
 
 /** Graine des données par défaut (première mise en ligne / premier accès). */
@@ -198,26 +206,26 @@ function migrerMotsDePasse(d: DonneesAdmin): boolean {
 
 /** Lit l'intégralité des données partagées (seed auto si vide + auto-complétion à 36 produits). */
 export async function lireDonnees(): Promise<DonneesAdmin> {
-  const store = storeBlobs();
-  if (store) {
+  const kv = kvCourant;
+  if (kv) {
     try {
-      const brut = await store.get('donnees', { type: 'json' });
-      if (brut && typeof brut === 'object') {
-        const d = brut as DonneesAdmin;
+      const brut = await kv.get('donnees');
+      const d = brut ? (JSON.parse(brut) as DonneesAdmin) : null;
+      if (d && typeof d === 'object') {
         initialiserVersions(d);
         const modifs = garantirTousProduits(d);
         const mdpMigres = migrerMotsDePasse(d);
         if (modifs || mdpMigres) {
-          await store.setJSON('donnees', d);
+          await kv.put('donnees', JSON.stringify(d));
         }
         return d;
       }
       const defaut = donneesParDefaut();
       initialiserVersions(defaut);
-      await store.setJSON('donnees', defaut);
+      await kv.put('donnees', JSON.stringify(defaut));
       return defaut;
     } catch (e) {
-      console.error('[server-data] Erreur lecture Blobs, repli fichier :', e);
+      console.error('[server-data] Erreur lecture KV, repli fichier :', e);
     }
   }
   // Repli dev : fichier JSON local
@@ -271,15 +279,17 @@ export async function ecrireDonnees(d: DonneesAdmin, clesModifiees?: string[]): 
    *  · ['cle', …]          → fusion par clé : seules les clés listées remplacent
    *                         la valeur serveur, les autres sont conservées.
    */
-  if (clesModifiees === undefined || clesModifiees.length > 0) {
+  if (clesModifiees && clesModifiees.length > 0) {
     // Lecture-modification-écriture : on fusionne avec ce que le serveur a déjà.
-    // · clesModifiees undefined → remplacement complet (import/restauration) :
-    //   les clés ABSENTES du d fourni sont alors volontairement vidées côté serveur.
-    // · clesModifiees fourni → seules les clés listées changent ; les autres
-    //   gardent la valeur serveur (fusion par clé).
+    // · Seules les clés listées changent ; les autres gardent la valeur serveur
+    //   (fusion par clé).
+    // · clesModifiees === undefined (remplacement complet import/restauration)
+    //   : le d fourni EST la référence — aucune fusion ici, sinon toutes les
+    //   mutations du d (commande visiteur, restauration…) seraient écrasées
+    //   par les valeurs serveur précédentes.
     const actuelles = await lireDonnees();
     for (const cle of Object.values(CLES)) {
-      if (clesModifiees === undefined || !clesModifiees.includes(cle)) {
+      if (!clesModifiees.includes(cle)) {
         d[cle] = actuelles[cle]; // la clé non modifiée garde la valeur serveur
         if (d.versions) d.versions[cle] = actuelles.versions?.[cle] ?? actuelles.updatedAt ?? maintenant;
       }
@@ -293,9 +303,9 @@ export async function ecrireDonnees(d: DonneesAdmin, clesModifiees?: string[]): 
   // Si un client (sync cloud, restauration de sauvegarde…) envoie une valeur claire,
   // elle est hachée avant l'écriture — la vérification reste valide après.
   migrerMotsDePasse(d);
-  const store = storeBlobs();
-  if (store) {
-    await store.setJSON('donnees', d);
+  const kv = kvCourant;
+  if (kv) {
+    await kv.put('donnees', JSON.stringify(d));
     return;
   }
   fs.mkdirSync(path.dirname(CHEMIN_REPLI), { recursive: true });

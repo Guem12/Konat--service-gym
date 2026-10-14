@@ -13,6 +13,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import {
+  initStockageKV,
   lireDonnees,
   ecrireDonnees,
   jetonDepuisEnTete,
@@ -41,7 +42,8 @@ const json = (body: unknown, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
   });
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   const jeton = jetonDepuisEnTete(request);
   if (!jetonValide(jeton) || roleDepuisJeton(jeton) !== 'proprietaire') {
     return json({ ok: false, error: 'Réservé au propriétaire.' }, 403);

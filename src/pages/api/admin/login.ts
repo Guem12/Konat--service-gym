@@ -9,6 +9,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import {
+  initStockageKV,
   lireDonnees,
   ecrireDonnees,
   creerJeton,
@@ -51,7 +52,8 @@ async function ecrireEtatBrute(etat: EtatBrute): Promise<void> {
   }
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   let corps: { email?: string; password?: string };
   try {
     corps = await request.json();

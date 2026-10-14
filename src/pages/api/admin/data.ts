@@ -17,6 +17,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import {
+  initStockageKV,
   lireDonnees,
   ecrireDonnees,
   jetonDepuisEnTete,
@@ -46,7 +47,8 @@ const CLES_RESERVEES = new Set<string>([
   CLES.EMPLOYEES_PASSWORD_HISTORY,
 ]);
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   const jeton = jetonDepuisEnTete(request);
   if (!jetonValide(jeton)) return nonAutorise();
   const donnees = await lireDonnees();
@@ -66,7 +68,8 @@ export const GET: APIRoute = async ({ request }) => {
   return json({ ok: true, data: donnees, versions: donnees.versions ?? {} }, 200);
 };
 
-export const PUT: APIRoute = async ({ request }) => {
+export const PUT: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   const jeton = jetonDepuisEnTete(request);
   if (!jetonValide(jeton)) return nonAutorise();
   const role = roleDepuisJeton(jeton);

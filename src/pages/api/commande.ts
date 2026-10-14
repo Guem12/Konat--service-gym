@@ -6,7 +6,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { lireDonnees, ecrireDonnees, CLES } from '../../lib/server-data';
+import { lireDonnees, ecrireDonnees, initStockageKV, CLES } from '../../lib/server-data';
 
 const nettoyer = (s: unknown, max = 300) => String(s ?? '').replace(/[<>]/g, '').trim().slice(0, max);
 
@@ -16,7 +16,8 @@ const json = (body: unknown, statut: number) =>
     headers: { 'content-type': 'application/json; charset=utf-8' }
   });
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
+  initStockageKV((locals as any).runtime?.env?.DONNEES_KV);
   let corps: {
     nom?: string; telephone?: string; quartier?: string; repere?: string;
     items?: { slug?: string; nom?: string; prix?: number; qte?: number }[];
