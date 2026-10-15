@@ -4,3 +4,4 @@ dist/
 .astro/
 .dev-server.log
 .wrangler/
+.vercel/
