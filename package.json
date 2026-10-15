@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/fix-vercel-config.mjs",
     "astro": "astro",
     "preview": "astro build && astro preview"
   },
@@ -20,6 +20,6 @@
     "typescript": "^5.9.3"
   },
   "engines": {
-    "node": "20.x"
+    "node": "22.x"
   }
 }
