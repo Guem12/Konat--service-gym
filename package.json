@@ -7,9 +7,7 @@
     "start": "astro dev",
     "build": "astro build",
     "astro": "astro",
-    "test:cf": "wrangler pages dev dist --port 8897",
-    "preview": "astro build && wrangler pages dev dist",
-    "deploy": "astro build && wrangler pages deploy dist --project-name=konate-service"
+    "preview": "astro build && astro preview"
   },
   "dependencies": {
     "@astrojs/vercel": "^7.8.2",
@@ -19,8 +17,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@astrojs/cloudflare": "^10.4.2",
-    "typescript": "^5.9.3",
-    "wrangler": "^4.151.0"
+    "typescript": "^5.9.3"
   }
 }

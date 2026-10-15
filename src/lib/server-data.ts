@@ -1,12 +1,12 @@
 /**
- * MODULE SERVEUR — source de vérité partagée sur Cloudflare KV.
+ * MODULE SERVEUR — source de vérité partagée (données persistantes).
  *
- * Ce module ne tourne QUE côté serveur (routes /api/**, Pages Functions).
+ * Ce module ne tourne QUE côté serveur (routes /api/**, fonctions serverless).
  * Il remplace le localStorage comme stockage partagé entre tous les navigateurs :
- *  - En production (Cloudflare Pages) : données dans un namespace KV « DONNEES_KV »,
- *    sous la clé « donnees », créé dans le dashboard Cloudflare / wrangler.toml.
+ *  - En production (Vercel) : données via un stockage KV ou équivalent,
+ *    sous la clé « donnees ».
  *  - En local (astro dev / tests Node) : repli sur un fichier JSON
- *    (.netlify/blobs-dev/) pour pouvoir tout tester sans le CLI Cloudflare.
+ *    pour pouvoir tout tester sans dépendance externe.
  *
  * La sécurité admin (adresse email + mot de passe) est validée ICI, côté serveur,
  * avec un cookie de session signé (HMAC).
@@ -108,9 +108,8 @@ export type EspaceKV = {
 let kvCourant: EspaceKV | null = null;
 
 /**
- * Initialise le stockage depuis le binding Cloudflare KV. À appeler au début de
- * chaque handler d'API : `initStockageKV((locals as any).runtime?.env?.DONNEES_KV)`.
- * Sans binding (astro dev dans Node, harnais de test local) → repli fichier.
+ * Initialise le stockage depuis un binding KV externe. À appeler au début de
+ * chaque handler d'API. Sans binding (astro dev dans Node) → repli fichier.
  */
 export function initStockageKV(kv: unknown): void {
   const e = kv as EspaceKV | null | undefined;
