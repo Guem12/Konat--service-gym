@@ -12,7 +12,6 @@
     "deploy": "astro build && wrangler pages deploy dist --project-name=konate-service"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.20.12",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^4.16.0",
     "tailwindcss": "^4.3.3"
