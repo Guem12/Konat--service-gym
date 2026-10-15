@@ -16,8 +16,8 @@ compatibility_flags = ["nodejs_compat"]
 # Base de données partagée unique (clé « donnees » : tout l'objet konate-data).
 [[kv_namespaces]]
 binding = "DONNEES_KV"
-id = "00000000000000000000000000000000"      # ← id namespace production
-preview_id = "00000000000000000000000000000000" # ← id namespace preview
+id = "73169f9e028740ca8ffe5d22f65e4793"
+preview_id = "f4c5d881958f408da3e211edabd56f1c"
 
 # Variables (non secrètes). Le secret de session se définit dans
 # Pages → Settings → Environment variables → ADMIN_SESSION_SECRET
