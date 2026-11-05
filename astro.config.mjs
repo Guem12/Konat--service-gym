@@ -6,11 +6,20 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   output: 'hybrid',
   adapter: vercel(),
+  compressHTML: true,
+  build: {
+    inlineStylesheets: 'always',
+  },
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'hover'
+    defaultStrategy: 'viewport',
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      cssMinify: true,
+      minify: 'esbuild',
+      assetsInlineLimit: 4096,
+    },
   },
 });

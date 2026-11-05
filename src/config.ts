@@ -7,6 +7,12 @@ export const site = {
   slogan: 'Le matériel de gym livré gratuitement chez vous',
   logo: '/images/logo_ks.png',
   ville: 'Bamako',
+  gerant: {
+    nom: 'Aliou Konaté',
+    role: 'Fondateur & Gérant Principal',
+    photo: '/images/logo_ks.png',
+    bio: 'Notre priorité est de vous proposer du matériel fiable avec un service local de livraison, de montage et de suivi.'
+  },
   // Numéro WhatsApp en format international pour le Mali (223 + 8 chiffres)
   whatsapp: '22382445807',
   // Numéro Orange Money officiel de la boutique
@@ -23,7 +29,7 @@ export const site = {
     { jour: 'Samedi',   ouverture: '08:00', fermeture: '20:00' },
     { jour: 'Dimanche', ouverture: '08:00', fermeture: '12:00' },
   ],
-  zoneLivraison: 'Bamako et environs',
+  zoneLivraison: 'Bamako, Koulikoro et les principales régions du Mali',
   delaiLivraison: 'Livraison sous 24 à 48 h après confirmation du paiement',
   lienCarte: '',
   devise: 'FCFA',

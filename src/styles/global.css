@@ -236,31 +236,6 @@ html.admin-sidebar-collapsed #js-admin-sidebar nav a span.truncate { display: no
 html.admin-sidebar-collapsed #js-admin-sidebar nav ul,
 html.admin-sidebar-collapsed #js-admin-sidebar nav > div { margin-left: 0; margin-right: 0; }
 
-/* Tooltips en mode replié */
-.js-sidebar-tip { display: none; }
-html.admin-sidebar-collapsed .js-sidebar-tip {
-  display: block;
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-  background-color: #0f172a;
-  color: #f8fafc;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.25);
-  z-index: 60;
-}
-html.admin-sidebar-collapsed nav a { position: relative; }
-html.admin-sidebar-collapsed nav a:hover .js-sidebar-tip,
-html.admin-sidebar-collapsed nav a:focus-visible .js-sidebar-tip { opacity: 1; }
-
 /* Contenu décalé : recalage largeur quand repliée */
 html.admin-sidebar-collapsed .admin-content { padding-left: 0; }
 @media (min-width: 1024px) {

@@ -1,0 +1,29 @@
+{
+  "name": "Konaté Service - Musculation & Fitness Bamako",
+  "short_name": "Konaté Service",
+  "description": "Vente et livraison gratuite de matériel de fitness et musculation à Bamako (Mali).",
+  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "fr-ML",
+  "icons": [
+    {
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["shopping", "sports", "fitness"]
+}
+

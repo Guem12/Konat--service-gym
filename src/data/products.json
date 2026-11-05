@@ -1,0 +1,772 @@
+[
+  {
+    "id": "prod-1",
+    "slug": "banc-plat",
+    "nom": "Banc de musculation plat",
+    "categorie": "bancs",
+    "prix": 45000,
+    "prixBarre": 52000,
+    "stock": "en_stock",
+    "description": "Banc plat robuste pour le développé couché, les haltères et les exercices au sol.",
+    "caracteristiques": [
+      "Structure acier renforcé",
+      "Assise rembourrée antidérapante",
+      "Charge max : 300 kg"
+    ],
+    "images": [
+      "/images/banc-plat.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": true
+  },
+  {
+    "id": "prod-2",
+    "slug": "banc-reglable",
+    "nom": "Banc de musculation réglable",
+    "categorie": "bancs",
+    "prix": 85000,
+    "prixBarre": 98000,
+    "stock": "en_stock",
+    "description": "Banc réglable en plusieurs positions (plat, incliné, dossier droit), solide et stable.",
+    "caracteristiques": [
+      "Charge maximale : 200 kg",
+      "Dossier réglable en 5 positions",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/banc-reglable.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": true
+  },
+  {
+    "id": "prod-5",
+    "slug": "barre-traction",
+    "nom": "Barre de traction murale",
+    "categorie": "poids",
+    "prix": 18000,
+    "prixBarre": 21000,
+    "stock": "en_stock",
+    "description": "Barre de traction à fixer sur encadrement de porte, idéale pour les tractions et les dips à domicile.",
+    "caracteristiques": [
+      "Charge max : 120 kg",
+      "Longueur réglable : 60–90 cm",
+      "Poignées mousse antidérapantes",
+      "Sans perçage"
+    ],
+    "images": [
+      "/images/barre-traction.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": true
+  },
+  {
+    "id": "prod-3",
+    "slug": "barre-ez-curl",
+    "nom": "Barre EZ de curl",
+    "categorie": "poids",
+    "prix": 35000,
+    "prixBarre": 40000,
+    "stock": "en_stock",
+    "description": "Barre coudée pour les curls biceps et les extensions triceps, plus confortable pour les poignets qu'une barre droite.",
+    "caracteristiques": [
+      "Longueur : environ 120 cm",
+      "Compatible disques à trou de 30 mm",
+      "Poignées moletées antidérapantes"
+    ],
+    "images": [
+      "/images/barre-ez-curl.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": true
+  },
+  {
+    "id": "prod-4",
+    "slug": "barre-olympique",
+    "nom": "Barre olympique 20 kg",
+    "categorie": "poids",
+    "prix": 55000,
+    "prixBarre": 63000,
+    "stock": "en_stock",
+    "description": "Barre olympique droite en acier chromé, idéale pour le développé couché, le squat et le soulevé de terre.",
+    "caracteristiques": [
+      "Longueur : 220 cm",
+      "Diamètre de l'axe : 50 mm",
+      "Charge max : 300 kg",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/barre-olympique.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": true
+  },
+  {
+    "id": "prod-6",
+    "slug": "bcaa",
+    "nom": "BCAA 300 g",
+    "categorie": "nutrition",
+    "prix": 18000,
+    "prixBarre": 21000,
+    "stock": "en_stock",
+    "description": "Acides aminés ramifiés à boire pendant ou après l'entraînement pour soutenir la récupération.",
+    "caracteristiques": [
+      "Contenance : 300 g",
+      "Format poudre à diluer",
+      "À utiliser avec un shaker"
+    ],
+    "images": [
+      "/images/bcaa.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": true
+  },
+  {
+    "id": "prod-7",
+    "slug": "ceinture-lombaire",
+    "nom": "Ceinture lombaire de musculation",
+    "categorie": "accessoires",
+    "prix": 11000,
+    "prixBarre": 13000,
+    "stock": "en_stock",
+    "description": "Ceinture lombaire en néoprène haute densité pour soutenir le dos pendant les exercices lourds. Indispensable pour le squat, le soulevé de terre et le rowing.",
+    "caracteristiques": [
+      "Néoprène haute densité",
+      "Fermeture velcro double",
+      "Tailles M, L, XL, XXL",
+      "Soutien lombaire renforcé"
+    ],
+    "images": [
+      "/images/ceinture-lombaire.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": true
+  },
+  {
+    "id": "prod-8",
+    "slug": "corde-a-sauter",
+    "nom": "Corde à sauter",
+    "categorie": "accessoires",
+    "prix": 3000,
+    "prixBarre": 4500,
+    "stock": "en_stock",
+    "description": "Corde à sauter légère et réglable pour l'échauffement et le cardio.",
+    "caracteristiques": [
+      "Longueur réglable",
+      "Poignées antidérapantes"
+    ],
+    "images": [
+      "/images/corde-a-sauter.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": true
+  },
+  {
+    "id": "prod-9",
+    "slug": "creatine",
+    "nom": "Créatine Monohydrate 500 g",
+    "categorie": "nutrition",
+    "prix": 14000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Créatine monohydrate micronisée pure à 99,9%, pour augmenter la force, la puissance et les performances en musculation.",
+    "caracteristiques": [
+      "Pureté : 99,9%",
+      "500 g = 100 portions × 5 g",
+      "Sans arômes ni additifs",
+      "Dissolution rapide"
+    ],
+    "images": [
+      "/images/creatine.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-12",
+    "slug": "gants-musculation",
+    "nom": "Gants de musculation",
+    "categorie": "accessoires",
+    "prix": 8500,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Gants de musculation en cuir synthétique avec protection de la paume et soutien du poignet. Améliore la prise en main et protège la peau.",
+    "caracteristiques": [
+      "Cuir synthétique renforcé",
+      "Soutien poignet intégré",
+      "Tailles S, M, L, XL",
+      "Doigts ouverts pour la sensibilité"
+    ],
+    "images": [
+      "/images/gants-musculation.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-13",
+    "slug": "gourde-sport",
+    "nom": "Gourde de sport 1 L",
+    "categorie": "accessoires",
+    "prix": 3500,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Grande gourde réutilisable avec bouchon anti-fuite pour rester hydraté pendant la séance.",
+    "caracteristiques": [
+      "Contenance : 1 litre",
+      "Plastique sans BPA",
+      "Bouchon anti-fuite"
+    ],
+    "images": [
+      "/images/gourde-sport.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-14",
+    "slug": "haltere-10kg",
+    "nom": "Haltère 10 kg (la paire)",
+    "categorie": "musculation",
+    "prix": 25000,
+    "prixBarre": 29000,
+    "stock": "en_stock",
+    "description": "Paire d'haltères en fonte avec revêtement antidérapant. Idéale pour la musculation à la maison ou en salle.",
+    "caracteristiques": [
+      "Poids : 2 × 10 kg",
+      "Matière : fonte et caoutchouc",
+      "Garantie : 6 mois"
+    ],
+    "images": [
+      "/images/haltere-10kg.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": true
+  },
+  {
+    "id": "prod-15",
+    "slug": "haltere-5kg",
+    "nom": "Haltère 5 kg (la paire)",
+    "categorie": "musculation",
+    "prix": 14000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Paire d'haltères hexagonaux en fonte revêtue de caoutchouc, idéale pour débuter ou pour les exercices d'épaules et de bras.",
+    "caracteristiques": [
+      "Poids : 2 × 5 kg",
+      "Revêtement caoutchouc anti-roulement",
+      "Poignée chromée moletée"
+    ],
+    "images": [
+      "/images/haltere-5kg.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": false
+  },
+  {
+    "id": "prod-16",
+    "slug": "halteres-reglables",
+    "nom": "Haltères réglables 2–24 kg (paire)",
+    "categorie": "musculation",
+    "prix": 95000,
+    "prixBarre": 109000,
+    "stock": "en_stock",
+    "description": "Paire d'haltères réglables par sélection de disques intégrée, de 2 à 24 kg par haltère. Remplace un rack entier d'haltères fixes.",
+    "caracteristiques": [
+      "2 à 24 kg par haltère en 15 réglages",
+      "Sélecteur de poids rotatif",
+      "Socle de rangement inclus",
+      "Garantie : 2 ans"
+    ],
+    "images": [
+      "/images/halteres-reglables.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": true
+  },
+  {
+    "id": "prod-17",
+    "slug": "kettlebell-16kg",
+    "nom": "Kettlebell 16 kg",
+    "categorie": "musculation",
+    "prix": 30000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Kettlebell en fonte solide, parfait pour les balancés, Turkish get-up et exercices fonctionnels.",
+    "caracteristiques": [
+      "Poids : 16 kg",
+      "Matière : fonte brute",
+      "Poignée large antidérapante",
+      "Base plate anti-roulement"
+    ],
+    "images": [
+      "/images/kettlebell-16kg.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": false
+  },
+  {
+    "id": "prod-20",
+    "slug": "medecine-ball-5kg",
+    "nom": "Medicine ball 5 kg",
+    "categorie": "accessoires",
+    "prix": 15000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Balle lestée pour les exercices explosifs, le gainage et le travail fonctionnel.",
+    "caracteristiques": [
+      "Poids : 5 kg",
+      "Surface texturée antidérapante",
+      "Rebond contrôlé"
+    ],
+    "images": [
+      "/images/medecine-ball-5kg.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-22",
+    "slug": "push-up-bars",
+    "nom": "Poignées de pompes (push-up bars)",
+    "categorie": "accessoires",
+    "prix": 7000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Poignées surélevées pour des pompes plus profondes et moins de pression sur les poignets.",
+    "caracteristiques": [
+      "Paire de poignées",
+      "Base antidérapante",
+      "Poignée mousse confortable"
+    ],
+    "images": [
+      "/images/push-up-bars.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-18",
+    "slug": "lat-pulldown",
+    "nom": "Poulie haute / tirage vertical",
+    "categorie": "machines",
+    "prix": 300000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Machine de tirage pour développer le dos et les épaules, avec poulie haute et siège réglable.",
+    "caracteristiques": [
+      "Barre de tirage large incluse",
+      "Cuissardes de maintien réglables",
+      "Câble acier gainé"
+    ],
+    "images": [
+      "/images/lat-pulldown.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-19",
+    "slug": "leg-press",
+    "nom": "Presse à cuisses (leg press)",
+    "categorie": "machines",
+    "prix": 420000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Machine pour travailler cuisses et fessiers en sécurité, avec charge guidée sur disques.",
+    "caracteristiques": [
+      "Plateau de poussée large antidérapant",
+      "Verrous de sécurité réglables",
+      "Charge max : 400 kg"
+    ],
+    "images": [
+      "/images/leg-press.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-21",
+    "slug": "pupitre-biceps",
+    "nom": "Pupitre à biceps (preacher curl)",
+    "categorie": "bancs",
+    "prix": 60000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Pupitre incliné qui isole le biceps pendant les curls, utilisable avec une barre EZ ou des haltères.",
+    "caracteristiques": [
+      "Appui-bras rembourré",
+      "Assise réglable en hauteur",
+      "Structure acier"
+    ],
+    "images": [
+      "/images/pupitre-biceps.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-23",
+    "slug": "rack-squat",
+    "nom": "Rack squat / Power rack",
+    "categorie": "bancs",
+    "prix": 180000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Power rack en acier robuste avec barres de sécurité réglables, idéal pour le squat, le développé couché et le rowing barre.",
+    "caracteristiques": [
+      "Charge max : 500 kg",
+      "Hauteur : 210 cm",
+      "Barres de sécurité réglables",
+      "Compatible barre olympique",
+      "Garantie : 2 ans"
+    ],
+    "images": [
+      "/images/rack-squat.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-24",
+    "slug": "rameur",
+    "nom": "Rameur à câble",
+    "categorie": "cardio",
+    "prix": 280000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Rameur à câble résistance réglable, travaille 86% des muscles du corps. Silencieux et pliable pour un rangement facile à domicile.",
+    "caracteristiques": [
+      "8 niveaux de résistance",
+      "Écran LCD : temps, distance, calories",
+      "Pliable pour le rangement",
+      "Charge max utilisateur : 120 kg",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/rameur.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-25",
+    "slug": "roue-abdominaux",
+    "nom": "Roue abdominale double",
+    "categorie": "accessoires",
+    "prix": 6000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Roue abdominale double roue pour un équilibre parfait. Renforce les abdos, le dos et les épaules.",
+    "caracteristiques": [
+      "Double roue stable",
+      "Poignées mousse antidérapantes",
+      "Genouillère incluse"
+    ],
+    "images": [
+      "/images/roue-abdominaux.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-26",
+    "slug": "rouleau-massage",
+    "nom": "Rouleau de massage (foam roller)",
+    "categorie": "accessoires",
+    "prix": 9000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Rouleau de massage en mousse haute densité pour la récupération musculaire, réduction des courbatures et amélioration de la souplesse.",
+    "caracteristiques": [
+      "Longueur : 45 cm",
+      "Diamètre : 15 cm",
+      "Mousse haute densité EVA",
+      "Surface texturée pour massage en profondeur"
+    ],
+    "images": [
+      "/images/rouleau-massage.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-27",
+    "slug": "sangles-tirage",
+    "nom": "Sangles de tirage (lifting straps)",
+    "categorie": "accessoires",
+    "prix": 4500,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Sangles en coton renforcé qui soulagent la prise sur les tractions, rowing et soulevés de terre.",
+    "caracteristiques": [
+      "Paire de sangles",
+      "Coton renforcé",
+      "Boucle ajustable au poignet"
+    ],
+    "images": [
+      "/images/sangles-tirage.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-11",
+    "slug": "elastiques-resistance",
+    "nom": "Set d'élastiques de résistance (5 niveaux)",
+    "categorie": "accessoires",
+    "prix": 12000,
+    "prixBarre": 14000,
+    "stock": "en_stock",
+    "description": "Lot de 5 bandes élastiques de résistance progressive, pour musculation, stretching et rééducation.",
+    "caracteristiques": [
+      "5 résistances : 10 à 50 kg",
+      "Latex naturel haute durabilité",
+      "Sac de rangement inclus"
+    ],
+    "images": [
+      "/images/elastiques-resistance.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": true
+  },
+  {
+    "id": "prod-10",
+    "slug": "disques-20kg",
+    "nom": "Set de disques 20 kg",
+    "categorie": "poids",
+    "prix": 40000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Set de disques de musculation compatibles avec les barres standard.",
+    "caracteristiques": [
+      "Poids total : 20 kg",
+      "Diamètre de l'axe : 28 mm",
+      "Matière : fonte"
+    ],
+    "images": [
+      "/images/disques-20kg.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 6,
+    "populaire": false
+  },
+  {
+    "id": "prod-28",
+    "slug": "shaker-sport",
+    "nom": "Shaker de sport 700 ml",
+    "categorie": "accessoires",
+    "prix": 4500,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Shaker de sport robuste avec bille de mélange en métal pour une texture lisse. Graduation précise et couvercle étanche.",
+    "caracteristiques": [
+      "Capacité : 700 ml",
+      "Bille de mélange inox incluse",
+      "Couvercle étanche",
+      "Graduation intégrée",
+      "Sans BPA"
+    ],
+    "images": [
+      "/images/shaker-sport.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-29",
+    "slug": "station-musculation",
+    "nom": "Station de musculation multifonction",
+    "categorie": "machines",
+    "prix": 350000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Station complète pour travailler tout le corps. Livraison gratuite et conseils de montage sur demande.",
+    "caracteristiques": [
+      "Dimensions : à confirmer",
+      "Poids : à confirmer",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/station-musculation.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-30",
+    "slug": "stepper",
+    "nom": "Stepper (mini-escalier)",
+    "categorie": "cardio",
+    "prix": 95000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Stepper compact pour travailler cuisses, fessiers et endurance sans prendre de place.",
+    "caracteristiques": [
+      "Résistance hydraulique réglable",
+      "Compteur de pas et de temps",
+      "Pédales larges antidérapantes"
+    ],
+    "images": [
+      "/images/stepper.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": false
+  },
+  {
+    "id": "prod-31",
+    "slug": "tapis-de-course",
+    "nom": "Tapis de course électrique",
+    "categorie": "cardio",
+    "prix": 450000,
+    "prixBarre": 517000,
+    "stock": "en_stock",
+    "description": "Tapis de course électrique pliable, avec écran de suivi de la vitesse, du temps et des calories.",
+    "caracteristiques": [
+      "Vitesse : 1 à 14 km/h",
+      "Pliable pour le rangement",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/tapis-de-course.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": true
+  },
+  {
+    "id": "prod-32",
+    "slug": "tapis-de-sol",
+    "nom": "Tapis de sol (yoga et fitness)",
+    "categorie": "accessoires",
+    "prix": 7500,
+    "prixBarre": 9000,
+    "stock": "en_stock",
+    "description": "Tapis de sol épais et antidérapant pour les étirements, le yoga et les exercices au sol.",
+    "caracteristiques": [
+      "Épaisseur : 10 mm",
+      "Dimensions : 180 × 60 cm"
+    ],
+    "images": [
+      "/images/tapis-de-sol.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": true
+  },
+  {
+    "id": "prod-33",
+    "slug": "velo-appartement",
+    "nom": "Vélo d'appartement droit",
+    "categorie": "cardio",
+    "prix": 120000,
+    "prixBarre": null,
+    "stock": "en_stock",
+    "description": "Vélo d'appartement simple et silencieux pour le cardio quotidien à la maison.",
+    "caracteristiques": [
+      "Résistance magnétique réglable",
+      "Écran : temps, vitesse, distance, calories",
+      "Selle réglable"
+    ],
+    "images": [
+      "/images/velo-appartement.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-35",
+    "slug": "velo-spinning",
+    "nom": "Vélo de spinning",
+    "categorie": "cardio",
+    "prix": 250000,
+    "prixBarre": null,
+    "stock": "epuise",
+    "description": "Vélo d'appartement avec volant d'inertie et résistance réglable.",
+    "caracteristiques": [
+      "Volant d'inertie : 13 kg",
+      "Selle réglable",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/velo-spinning.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-34",
+    "slug": "velo-elliptique",
+    "nom": "Vélo elliptique",
+    "categorie": "cardio",
+    "prix": 320000,
+    "prixBarre": null,
+    "stock": "sur_commande",
+    "description": "Elliptique silencieux avec 16 niveaux de résistance et écran LCD affichant vitesse, distance, calories et fréquence cardiaque.",
+    "caracteristiques": [
+      "16 niveaux de résistance",
+      "Volant d'inertie : 8 kg",
+      "Écran LCD multifonctions",
+      "Garantie : 1 an"
+    ],
+    "images": [
+      "/images/velo-elliptique.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 12,
+    "populaire": false
+  },
+  {
+    "id": "prod-36",
+    "slug": "whey-proteine",
+    "nom": "Whey Protéine 2 kg",
+    "categorie": "nutrition",
+    "prix": 28000,
+    "prixBarre": 32000,
+    "stock": "en_stock",
+    "description": "Whey protéine concentrée de qualité premium, idéale pour la récupération musculaire après l'entraînement. Disponible en chocolat, vanille et fraise.",
+    "caracteristiques": [
+      "Protéines : 80 g / 100 g",
+      "2 kg = ≈ 66 portions",
+      "Faible en glucides",
+      "Saveurs : Chocolat, Vanille, Fraise"
+    ],
+    "images": [
+      "/images/whey-proteine.jpg"
+    ],
+    "poids": null,
+    "garantieMois": 3,
+    "populaire": true
+  }
+]

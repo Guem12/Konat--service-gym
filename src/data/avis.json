@@ -1,0 +1,30 @@
+[
+  {
+    "id": "avis-1",
+    "nom": "Moussa Diallo",
+    "quartier": "ACI 2000, Bamako",
+    "note": 5,
+    "date": "18 octobre 2026",
+    "produit": "Haltères réglables 24 kg & Banc réglable",
+    "texte": "Service au top ! J'ai commandé le pack haltères réglables avec le banc à midi, et j'ai été livré le lendemain matin à ACI 2000. Le technicien a monté et vérifié le banc gratuitement. Paiement par Orange Money après inspection. Très pro !"
+  },
+  {
+    "id": "avis-2",
+    "nom": "Fanta Coulibaly",
+    "quartier": "Badalabougou, Bamako",
+    "note": 5,
+    "date": "25 octobre 2026",
+    "produit": "Tapis de course pliable motorisé",
+    "texte": "Très satisfaite de mon tapis de course. Au début j'hésitais pour la livraison à Bamako, mais l'équipe de Konaté Service a été super réactive sur WhatsApp. Montage offert dans mon salon, explications claires et facture avec garantie."
+  },
+  {
+    "id": "avis-3",
+    "nom": "Oumar Traoré",
+    "quartier": "Banankabougou, Bamako",
+    "note": 5,
+    "date": "29 octobre 2026",
+    "produit": "Station de musculation multifonctions",
+    "texte": "Machine robuste et complète pour mon entraînement à domicile. L'acier renforcé est lourd et stable. Aucun frais de livraison supplémentaire n'a été ajouté comme promis. Je recommande vivement pour tous ceux qui cherchent du vrai matériel de gym au Mali."
+  }
+]
+
