@@ -84,14 +84,20 @@ const commerce = {
           </div>
         </a>
 
-        <!-- Desktop Navigation Buttons in Header -->
+        <!-- Desktop Navigation Buttons in Header (4 boutons avec style orange) -->
         <nav aria-label="Navigation principale" class="hidden lg:block">
-          <ul class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold whitespace-nowrap">
+          <ul class="flex items-center gap-1.5 xl:gap-2 text-xs sm:text-sm font-bold whitespace-nowrap">
             <li>
-              <a class={`inline-block px-3.5 py-2 rounded-lg transition ${currentPath === '/' ? 'text-orange-600 dark:text-orange-400 bg-orange-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'}`} href="/">Accueil</a>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath === '/' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/">Accueil</a>
             </li>
             <li>
-              <a class={`inline-block px-3.5 py-2 rounded-lg transition ${currentPath.startsWith('/catalogue') ? 'text-orange-600 dark:text-orange-400 bg-orange-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'}`} href="/catalogue/">Catalogue complet</a>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/catalogue/">Catalogue</a>
+            </li>
+            <li>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.includes('livraison') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/#livraison-paiement">Livraison & Paiement</a>
+            </li>
+            <li>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.startsWith('/qui-sommes-nous') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/qui-sommes-nous/">Qui sommes-nous</a>
             </li>
           </ul>
         </nav>
@@ -153,23 +159,23 @@ const commerce = {
       >
         <ul class="max-w-7xl mx-auto px-3 py-2.5 space-y-1 text-sm font-bold">
           <li>
-            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath === '/' ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'}`} href="/">
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath === '/' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/">
               <span aria-hidden="true">🏠</span> Accueil
             </a>
           </li>
           <li>
-            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-extrabold' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'}`} href="/catalogue/">
-              <span aria-hidden="true">🛒</span> Catalogue complet
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/catalogue/">
+              <span aria-hidden="true">🛒</span> Catalogue
             </a>
           </li>
           <li>
-            <a class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition" href="/#livraison-paiement">
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.includes('livraison') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/#livraison-paiement">
               <span aria-hidden="true">🚚</span> Livraison & Paiement
             </a>
           </li>
           <li>
-            <a class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition" href="/mentions-legales/">
-              <span aria-hidden="true">📄</span> Mentions légales
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/qui-sommes-nous') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/qui-sommes-nous/">
+              <span aria-hidden="true">ℹ️</span> Qui sommes-nous
             </a>
           </li>
         </ul>
@@ -183,7 +189,7 @@ const commerce = {
         <div>
           <div class="flex items-center gap-3 mb-3">
             <img src={site.logo} alt={site.nom} class="h-9 w-auto object-contain rounded-lg bg-slate-900 border border-slate-700/60 p-1 shadow-md" />
-            <p class="text-white font-black text-base tracking-wide">KONATÉ <span class="text-emerald-400">SERVICE</span></p>
+            <p class="text-white font-black text-base tracking-wide">KONATÉ <span class="text-orange-400">SERVICE</span></p>
           </div>
           <p class="text-slate-400 leading-relaxed">{site.slogan}. Équipements de musculation et cardio de qualité supérieure avec livraison gratuite à domicile à Bamako.</p>
         </div>
@@ -199,13 +205,15 @@ const commerce = {
             </div>
           </div>
           <p class="mt-1">📞 Tél. : <b class="text-white" data-profil-tel>{site.telephone}</b></p>
-          <p class="mt-1">🍊 Orange Money : <b class="text-emerald-400 font-mono" data-profil-om>{site.orangeMoney}</b></p>
+          <p class="mt-1">🍊 Orange Money : <b class="text-orange-400 font-mono" data-profil-om>{site.orangeMoney}</b></p>
         </div>
         <div>
           <p class="text-white font-extrabold text-xs uppercase tracking-wider">Navigation</p>
           <ul class="mt-2 space-y-1">
-            <li><a class="hover:text-emerald-400 transition" href="/">Accueil</a></li>
-            <li><a class="hover:text-emerald-400 transition" href="/catalogue/">Tous nos produits</a></li>
+            <li><a class="hover:text-orange-400 transition" href="/">Accueil</a></li>
+            <li><a class="hover:text-orange-400 transition" href="/catalogue/">Catalogue complet</a></li>
+            <li><a class="hover:text-orange-400 transition" href="/#livraison-paiement">Livraison & Paiement</a></li>
+            <li><a class="hover:text-orange-400 transition" href="/qui-sommes-nous/">Qui sommes-nous</a></li>
           </ul>
         </div>
       </div>
