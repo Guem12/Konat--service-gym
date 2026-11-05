@@ -314,13 +314,18 @@ import { categories } from '../../config';
       const tbody = document.getElementById('js-movements-table-body')!;
       const movements = store.getStockMovements();
 
+      const typeClasses: Record<string, string> = {
+        entree: 'bg-emerald-500/20 text-emerald-400',
+        vente: 'bg-blue-500/20 text-blue-400'
+      };
+
       tbody.innerHTML = movements
         .map(
           (m) => `
         <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40">
           <td class="p-3 text-slate-400 font-mono">${new Date(m.date).toLocaleString('fr-FR')}</td>
           <td class="p-3">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${m.type === 'entree' ? 'bg-emerald-500/20 text-emerald-400' : m.type === 'vente' ? 'bg-blue-500/20 text-blue-400' : 'bg-red-500/20 text-red-400'}">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${typeClasses[m.type] || 'bg-red-500/20 text-red-400'}">
               ${m.type}
             </span>
           </td>

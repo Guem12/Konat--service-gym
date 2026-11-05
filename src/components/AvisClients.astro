@@ -209,7 +209,7 @@ const avisList: Avis[] = avisData;
     <!-- ═══════════ GRILLE DES AVIS CLIENTS DYNAMIQUE ═══════════ -->
     <div class="grid gap-6 md:grid-cols-3" id="js-grille-avis">
       {avisList.map((avis) => (
-        <article class="js-carte-avis flex flex-col justify-between rounded-2xl bg-[#111111] border border-white/10 p-6 shadow-md shadow-black/50 hover:border-orange-500/50 hover:shadow-xl transition" data-id={avis.id} data-note={avis.note}>
+        <article class="js-carte-avis flex flex-col justify-between rounded-2xl bg-[#111111] border border-white/10 p-6 shadow-lg shadow-black/50 hover:border-orange-500/50 transition" data-id={avis.id} data-note={avis.note}>
           <div class="space-y-4">
             <!-- Étoiles & Badge quartier -->
             <div class="flex items-center justify-between gap-2">

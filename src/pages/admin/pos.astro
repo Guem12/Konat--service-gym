@@ -628,7 +628,7 @@ import { categories } from '../../config';
             <div>
               <div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden mb-2 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                 <img src="${p.photo || (p.images && p.images[0]) || '/images/placeholder.svg'}" alt="${esc(p.nom)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null;this.src='/images/placeholder.svg'" />
-                <span class="absolute top-1.5 right-1.5 font-bold px-1.5 py-0.5 rounded text-[10px] ${isAvailable ? 'bg-emerald-500/90 text-white backdrop-blur-sm shadow-sm' : 'bg-red-500/90 text-white backdrop-blur-sm shadow-sm'}">
+                <span class="absolute top-1.5 right-1.5 font-bold px-1.5 py-0.5 rounded text-[10px] text-white backdrop-blur-sm shadow-sm ${isAvailable ? 'bg-emerald-500/90' : 'bg-red-500/90'}">
                   Stock: ${v.stock}
                 </span>
               </div>
