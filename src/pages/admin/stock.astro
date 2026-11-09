@@ -378,6 +378,7 @@ import { categories } from '../../config';
       tabProducts.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-lime-400 text-slate-950 border border-lime-400 transition';
       tabMovements.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
       tabSuppliers.className = 'js-section-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      renderStockTable();
     });
 
     tabMovements.addEventListener('click', () => {
@@ -412,7 +413,11 @@ import { categories } from '../../config';
       renderStockTable();
     }
 
-    document.addEventListener('admin:data-changed', renderStockTable);
+    document.addEventListener('admin:data-changed', () => {
+      renderStockTable();
+      renderMovements();
+      renderSuppliers();
+    });
 
     // ─── Modal Nouveau Produit / Édition ───
     const modal = document.getElementById('js-modal-produit')!;
@@ -432,8 +437,8 @@ import { categories } from '../../config';
       (document.getElementById('np-cat') as HTMLSelectElement).value = p?.categorieId ?? 'musculation';
       set('np-variante', p?.variants[0]?.nom ?? '');
       set('np-garantie', p?.garantieMois ?? 6);
-      set('np-achat', p?.variants[0]?.prixAchat ?? '');
-      set('np-vente', p?.variants[0]?.prixVente ?? '');
+      set('np-achat', p?.variants[0]?.prixAchat ?? p?.prixAchat ?? '');
+      set('np-vente', p?.variants[0]?.prixVente ?? p?.prixVente ?? '');
       set('np-stock', p?.variants[0]?.stock ?? 0);
       set('np-seuil', p?.variants[0]?.seuilAlerte ?? 3);
       modal.classList.remove('hidden');
@@ -476,10 +481,14 @@ import { categories } from '../../config';
         const slug = slugify(nom);
         if (produits.some((x) => x.slug === slug && x.id !== editId)) return fail('Un autre produit utilise déjà ce nom.');
         p.nom = nom; p.marque = marque; p.slug = slug; p.categorieId = cat; p.garantieMois = garantie;
+        p.prixVente = vente; p.prixAchat = achat; p.disponibilite = stock > 0 ? 'en-stock' : 'epuise';
         const v = p.variants[0];
         if (v) { v.nom = variante; v.prixAchat = achat; v.prixVente = vente; v.stock = stock; v.seuilAlerte = seuil; }
         store.saveProducts(produits);
         closeModal();
+        renderStockTable();
+        document.dispatchEvent(new CustomEvent('admin:data-changed'));
+        document.dispatchEvent(new CustomEvent('admin:refresh-badges'));
         toastStock.textContent = '✅ Produit « ' + nom + ' » mis à jour !';
       } else {
         // ─── CRÉATION ───
@@ -514,6 +523,9 @@ import { categories } from '../../config';
         });
         store.saveProducts(produits);
         closeModal();
+        renderStockTable();
+        document.dispatchEvent(new CustomEvent('admin:data-changed'));
+        document.dispatchEvent(new CustomEvent('admin:refresh-badges'));
         toastStock.textContent = '✅ Produit « ' + nom + ' » créé avec succès !';
       }
 
@@ -592,6 +604,9 @@ import { categories } from '../../config';
       toastStock.style.opacity = '1';
       setTimeout(() => (toastStock.style.opacity = '0'), 3000);
       renderStockTable();
+      renderMovements();
+      document.dispatchEvent(new CustomEvent('admin:data-changed'));
+      document.dispatchEvent(new CustomEvent('admin:refresh-badges'));
     });
 
     // ─── Modal de confirmation professionnel réutilisable ───
@@ -642,6 +657,9 @@ import { categories } from '../../config';
         });
         if (!ok) return;
         store.saveProducts(store.getProducts().filter((x) => x.id !== delBtn.dataset.id));
+        renderStockTable();
+        document.dispatchEvent(new CustomEvent('admin:data-changed'));
+        document.dispatchEvent(new CustomEvent('admin:refresh-badges'));
         toastStock.textContent = '🗑️ Produit « ' + nom + ' » supprimé.';
         toastStock.style.opacity = '1';
         setTimeout(() => (toastStock.style.opacity = '0'), 2600);
