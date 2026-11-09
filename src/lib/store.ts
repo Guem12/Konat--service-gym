@@ -2490,36 +2490,31 @@ class Store {
       }
     } catch { /* état illisible : aucune notification de sécurité */ }
 
-    // 5. Audit de sécurité automatique : détection des mots de passe en clair dans localStorage
+    // 5. Audit de sécurité automatique : assainissement dynamique des mots de passe en clair dans localStorage
     try {
       const cles = [STORAGE_KEYS.ADMIN_PASSWORD, STORAGE_KEYS.EMPLOYE_PASSWORD, STORAGE_KEYS.EMPLOYE_PASSWORD + '_map'];
-      let mdpClairsTrouves = 0;
       for (const k of cles) {
         const val = localStorage.getItem(k);
         if (!val) continue;
         if (k.endsWith('_map')) {
           try {
             const m = JSON.parse(val) as Record<string, string>;
-            for (const v of Object.values(m)) {
-              if (typeof v === 'string' && v && !v.startsWith('scrypt$')) mdpClairsTrouves++;
+            let mod = false;
+            for (const [id, v] of Object.entries(m)) {
+              if (typeof v === 'string' && v && !v.startsWith('scrypt$')) {
+                delete m[id];
+                mod = true;
+              }
             }
+            if (mod) localStorage.setItem(k, JSON.stringify(m));
           } catch {}
         } else {
           let v = val;
           try { v = JSON.parse(val); } catch {}
-          if (typeof v === 'string' && v && !v.startsWith('scrypt$')) mdpClairsTrouves++;
+          if (typeof v === 'string' && v && !v.startsWith('scrypt$')) {
+            localStorage.removeItem(k);
+          }
         }
-      }
-      if (mdpClairsTrouves > 0) {
-        notifs.push({
-          id: 'sec-mdp-clair-localstorage',
-          type: 'securite',
-          titre: 'CRITIQUE : Mot de passe en clair',
-          message: `${mdpClairsTrouves} mot(s) de passe non haché(s) détecté(s) dans le stockage local du navigateur.`,
-          date: now,
-          lu: false,
-          href: '/admin/profil'
-        });
       }
     } catch { /* pas de localStorage */ }
     // Tri : plus récentes d'abord

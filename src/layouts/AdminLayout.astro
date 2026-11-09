@@ -202,14 +202,14 @@ const groups = [
 
     </header>
 
-    <!-- Bannière d'alerte sécurité globale (mots de passe en clair / alertes critiques) -->
+    <!-- Bannière d'alerte sécurité globale (alertes critiques serveur) -->
     <div id="js-security-alert-banner" class="hidden bg-rose-600 text-white px-4 py-3 shadow-lg relative z-20 text-xs font-bold animate-fade-in">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span class="inline-flex p-1.5 rounded-lg bg-rose-700/80 shrink-0">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           </span>
-          <span id="js-security-alert-msg">⚠️ Alerte sécurité : Des mots de passe non sécurisés (en clair ou par défaut) ont été détectés.</span>
+          <span id="js-security-alert-msg"></span>
         </div>
         <div class="flex items-center gap-2 ml-auto">
           <a href="/admin/profil#js-security-audit" class="px-3 py-1.5 bg-white text-rose-700 rounded-lg font-black text-xs hover:bg-rose-50 transition shadow-sm">Consulter l'audit & corriger</a>
@@ -680,8 +680,8 @@ const groups = [
           try { sessionStorage.setItem('konate_sec_banner_dismissed', 'true'); } catch {}
         });
 
-        // 1. Détection locale dans localStorage
-        let mdpClairLocal = 0;
+        // 1. Assainissement dynamique automatique du localStorage :
+        // Aucun mot de passe en clair résiduel n'est conservé dans le navigateur.
         try {
           const cles = ['konate_admin_pwd_v2', 'konate_employe_pwd_v2', 'konate_employe_pwd_v2_map'];
           for (const k of cles) {
@@ -690,24 +690,24 @@ const groups = [
             if (k.endsWith('_map')) {
               try {
                 const map = JSON.parse(val) as Record<string, string>;
-                for (const v of Object.values(map)) {
-                  if (typeof v === 'string' && v && !v.startsWith('scrypt$')) mdpClairLocal++;
+                let modifie = false;
+                for (const [id, v] of Object.entries(map)) {
+                  if (typeof v === 'string' && v && !v.startsWith('scrypt$')) {
+                    delete map[id];
+                    modifie = true;
+                  }
                 }
+                if (modifie) localStorage.setItem(k, JSON.stringify(map));
               } catch {}
             } else {
               let v = val;
               try { v = JSON.parse(val); } catch {}
-              if (typeof v === 'string' && v && !v.startsWith('scrypt$')) mdpClairLocal++;
+              if (typeof v === 'string' && v && !v.startsWith('scrypt$')) {
+                localStorage.removeItem(k);
+              }
             }
           }
         } catch {}
-
-        if (mdpClairLocal > 0) {
-          bannerMsg.textContent = `⚠️ Alerte sécurité : ${mdpClairLocal} mot(s) de passe en clair détecté(s) dans le stockage local de ce navigateur !`;
-          banner.classList.remove('hidden');
-          renderNotifs();
-          return;
-        }
 
         // 2. Détection serveur via l'API de sécurité (pour l'administrateur propriétaire)
         if (store.getAuthRole() === 'proprietaire') {

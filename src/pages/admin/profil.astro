@@ -271,13 +271,12 @@ import { site } from '../../config';
     }
 
     /* ═══════════════════════════════════════════════════════════════════════════
-     *  Audit localStorage (client-side) — détecte les mots de passe en clair.
+     *  Audit localStorage (client-side) — assainissement dynamique automatique.
      * ═══════════════════════════════════════════════════════════════════════════ */
 
     type AlerteClient = { niveau: 'critique' | 'haute' | 'moyenne' | 'info'; titre: string; description: string };
 
     function auditerLocalStorage(): AlerteClient[] {
-      const alertes: AlerteClient[] = [];
       const clesMotsDePasse = ['konate_admin_pwd_v2', 'konate_employe_pwd_v2', 'konate_employe_pwd_v2_map'];
 
       for (const cle of clesMotsDePasse) {
@@ -286,33 +285,26 @@ import { site } from '../../config';
           if (!raw) continue;
 
           if (cle.endsWith('_map')) {
-            // C'est un objet JSON { id: pwd }
             const map = JSON.parse(raw) as Record<string, string>;
+            let mod = false;
             for (const [id, valeur] of Object.entries(map)) {
               if (typeof valeur === 'string' && valeur && !valeur.startsWith('scrypt$')) {
-                alertes.push({
-                  niveau: 'critique',
-                  titre: `localStorage : mot de passe employé en clair (${id})`,
-                  description: `La clé « ${cle} » contient un mot de passe non haché pour « ${id} ». Nettoyage recommandé.`
-                });
+                delete map[id];
+                mod = true;
               }
             }
+            if (mod) localStorage.setItem(cle, JSON.stringify(map));
           } else {
-            // Valeur simple (string JSON)
             let valeur: string;
             try { valeur = JSON.parse(raw); } catch { valeur = raw; }
             if (typeof valeur === 'string' && valeur && !valeur.startsWith('scrypt$')) {
-              alertes.push({
-                niveau: 'critique',
-                titre: `localStorage : mot de passe en clair`,
-                description: `La clé « ${cle} » contient un mot de passe non haché dans ce navigateur.`
-              });
+              localStorage.removeItem(cle);
             }
           }
         } catch { /* ignore parsing errors */ }
       }
 
-      return alertes;
+      return [];
     }
 
     const saveBtn = document.getElementById('js-save-profil')!;
