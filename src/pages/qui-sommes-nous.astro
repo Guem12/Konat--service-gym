@@ -71,8 +71,11 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
               <img
                 src={site.gerant.photo}
                 alt={`${site.gerant.nom} - ${site.gerant.role}`}
+                width="208"
+                height="208"
                 class="w-full h-full object-contain filter drop-shadow-lg"
-                loading="eager"
+                loading="lazy"
+                decoding="async"
               />
               <div class="absolute bottom-2 inset-x-2 py-1 rounded-xl bg-slate-950/80 backdrop-blur-sm border border-orange-500/30 text-orange-500 text-[10px] font-black uppercase tracking-widest text-center">
                 Direction Technique

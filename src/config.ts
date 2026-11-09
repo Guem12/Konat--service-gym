@@ -1,12 +1,20 @@
 // ============================================================
-//  CONFIGURATION DU SITE : c'est ici que vous changez les infos
-//  de la boutique. Le numéro WhatsApp se change UNE SEULE FOIS ici.
+//  CONFIGURATION DU SITE : source unique de vérité de la boutique.
+//  Les coordonnées, numéros et l'URL de production se changent ici.
 // ============================================================
+
+export const SITE_URL = (
+  typeof process !== 'undefined' && process.env?.SITE_URL
+    ? process.env.SITE_URL
+    : 'https://konat-service-gym-aedg-theta.vercel.app'
+).replace(/\/+$/, '');
+
 export const site = {
   nom: 'Konaté Service',
   slogan: 'Le matériel de gym livré gratuitement chez vous',
   logo: '/images/logo_ks.png',
   ville: 'Bamako',
+  quartier: 'Banankabougou',
   gerant: {
     nom: 'Aliou Konaté',
     role: 'Fondateur & Gérant Principal',
@@ -33,7 +41,7 @@ export const site = {
   delaiLivraison: 'Livraison sous 24 à 48 h après confirmation du paiement',
   lienCarte: '',
   devise: 'FCFA',
-  url: 'https://konate-service.netlify.app',
+  url: SITE_URL,
 };
 
 // Catégories complètes pour une boutique de salle de gym.

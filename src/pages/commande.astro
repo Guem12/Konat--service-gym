@@ -1,139 +1,352 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { site } from '../config';
 ---
-<Layout titre="Ma Commande" description="Finalisez votre commande de matériel de gym avec livraison gratuite à Bamako.">
-  <div class="container-x py-10 max-w-3xl mx-auto space-y-6">
-    <div class="space-y-2 text-center">
-      <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight text-center">Panier & Finalisation de Commande</h1>
-      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 text-center max-w-xl mx-auto">Vérifiez vos articles et transmettez votre commande sur WhatsApp pour livraison gratuite à Bamako.</p>
+
+<Layout
+  titre="Finaliser ma Commande"
+  description="Vérifiez votre sélection de matériel de gym et transmettez votre commande sur WhatsApp avec livraison 0 FCFA à Bamako."
+>
+  <div class="max-w-4xl mx-auto py-8 sm:py-12 px-2 sm:px-4 space-y-8">
+    
+    <!-- En-tête de la page -->
+    <div class="text-center space-y-2">
+      <span class="ks-badge ks-badge-delivery">Finalisation Express</span>
+      <h1 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+        Récapitulatif & Commande
+      </h1>
+      <p class="text-xs sm:text-sm text-[#94A3B8] max-w-xl mx-auto">
+        Renseignez vos coordonnées de livraison. Votre commande sera transmise instantanément sur WhatsApp pour validation et expédition gratuite à Bamako.
+      </p>
     </div>
 
-    <div id="vide" class="hidden rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-10 text-center space-y-4 shadow-sm">
-      <div class="text-4xl">🛒</div>
-      <p class="font-extrabold text-slate-900 dark:text-white text-lg">Votre panier de commande est vide.</p>
-      <p class="text-xs text-slate-600 dark:text-slate-400">Découvrez nos haltères, bancs, machines et appareils de cardio.</p>
-      <a href="/catalogue/" class="inline-block px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20">
-        Explorer le Catalogue →
-      </a>
+    <!-- État : Panier Vide -->
+    <div id="vide" class="hidden rounded-3xl bg-[#121A2B] border border-[#1F2A40] p-10 sm:p-14 text-center space-y-4 shadow-xl">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0B1220] border border-[#1F2A40] flex items-center justify-center text-3xl">🛒</div>
+      <h2 class="font-display font-extrabold text-lg sm:text-xl text-[#F5F7FA]">Votre panier de commande est vide.</h2>
+      <p class="text-xs sm:text-sm text-[#94A3B8] max-w-md mx-auto">
+        Parcourez notre sélection d'haltères, bancs inclinables, barres olympiques, appareils de cardio et stations de musculation.
+      </p>
+      <div class="pt-2">
+        <a href="/catalogue/" class="ks-btn ks-btn-primary ks-btn-lg">
+          Explorer le Catalogue Complet →
+        </a>
+      </div>
     </div>
 
-    <div id="contenu" class="hidden space-y-6">
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-md dark:shadow-2xl">
-        <div class="p-5 border-b border-slate-200 dark:border-slate-800 font-extrabold text-slate-900 dark:text-white text-sm">
-          Articles Sélectionnés
+    <!-- Contenu : Panier rempli avec récapitulatif & formulaire -->
+    <div id="contenu" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Colonne Gauche (7 cols) : Formulaire de livraison & coordonnées -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="rounded-3xl bg-[#121A2B] border border-[#1F2A40] p-6 sm:p-8 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between pb-3 border-b border-[#1F2A40]">
+            <h2 class="font-display font-black text-base text-[#F5F7FA] flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#FF7A1A]"></span>
+              <span>1. Informations de Livraison</span>
+            </h2>
+            <span class="text-[11px] text-[#25D366] font-bold">Livraison 0 FCFA Bamako</span>
+          </div>
+
+          <form id="js-commande-form" class="space-y-4" onsubmit="event.preventDefault();">
+            <!-- Nom complet -->
+            <div class="ks-form-group">
+              <label for="nom-client" class="ks-label">Nom et Prénom <span class="text-[#EF4444]">*</span></label>
+              <input
+                id="nom-client"
+                type="text"
+                placeholder="Ex: Moussa Traoré"
+                class="ks-input"
+                required
+                autocomplete="name"
+              />
+              <span id="err-nom" class="ks-form-helper ks-form-helper-error hidden">Veuillez renseigner votre nom.</span>
+            </div>
+
+            <!-- Téléphone Malien (Validation 8 chiffres) -->
+            <div class="ks-form-group">
+              <label for="tel-client" class="ks-label">Numéro de Téléphone au Mali <span class="text-[#EF4444]">*</span></label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-[#FFB020] pointer-events-none">+223</span>
+                <input
+                  id="tel-client"
+                  type="tel"
+                  placeholder="82 44 58 07"
+                  class="ks-input !pl-16 font-mono"
+                  required
+                  autocomplete="tel"
+                  maxlength="14"
+                />
+              </div>
+              <span class="text-[11px] text-[#64748B]">Numéro malien à 8 chiffres (Orange, Moov ou Malitel) pour confirmation et livraison.</span>
+              <span id="err-tel" class="ks-form-helper ks-form-helper-error hidden">Numéro invalide. Renseignez un numéro malien valide à 8 chiffres.</span>
+            </div>
+
+            <!-- Quartier de livraison à Bamako -->
+            <div class="ks-form-group">
+              <label for="quartier" class="ks-label">Quartier à Bamako <span class="text-[#EF4444]">*</span></label>
+              <input
+                id="quartier"
+                type="text"
+                placeholder="Ex: Banankabougou, ACI 2000, Badalabougou, Titibougou..."
+                class="ks-input"
+                required
+              />
+              <span id="err-quartier" class="ks-form-helper ks-form-helper-error hidden">Veuillez préciser votre quartier à Bamako.</span>
+            </div>
+
+            <!-- Point de repère -->
+            <div class="ks-form-group">
+              <label for="repere" class="ks-label">Point de Repère (Optionnel mais recommandé)</label>
+              <input
+                id="repere"
+                type="text"
+                placeholder="Ex: Près de la Mosquée Bleue, Pharmacie ou Station Shell"
+                class="ks-input"
+              />
+            </div>
+
+            <!-- Mode de paiement (Orange Money ou Espèces) -->
+            <div class="ks-form-group pt-2">
+              <label class="ks-label mb-2 block">Mode de Paiement Souhaité <span class="text-[#EF4444]">*</span></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer p-3.5 rounded-xl bg-[#0B1220] border border-[#1F2A40] flex items-start gap-3 transition hover:border-[#FFB020]">
+                  <input type="radio" name="mode-paiement" value="Orange Money" class="mt-1 accent-[#FFB020]" checked />
+                  <div>
+                    <span class="font-bold text-xs text-[#F5F7FA] block">Orange Money ({site.orangeMoney})</span>
+                    <span class="text-[11px] text-[#94A3B8]">Règlement sécurisé par transfert officiel</span>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer p-3.5 rounded-xl bg-[#0B1220] border border-[#1F2A40] flex items-start gap-3 transition hover:border-[#25D366]">
+                  <input type="radio" name="mode-paiement" value="Espèces à la livraison" class="mt-1 accent-[#25D366]" />
+                  <div>
+                    <span class="font-bold text-xs text-[#F5F7FA] block">Espèces à la livraison</span>
+                    <span class="text-[11px] text-[#94A3B8]">Payez après inspection du matériel</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Note facultative -->
+            <div class="ks-form-group">
+              <label for="note" class="ks-label">Instructions Particulières (Facultatif)</label>
+              <textarea
+                id="note"
+                rows="2"
+                placeholder="Ex: Livraison souhaitée après 16h, besoin d'aide pour monter au 2e étage..."
+                class="ks-textarea"
+              ></textarea>
+            </div>
+          </form>
         </div>
-        <ul id="lignes" class="divide-y divide-slate-200 dark:divide-slate-800"></ul>
       </div>
 
-      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md dark:shadow-2xl">
-        <h2 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Coordonnées pour Livraison Gratuite</h2>
+      <!-- Colonne Droite (5 cols) : Récapitulatif du panier & validation -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="rounded-3xl bg-[#121A2B] border border-[#1F2A40] p-6 sm:p-8 space-y-5 shadow-xl sticky top-24">
+          <div class="flex items-center justify-between pb-3 border-b border-[#1F2A40]">
+            <h2 class="font-display font-black text-base text-[#F5F7FA] flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#FFB020]"></span>
+              <span>2. Vos Articles</span>
+            </h2>
+            <button id="vider" type="button" class="text-[11px] text-[#64748B] hover:text-[#EF4444] transition cursor-pointer">
+              Vider tout
+            </button>
+          </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="nom-client">Nom complet</label>
-            <input id="nom-client" type="text" placeholder="Ex: Moussa Traoré" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="quartier">Quartier à Bamako</label>
-            <input id="quartier" type="text" placeholder="Ex: Badalabougou, ACI 2000, Titibougou" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1" for="repere">Point de repère (Près de quelle banque / station ?)</label>
-            <input id="repere" type="text" placeholder="Ex: Près de la mosquée / Rue 24 Door 112" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
-          </div>
-        </div>
+          <!-- Liste des articles commandés -->
+          <ul id="lignes" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1"></ul>
 
-        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-2 text-xs">
-          <div class="flex justify-between text-slate-600 dark:text-slate-400">
-            <span>Sous-total articles:</span>
-            <span id="subtotal" class="font-mono text-slate-900 dark:text-slate-200">0 FCFA</span>
+          <!-- Décompte financier -->
+          <div class="p-4 rounded-2xl bg-[#0B1220] border border-[#1F2A40] space-y-2 text-xs">
+            <div class="flex justify-between text-[#94A3B8]">
+              <span>Sous-total articles :</span>
+              <span id="subtotal" class="font-mono font-bold text-[#F5F7FA]">0 FCFA</span>
+            </div>
+            <div class="flex justify-between text-[#94A3B8]">
+              <span>Livraison à Bamako :</span>
+              <span class="text-[#25D366] font-bold">0 FCFA (Offerte)</span>
+            </div>
+            <div class="flex justify-between text-[#94A3B8]">
+              <span>Montage & Installation :</span>
+              <span class="text-[#25D366] font-bold">Gratuit sur demande</span>
+            </div>
+            <div class="flex justify-between items-baseline pt-2 border-t border-[#1F2A40] text-sm font-black text-[#F5F7FA]">
+              <span>TOTAL NET :</span>
+              <span id="total" class="font-display font-black text-xl text-[#FF7A1A] font-mono">0 FCFA</span>
+            </div>
           </div>
-          <div class="flex justify-between text-slate-600 dark:text-slate-400">
-            <span>Frais de livraison à Bamako:</span>
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold">0 FCFA (OFFERTE)</span>
-          </div>
-          <div class="flex justify-between text-base font-black text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-800">
-            <span>TOTAL INDICATIF:</span>
-            <span id="total" class="text-emerald-600 dark:text-emerald-400 font-mono">0 FCFA</span>
-          </div>
-        </div>
 
-        <div class="space-y-2 pt-2">
-          <a id="envoyer" href="#" target="_blank" rel="noopener" class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm text-center shadow-xl shadow-emerald-500/20 transition active:scale-98 flex items-center justify-center gap-2">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg>
-            Envoyer ma Commande sur WhatsApp 💬
-          </a>
-          <button id="vider" type="button" class="w-full text-center text-xs text-slate-500 hover:text-red-500 transition underline py-1">
-            Vider la liste de commande
-          </button>
+          <!-- Bouton de validation WhatsApp -->
+          <div class="space-y-3 pt-1">
+            <button
+              id="js-btn-valider"
+              type="button"
+              class="ks-btn ks-btn-whatsapp ks-btn-lg w-full text-center flex items-center justify-center gap-2 cursor-pointer shadow-xl"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path>
+              </svg>
+              <span>Envoyer ma Commande sur WhatsApp</span>
+            </button>
+            <p class="text-[11px] text-[#94A3B8] text-center leading-tight">
+              Un message structuré contenant votre sélection, vos coordonnées et le total sera préparé sur WhatsApp.
+            </p>
+          </div>
         </div>
       </div>
+
     </div>
   </div>
 
-  <!-- Modale de confirmation moderne (vider le panier) -->
-  <div id="js-confirm-vider" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
-      <div class="p-5 space-y-2 text-center">
-        <div class="text-3xl">🗑️</div>
-        <h3 class="text-sm font-black text-slate-900 dark:text-white">Vider votre panier ?</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Tous les articles de votre commande seront retirés.</p>
+  <!-- Modale de confirmation pour vider le panier -->
+  <div id="js-confirm-vider" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-[#121A2B] rounded-2xl border border-[#1F2A40] shadow-2xl p-6 space-y-4 text-center">
+      <div class="w-12 h-12 mx-auto rounded-xl bg-[#EF4444]/10 text-[#EF4444] flex items-center justify-center text-2xl font-bold">🗑️</div>
+      <div>
+        <h3 class="font-display font-bold text-base text-[#F5F7FA]">Vider votre panier ?</h3>
+        <p class="text-xs text-[#94A3B8] mt-1">Tous les articles sélectionnés seront retirés de votre commande.</p>
       </div>
-      <div class="flex gap-2 p-4 pt-0">
-        <button id="js-confirm-vider-non" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
-        <button id="js-confirm-vider-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-black transition shadow-lg shadow-red-500/20 cursor-pointer">Oui, vider</button>
+      <div class="flex gap-2 pt-2">
+        <button id="js-confirm-vider-non" type="button" class="flex-1 py-2.5 rounded-xl bg-[#0B1220] border border-[#1F2A40] text-xs font-bold text-[#F5F7FA] hover:bg-white/5 transition cursor-pointer">Annuler</button>
+        <button id="js-confirm-vider-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-[#EF4444] hover:bg-[#dc2626] text-xs font-bold text-white transition cursor-pointer shadow-lg shadow-[#EF4444]/20">Oui, vider</button>
       </div>
     </div>
   </div>
 
   <script>
     import { lire, changerQte, retirer, vider, total, fmt } from '../scripts/cart.js';
-    const numero = document.documentElement.dataset.wa!;
+
+    const numero = document.documentElement.dataset.wa || '22382445807';
     const lignes = document.getElementById('lignes')!;
     const contenu = document.getElementById('contenu')!;
     const videEl = document.getElementById('vide')!;
     const totalEl = document.getElementById('total')!;
     const subtotalEl = document.getElementById('subtotal')!;
     const nomClient = document.getElementById('nom-client') as HTMLInputElement;
+    const telClient = document.getElementById('tel-client') as HTMLInputElement;
     const quartier = document.getElementById('quartier') as HTMLInputElement;
     const repere = document.getElementById('repere') as HTMLInputElement;
-    const envoyer = document.getElementById('envoyer') as HTMLAnchorElement;
+    const noteEl = document.getElementById('note') as HTMLTextAreaElement;
+    const btnValider = document.getElementById('js-btn-valider') as HTMLButtonElement;
+
+    const errNom = document.getElementById('err-nom')!;
+    const errTel = document.getElementById('err-tel')!;
+    const errQuartier = document.getElementById('err-quartier')!;
+
     const echapper = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
-    function message() {
-      const l = lire();
-      const corps = l.map((x: any) => `• ${x.nom} × ${x.qte} – ${fmt(x.prix * x.qte)} FCFA`).join('\n');
+    // Validation stricte du téléphone malien (8 chiffres)
+    function validerTelMalien(raw: string): boolean {
+      const nettoye = raw.replace(/\D/g, '');
+      // Format avec 223 au début (11 chiffres) ou direct à 8 chiffres
+      if (nettoye.startsWith('223') && nettoye.length === 11) {
+        return /^[5-9][0-9]{7}$/.test(nettoye.slice(3));
+      }
+      return nettoye.length === 8 && /^[5-9][0-9]{7}$/.test(nettoye);
+    }
+
+    function formaterTelMessage(raw: string): string {
+      const nettoye = raw.replace(/\D/g, '');
+      const num8 = (nettoye.startsWith('223') && nettoye.length === 11) ? nettoye.slice(3) : nettoye;
+      return `+223 ${num8.replace(/(\d{2})(?=\d)/g, '$1 ')}`;
+    }
+
+    function getModePaiement(): string {
+      const checked = document.querySelector('input[name="mode-paiement"]:checked') as HTMLInputElement;
+      return checked ? checked.value : 'Orange Money (82 44 58 07)';
+    }
+
+    function construireMessageWhatsApp(): string {
+      const articles = lire();
+      const listeText = articles
+        .map((x: any, idx: number) => `• ${x.nom} × ${x.qte} = *${fmt(x.prix * x.qte)} FCFA*`)
+        .join('\n');
+
       const nom = nomClient.value.trim();
+      const tel = formaterTelMessage(telClient.value.trim());
       const q = quartier.value.trim();
       const r = repere.value.trim();
-      let infoClient = '';
-      if (nom) infoClient += `\nClient : ${nom}`;
-      if (q) infoClient += `\nQuartier de livraison : ${q}`;
-      if (r) infoClient += `\nPoint de repère : ${r}`;
+      const mode = getModePaiement();
+      const note = noteEl.value.trim();
 
-      return `Bonjour Konaté Service, je souhaite commander le matériel de gym suivant :\n\n${corps}\n\nTotal : ${fmt(total())} FCFA (Livraison gratuite à Bamako)${infoClient}`;
+      let msg = `🏋️‍♂️ *NOUVELLE COMMANDE — KONATÉ SERVICE* 🇲🇱\n`;
+      msg += `----------------------------------------\n`;
+      msg += `📦 *Articles commandés :*\n${listeText}\n\n`;
+      msg += `💰 *TOTAL À PAYER :* *${fmt(total())} FCFA*\n`;
+      msg += `🚚 *Livraison :* GRATUITE à Bamako (0 FCFA)\n`;
+      msg += `----------------------------------------\n`;
+      msg += `👤 *Client :* ${nom}\n`;
+      msg += `📞 *Téléphone :* ${tel}\n`;
+      msg += `📍 *Quartier :* ${q}${r ? ` (Repère : ${r})` : ''}\n`;
+      msg += `💳 *Paiement :* ${mode}\n`;
+      if (note) {
+        msg += `📝 *Note client :* ${note}\n`;
+      }
+      msg += `----------------------------------------\n`;
+      msg += `Bonjour Konaté Service, merci de me confirmer la disponibilité et le délai de livraison !`;
+
+      return msg;
+    }
+
+    function validerFormulaire(): boolean {
+      let valide = true;
+
+      // 1. Nom
+      if (!nomClient.value.trim()) {
+        nomClient.classList.add('ks-input-error');
+        errNom.classList.remove('hidden');
+        valide = false;
+      } else {
+        nomClient.classList.remove('ks-input-error');
+        errNom.classList.add('hidden');
+      }
+
+      // 2. Téléphone malien
+      if (!validerTelMalien(telClient.value.trim())) {
+        telClient.classList.add('ks-input-error');
+        errTel.classList.remove('hidden');
+        valide = false;
+      } else {
+        telClient.classList.remove('ks-input-error');
+        errTel.classList.add('hidden');
+      }
+
+      // 3. Quartier
+      if (!quartier.value.trim()) {
+        quartier.classList.add('ks-input-error');
+        errQuartier.classList.remove('hidden');
+        valide = false;
+      } else {
+        quartier.classList.remove('ks-input-error');
+        errQuartier.classList.add('hidden');
+      }
+
+      return valide;
     }
 
     function rendre() {
       const l = lire();
       videEl.classList.toggle('hidden', l.length > 0);
       contenu.classList.toggle('hidden', l.length === 0);
+
       lignes.innerHTML = l
         .map(
           (x: any) => `
-        <li class="flex items-center justify-between gap-3 p-4">
+        <li class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0B1220] border border-[#1F2A40]">
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-slate-900 dark:text-white text-sm">${echapper(x.nom)}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">${fmt(x.prix)} FCFA</p>
+            <p class="font-display font-bold text-[#F5F7FA] text-xs sm:text-sm truncate">${echapper(x.nom)}</p>
+            <p class="text-xs font-mono font-bold text-[#FF7A1A] mt-0.5">${fmt(x.prix)} FCFA</p>
           </div>
-          <div class="flex items-center gap-2">
-            <div class="flex items-center bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg">
-              <button type="button" data-act="moins" data-slug="${x.slug}" aria-label="Moins" class="h-8 w-8 text-slate-600 dark:text-slate-300 font-bold hover:text-slate-900 dark:hover:text-white">-</button>
-              <span class="w-6 text-center font-bold text-emerald-600 dark:text-lime-400 font-mono text-sm">${x.qte}</span>
-              <button type="button" data-act="plus" data-slug="${x.slug}" aria-label="Plus" class="h-8 w-8 text-slate-600 dark:text-slate-300 font-bold hover:text-slate-900 dark:hover:text-white">+</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center bg-[#121A2B] border border-[#1F2A40] rounded-lg">
+              <button type="button" data-act="moins" data-slug="${x.slug}" aria-label="Moins" class="h-7 w-7 text-[#94A3B8] hover:text-[#F5F7FA] font-bold flex items-center justify-center cursor-pointer">-</button>
+              <span class="w-6 text-center font-bold text-[#F5F7FA] font-mono text-xs">${x.qte}</span>
+              <button type="button" data-act="plus" data-slug="${x.slug}" aria-label="Plus" class="h-7 w-7 text-[#94A3B8] hover:text-[#F5F7FA] font-bold flex items-center justify-center cursor-pointer">+</button>
             </div>
-            <span class="font-mono font-bold text-slate-900 dark:text-white text-sm w-24 text-right">${fmt(x.prix * x.qte)}</span>
-            <button type="button" data-act="retirer" data-slug="${x.slug}" aria-label="Retirer" class="ml-1 text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 text-xs px-1">✕</button>
+            <span class="font-mono font-bold text-[#F5F7FA] text-xs w-20 text-right">${fmt(x.prix * x.qte)}</span>
+            <button type="button" data-act="retirer" data-slug="${x.slug}" aria-label="Retirer" class="ml-1 text-[#64748B] hover:text-[#EF4444] text-xs p-1 cursor-pointer">✕</button>
           </div>
         </li>`
         )
@@ -141,7 +354,6 @@ import Layout from '../layouts/Layout.astro';
 
       subtotalEl.textContent = fmt(total()) + ' FCFA';
       totalEl.textContent = fmt(total()) + ' FCFA';
-      envoyer.href = `https://wa.me/${numero}?text=${encodeURIComponent(message())}`;
     }
 
     lignes.addEventListener('click', (e) => {
@@ -153,8 +365,64 @@ import Layout from '../layouts/Layout.astro';
       else retirer(s);
     });
 
+    btnValider.addEventListener('click', () => {
+      const articles = lire();
+      if (!articles.length) {
+        alert('Votre panier est vide. Veuillez sélectionner des produits avant de commander.');
+        return;
+      }
+
+      if (!validerFormulaire()) {
+        const premierErreur = document.querySelector('.ks-input-error') as HTMLElement;
+        if (premierErreur) premierErreur.focus();
+        return;
+      }
+
+      // Enregistrement asynchrone si API dispo
+      fetch('/api/commande', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          nom: nomClient.value.trim(),
+          telephone: telClient.value.trim(),
+          quartier: quartier.value.trim(),
+          repere: repere.value.trim(),
+          modePaiement: getModePaiement(),
+          note: noteEl.value.trim(),
+          items: articles.map((x: any) => ({ slug: x.slug, nom: x.nom, prix: x.prix, qte: x.qte }))
+        })
+      }).catch(() => {});
+
+      // Ouverture WhatsApp avec message formaté
+      const msg = construireMessageWhatsApp();
+      const lien = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
+      window.open(lien, '_blank');
+    });
+
+    // Nettoyage des erreurs lors de la saisie
+    nomClient.addEventListener('input', () => {
+      if (nomClient.value.trim()) {
+        nomClient.classList.remove('ks-input-error');
+        errNom.classList.add('hidden');
+      }
+    });
+
+    telClient.addEventListener('input', () => {
+      if (validerTelMalien(telClient.value.trim())) {
+        telClient.classList.remove('ks-input-error');
+        errTel.classList.add('hidden');
+      }
+    });
+
+    quartier.addEventListener('input', () => {
+      if (quartier.value.trim()) {
+        quartier.classList.remove('ks-input-error');
+        errQuartier.classList.add('hidden');
+      }
+    });
+
     document.getElementById('vider')!.addEventListener('click', () => {
-      // Modale de confirmation moderne (plus de confirm() natif)
       const fond = document.getElementById('js-confirm-vider')!;
       fond.classList.remove('hidden');
       const boutonOk = document.getElementById('js-confirm-vider-ok')!;
@@ -163,41 +431,16 @@ import Layout from '../layouts/Layout.astro';
         fond.classList.add('hidden');
         boutonOk.removeEventListener('click', oui);
         boutonNon.removeEventListener('click', non);
-        document.removeEventListener('keydown', echap);
         if (decision) vider();
       };
       const oui = () => fermer(true);
       const non = () => fermer(false);
-      const echap = (ev: KeyboardEvent) => { if (ev.key === 'Escape') fermer(false); };
       boutonOk.addEventListener('click', oui);
       boutonNon.addEventListener('click', non);
-      document.addEventListener('keydown', echap);
       fond.addEventListener('click', (ev) => { if (ev.target === fond) fermer(false); }, { once: true });
     });
 
-    nomClient.addEventListener('input', rendre);
-    quartier.addEventListener('input', rendre);
-    repere.addEventListener('input', rendre);
     window.addEventListener('commande-maj', rendre);
     rendre();
-
-    // Enregistrement serveur de la commande (Netlify Blobs) avant l'ouverture WhatsApp :
-    // le gérant la voit dans l'admin → Commandes clients, sans dépendre du seul WhatsApp.
-    envoyer.addEventListener('click', () => {
-      const l = lire();
-      if (!l.length || !nomClient.value.trim()) return; // le lien WhatsApp reste fonctionnel sans serveur
-      fetch('/api/commande', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({
-          nom: nomClient.value.trim(),
-          telephone: '',
-          quartier: quartier.value.trim(),
-          repere: repere.value.trim(),
-          items: l.map((x: any) => ({ slug: x.slug, nom: x.nom, prix: x.prix, qte: x.qte }))
-        })
-      }).catch(() => {}); // silencieux : la commande WhatsApp reste le canal principal
-    });
   </script>
 </Layout>

@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://konat-service-gym-aedg-theta.vercel.app',
   output: 'hybrid',
   adapter: vercel(),
   compressHTML: true,

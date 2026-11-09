@@ -3,8 +3,8 @@ import '../styles/global.css';
 import { site } from '../config';
 import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
 
-interface Props { titre: string; description?: string; image?: string; jsonld?: object; }
-const { titre, description = site.slogan, image, jsonld } = Astro.props;
+interface Props { titre: string; description?: string; image?: string; jsonld?: object; pleinEcran?: boolean; }
+const { titre, description = site.slogan, image, jsonld, pleinEcran = false } = Astro.props;
 const urlPage = new URL(Astro.url.pathname, site.url).href;
 const titreComplet = titre === site.nom ? `${site.nom} – Matériel de gym à ${site.ville}` : `${titre} | ${site.nom}`;
 const imgPartage = new URL(image && !image.endsWith('.svg') ? image : '/images/og-default.png', site.url).href;
@@ -12,11 +12,26 @@ const currentPath = Astro.url.pathname;
 
 const commerce = {
   '@context': 'https://schema.org',
-  '@type': 'SportingGoodsStore',
+  '@type': ['LocalBusiness', 'SportingGoodsStore'],
   name: site.nom,
+  description: description,
   url: site.url,
   telephone: site.telephone,
-  address: { '@type': 'PostalAddress', streetAddress: site.adresse, addressLocality: site.ville, addressCountry: 'ML' },
+  priceRange: 'FCFA',
+  currenciesAccepted: 'XOF',
+  paymentAccepted: 'Orange Money, Espèces',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Banankabougou',
+    addressLocality: 'Bamako',
+    addressRegion: 'Bamako',
+    addressCountry: 'ML',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 12.5936,
+    longitude: -7.9482,
+  },
   openingHoursSpecification: [
     { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], opens: '08:00', closes: '20:00' },
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '08:00', closes: '12:00' },
@@ -55,6 +70,14 @@ const commerce = {
     </script>
     <link rel="dns-prefetch" href="https://wa.me" />
     <link rel="preconnect" href="https://wa.me" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" media="print" onload="this.media='all'" />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" />
+    </noscript>
     <script type="application/ld+json" set:html={JSON.stringify(commerce)} />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <!-- Prix / disponibilités en direct depuis l'admin (Netlify Blobs) -->
@@ -69,15 +92,18 @@ const commerce = {
       <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 py-2.5 sm:py-3.5">
         <!-- Logo -->
         <a href="/" class="flex items-center gap-2 sm:gap-3 min-w-0 group">
-          <img
-            src={site.logo}
-            alt={site.nom}
-            width="180"
-            height="64"
-            decoding="async"
-            fetchpriority="high"
-            class="h-10 sm:h-16 w-auto shrink-0 object-contain bg-transparent group-hover:scale-105 transition drop-shadow-md"
-          />
+          <picture>
+            <source type="image/webp" srcset="/images/logo_ks-400w.webp 400w, /images/logo_ks.webp 800w" sizes="(max-width: 640px) 120px, 180px" />
+            <img
+              src="/images/logo_ks-400w.webp"
+              alt={site.nom}
+              width="180"
+              height="64"
+              decoding="async"
+              fetchpriority="high"
+              class="h-10 sm:h-16 w-auto shrink-0 object-contain bg-transparent group-hover:scale-105 transition drop-shadow-md"
+            />
+          </picture>
           <div class="min-w-0">
             <span class="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white block leading-none truncate">KONATÉ <span class="text-orange-500 dark:text-orange-400">SERVICE</span></span>
             <span class="hidden xs:inline text-[10px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase block mt-1">Gym & Fitness Bamako</span>
@@ -122,12 +148,17 @@ const commerce = {
             </svg>
           </button>
 
-          <a href="/commande/" aria-label="Voir ma commande" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-500 text-white px-3 sm:px-5 py-2.5 text-xs sm:text-sm font-black shadow-lg shadow-orange-500/20 transition active:scale-95 shrink-0">
+          <button
+            id="js-cart-toggle"
+            type="button"
+            aria-label="Voir ma commande"
+            class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#FFB020] text-[#0B1220] px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-black shadow-lg shadow-[#FF7A1A]/20 transition active:scale-95 shrink-0 cursor-pointer"
+          >
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z"/></svg>
             <span class="hidden sm:inline">Ma Commande</span>
-            <span class="hidden min-[420px]:inline sm:hidden">Commande</span>
-            <span data-cart-count class="hidden rounded-full bg-slate-950 px-2 py-0.5 text-xs text-orange-400 font-mono font-bold"></span>
-          </a>
+            <span class="hidden min-[420px]:inline sm:hidden">Panier</span>
+            <span data-cart-count class="hidden rounded-full bg-[#0B1220] px-2 py-0.5 text-xs text-[#FFB020] font-mono font-bold">0</span>
+          </button>
 
           <!-- Mobile Menu Toggle (Hamburger) - en dernier, au bout à droite -->
           <button
@@ -182,51 +213,131 @@ const commerce = {
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-safe-wa"><slot /></main>
+    <main class:list={["flex-1 w-full mx-auto pb-safe-wa", pleinEcran ? "p-0 max-w-none" : "max-w-7xl px-4 sm:px-6 py-6"]}><slot /></main>
 
-    <footer class="bg-[#111827] border-t border-slate-800 text-slate-400 mt-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid gap-6 py-8 sm:grid-cols-3 text-[11px] sm:text-xs">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <img src={site.logo} alt={site.nom} class="h-9 w-auto object-contain rounded-lg bg-slate-900 border border-slate-700/60 p-1 shadow-md" />
-            <p class="text-white font-black text-base tracking-wide">KONATÉ <span class="text-orange-400">SERVICE</span></p>
+    <footer class="bg-[#0B1220] border-t border-[#1F2A40] text-[#94A3B8] mt-16 transition-colors">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 grid gap-8 py-12 sm:grid-cols-3 text-xs">
+        <!-- Colonne 1 : Identité & Confiance -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <img
+              src={site.logo}
+              alt={site.nom}
+              width="100"
+              height="36"
+              loading="lazy"
+              decoding="async"
+              class="h-9 w-auto object-contain rounded-lg bg-[#121A2B] border border-[#1F2A40] p-1 shadow-md"
+            />
+            <p class="text-[#F5F7FA] font-black text-base tracking-wide">KONATÉ <span class="text-[#FF7A1A]">SERVICE</span></p>
           </div>
-          <p class="text-slate-400 leading-relaxed">{site.slogan}. Équipements de musculation et cardio de qualité supérieure avec livraison gratuite à domicile à Bamako.</p>
+          <p class="text-[#94A3B8] leading-relaxed">
+            {site.slogan}. Spécialiste n°1 de matériel de musculation et cardio à Bamako. Livraison gratuite, paiement Orange Money ou espèces à la livraison.
+          </p>
+          <div class="flex items-center gap-2 pt-1 text-[11px] text-[#FFB020] font-semibold">
+            <span>🛡️ Garantie 6 à 24 mois</span>
+            <span>•</span>
+            <span>🚚 Livraison 0 FCFA</span>
+          </div>
         </div>
-        <div data-profil>
-          <p class="text-white font-extrabold text-xs uppercase tracking-wider">Contact Boutique</p>
-          <p class="mt-2"><span data-profil-adresse>📍 {site.adresse}</span></p>
-          <div class="mt-1" data-profil-horaires>
-            <p class="text-slate-300 font-semibold mb-1">🕒 Heures d'ouverture</p>
-            <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
+
+        <!-- Colonne 2 : Coordonnées & Horaires Boutique -->
+        <div data-profil class="space-y-2">
+          <p class="text-[#F5F7FA] font-extrabold text-xs uppercase tracking-wider">Contact Boutique</p>
+          <p><span data-profil-adresse>📍 {site.adresse}</span></p>
+          <div class="pt-1" data-profil-horaires>
+            <p class="text-[#F5F7FA] font-semibold mb-1">🕒 Horaires d'ouverture</p>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
               {site.horairesDetail.map((h) => (
-                <><span class="text-slate-400">{h.jour}</span><span class="text-white font-mono">{h.ouverture} - {h.fermeture}</span></>
+                <><span class="text-[#94A3B8]">{h.jour}</span><span class="text-[#F5F7FA] font-mono font-bold">{h.ouverture} - {h.fermeture}</span></>
               ))}
             </div>
           </div>
-          <p class="mt-1">📞 Tél. : <b class="text-white" data-profil-tel>{site.telephone}</b></p>
-          <p class="mt-1">🍊 Orange Money : <b class="text-orange-400 font-mono" data-profil-om>{site.orangeMoney}</b></p>
+          <p class="pt-1">📞 Tél. : <b class="text-[#F5F7FA]" data-profil-tel>{site.telephone}</b></p>
+          <p>🍊 Orange Money : <b class="text-[#FFB020] font-mono font-bold" data-profil-om>{site.orangeMoney}</b></p>
         </div>
-        <div>
-          <p class="text-white font-extrabold text-xs uppercase tracking-wider">Navigation</p>
-          <ul class="mt-2 space-y-1">
-            <li><a class="hover:text-orange-400 transition" href="/">Accueil</a></li>
-            <li><a class="hover:text-orange-400 transition" href="/catalogue/">Catalogue complet</a></li>
-            <li><a class="hover:text-orange-400 transition" href="/#livraison-paiement">Livraison & Paiement</a></li>
-            <li><a class="hover:text-orange-400 transition" href="/qui-sommes-nous/">Qui sommes-nous</a></li>
+
+        <!-- Colonne 3 : Navigation Rapide -->
+        <div class="space-y-2">
+          <p class="text-[#F5F7FA] font-extrabold text-xs uppercase tracking-wider">Navigation Rapide</p>
+          <ul class="space-y-1.5 font-medium">
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/">Accueil</a></li>
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/catalogue/">Catalogue complet</a></li>
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/#livraison-paiement">Livraison & Paiement</a></li>
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/zones-de-livraison/">Zones de livraison Bamako</a></li>
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/qui-sommes-nous/">Qui sommes-nous</a></li>
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/faq/">Questions fréquentes (FAQ)</a></li>
+            <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/mentions-legales/">Mentions légales</a></li>
           </ul>
         </div>
       </div>
-      <p class="border-t border-slate-800/80 pt-4 pb-6 text-center text-[10px] text-slate-500 sm:pb-4">
-        © {new Date().getFullYear()} {site.nom}. Vente de matériel de gym & fitness à Bamako, Mali. Tous droits réservés.
-      </p>
+      <div class="border-t border-[#1F2A40] py-4 text-center text-[11px] text-[#64748B]">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>© {new Date().getFullYear()} {site.nom}. Vente de matériel de gym & fitness à Bamako, Mali. Tous droits réservés.</span>
+          <span class="text-[#94A3B8]">Conçu avec passion pour les athlètes de Bamako 🇲🇱</span>
+        </div>
+      </div>
     </footer>
 
-    <!-- Sticky WhatsApp Button -->
+    <!-- ======================================================================
+         TIROIR LATÉRAL (CART DRAWER « MA COMMANDE »)
+         ====================================================================== -->
+    <div id="js-cart-overlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true"></div>
+
+    <aside id="js-cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#121A2B] border-l border-[#1F2A40] shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-out" role="dialog" aria-modal="true" aria-label="Aperçu de ma commande">
+      <!-- En-tête du Tiroir -->
+      <div class="p-4 sm:p-5 border-b border-[#1F2A40] flex items-center justify-between bg-[#0B1220]/60">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#FF7A1A]/10 border border-[#FF7A1A]/30 flex items-center justify-center text-[#FF7A1A]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z"/></svg>
+          </div>
+          <div>
+            <h2 class="font-display font-black text-base text-[#F5F7FA] leading-none">Ma Commande</h2>
+            <p class="text-[10px] text-[#94A3B8] uppercase tracking-wider mt-1">Aperçu en direct • Bamako</p>
+          </div>
+          <span id="js-drawer-count" class="ml-1 px-2.5 py-0.5 rounded-full bg-[#0B1220] border border-[#1F2A40] text-xs font-mono font-bold text-[#FFB020]">0</span>
+        </div>
+        <button id="js-cart-close" type="button" aria-label="Fermer le tiroir de commande" class="p-2 rounded-xl text-[#94A3B8] hover:text-[#F5F7FA] hover:bg-white/5 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Corps du Tiroir (Liste des articles ou état vide) -->
+      <div id="js-drawer-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3">
+        <!-- Rendu dynamique par cart.js -->
+      </div>
+
+      <!-- Pied du Tiroir avec sous-total, livraison 0 FCFA et validation -->
+      <div id="js-drawer-footer" class="p-4 sm:p-5 border-t border-[#1F2A40] bg-[#0B1220]/90 backdrop-blur-md space-y-3">
+        <div class="flex items-center justify-between text-xs text-[#94A3B8]">
+          <span>Frais de livraison à Bamako</span>
+          <span class="text-[#25D366] font-bold">0 FCFA (Offerte)</span>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-[#1F2A40]/60">
+          <span class="text-sm font-bold text-[#F5F7FA]">Total de votre sélection</span>
+          <span id="js-drawer-total" class="font-display font-black text-xl text-[#FF7A1A] font-mono">0 FCFA</span>
+        </div>
+        <div class="grid grid-cols-1 gap-2 pt-1">
+          <a href="/commande/" class="ks-btn ks-btn-primary w-full text-center text-xs py-3 font-bold flex items-center justify-center gap-2">
+            <span>Passer à la finalisation</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <button id="js-drawer-vider" type="button" class="text-[11px] text-[#64748B] hover:text-[#EF4444] transition text-center py-1 cursor-pointer">
+            Vider le panier
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         BOUTON WHATSAPP FLOTTANT AVEC LÉGÈRE ANIMATION DE PULSATION
+         ====================================================================== -->
     <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" aria-label="Écrire à la boutique sur WhatsApp"
-       class="js-wa-fab fixed bottom-safe-wa right-safe-wa z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-500 p-4 sm:px-5 sm:py-3 font-extrabold text-white shadow-2xl shadow-orange-500/40 sm:hover:scale-105 transition active:scale-95 border border-orange-400">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg>
-      <span class="sr-only sm:not-sr-only text-xs tracking-wide uppercase font-black">Commander via WhatsApp</span>
+       class="js-wa-fab fixed bottom-safe-wa right-safe-wa z-40 flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] p-3.5 sm:px-5 sm:py-3.5 font-bold text-[#0B1220] shadow-2xl transition active:scale-95 wa-float-pulse group">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="shrink-0 group-hover:scale-110 transition-transform">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"/>
+      </svg>
+      <span class="sr-only sm:not-sr-only text-xs tracking-wider uppercase font-black">WhatsApp</span>
     </a>
 
     <!-- Flèche de raccourci : remonter en haut de page (apparaît après défilement) -->
@@ -235,7 +346,30 @@ const commerce = {
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
     </button>
 
-    <div id="toast" role="status" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-orange-500 px-5 py-3 text-xs font-black text-white opacity-0 shadow-2xl transition-opacity"></div>
+    <div id="toast" role="status" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl bg-[#FF7A1A] px-5 py-3 text-xs font-black text-[#0B1220] opacity-0 shadow-2xl transition-opacity"></div>
+
+    <style is:global>
+      /* Animation de pulsation douce du bouton WhatsApp flottant */
+      @keyframes wa-pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+        }
+      }
+      .wa-float-pulse {
+        animation: wa-pulse 2.2s infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wa-float-pulse {
+          animation: none !important;
+        }
+      }
+    </style>
 
     <script>
       // Marquer les fiches produit (la barre sticky y remplace le bouton WhatsApp flottant)
@@ -262,9 +396,6 @@ const commerce = {
 
     <script>
       // ─── Synchronisation vitrine ←→ profil admin (dynamique) ───
-      // Les coordonnées saisies dans l'admin (/admin/profil) sont reflétées ici en direct,
-      // y compris quand le profil est modifié depuis un autre onglet (événement storage).
-      // Sans valeur persistée, le rendu statique d'origine (config.ts) reste affiché.
       const setIf = (sel: string, v: string) => {
         if (!v) return;
         document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
@@ -280,34 +411,123 @@ const commerce = {
         appliquerProfil(JSON.parse(localStorage.getItem('konate_profil_v2') || 'null'));
       } catch { /* localStorage indisponible : valeurs statiques conservées */ }
 
-      // Mise à jour en direct quand le profil est modifié depuis un autre onglet (ex : le back-office admin)
       window.addEventListener('storage', (e) => {
         if (e.key !== 'konate_profil_v2') return;
-        try { appliquerProfil(JSON.parse(e.newValue || 'null')); } catch { /* valeur illisible : état courant conservé */ }
+        try { appliquerProfil(JSON.parse(e.newValue || 'null')); } catch {}
       });
     </script>
 
     <script>
-      import { ajouter, compter } from '../scripts/cart.js';
-      const maj = () => {
-        const n = compter();
+      import { lire, ajouter, changerQte, retirer, vider, compter, total, fmt, ouvrirPanier, fermerPanier, basculerPanier } from '../scripts/cart.js';
+
+      const drawerBody = document.getElementById('js-drawer-body');
+      const drawerCount = document.getElementById('js-drawer-count');
+      const drawerTotal = document.getElementById('js-drawer-total');
+      const drawerFooter = document.getElementById('js-drawer-footer');
+      const cartOverlay = document.getElementById('js-cart-overlay');
+      const cartClose = document.getElementById('js-cart-close');
+      const cartToggle = document.getElementById('js-cart-toggle');
+      const viderBtn = document.getElementById('js-drawer-vider');
+
+      // Mise à jour de la pastille d'en-tête et du Drawer
+      const majRenduPanier = () => {
+        const liste = lire();
+        const nbArticles = compter();
+        const tot = total();
+
+        // 1. Pastille dans l'en-tête
         document.querySelectorAll('[data-cart-count]').forEach((el) => {
-          el.textContent = String(n);
-          el.classList.toggle('hidden', n === 0);
+          el.textContent = String(nbArticles);
+          el.classList.toggle('hidden', nbArticles === 0);
         });
+
+        // 2. Éléments du Drawer
+        if (drawerCount) drawerCount.textContent = String(nbArticles);
+        if (drawerTotal) drawerTotal.textContent = fmt(tot) + ' FCFA';
+
+        if (drawerBody) {
+          if (liste.length === 0) {
+            drawerBody.innerHTML = `
+              <div class="py-12 px-4 text-center space-y-3">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0B1220] border border-[#1F2A40] flex items-center justify-center text-2xl text-[#94A3B8]">🛒</div>
+                <h3 class="font-display font-extrabold text-sm text-[#F5F7FA]">Votre commande est vide</h3>
+                <p class="text-xs text-[#94A3B8] max-w-xs mx-auto">Ajoutez des haltères, bancs ou machines depuis le catalogue.</p>
+                <div class="pt-2">
+                  <a href="/catalogue/" class="ks-btn ks-btn-secondary ks-btn-sm" onclick="document.getElementById('js-cart-close')?.click()">Découvrir le catalogue →</a>
+                </div>
+              </div>
+            `;
+            if (drawerFooter) drawerFooter.classList.add('hidden');
+          } else {
+            if (drawerFooter) drawerFooter.classList.remove('hidden');
+            drawerBody.innerHTML = liste.map((x: any) => `
+              <div class="p-3.5 rounded-xl bg-[#0B1220] border border-[#1F2A40] flex items-center justify-between gap-3 group">
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-display font-bold text-xs sm:text-sm text-[#F5F7FA] truncate">${x.nom}</h4>
+                  <p class="text-xs font-mono font-bold text-[#FF7A1A] mt-0.5">${fmt(x.prix)} FCFA</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center rounded-lg bg-[#121A2B] border border-[#1F2A40]">
+                    <button type="button" data-drawer-act="moins" data-slug="${x.slug}" aria-label="Diminuer" class="w-7 h-7 text-[#94A3B8] hover:text-[#F5F7FA] font-bold flex items-center justify-center cursor-pointer">-</button>
+                    <span class="w-6 text-center font-mono font-bold text-xs text-[#F5F7FA]">${x.qte}</span>
+                    <button type="button" data-drawer-act="plus" data-slug="${x.slug}" aria-label="Augmenter" class="w-7 h-7 text-[#94A3B8] hover:text-[#F5F7FA] font-bold flex items-center justify-center cursor-pointer">+</button>
+                  </div>
+                  <button type="button" data-drawer-act="supprimer" data-slug="${x.slug}" aria-label="Supprimer" class="w-7 h-7 rounded-lg text-[#64748B] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
       };
-      maj();
-      window.addEventListener('commande-maj', maj);
+
+      majRenduPanier();
+      window.addEventListener('commande-maj', majRenduPanier);
+
+      // Écouteurs pour le Drawer
+      if (cartToggle) cartToggle.addEventListener('click', basculerPanier);
+      if (cartClose) cartClose.addEventListener('click', fermerPanier);
+      if (cartOverlay) cartOverlay.addEventListener('click', fermerPanier);
+
+      // Actions dans le Drawer (quantités / suppression)
+      if (drawerBody) {
+        drawerBody.addEventListener('click', (e) => {
+          const btn = (e.target as HTMLElement).closest('button[data-drawer-act]') as HTMLButtonElement | null;
+          if (!btn) return;
+          const slug = btn.dataset.slug!;
+          const act = btn.dataset.drawerAct;
+          if (act === 'plus') changerQte(slug, 1);
+          else if (act === 'moins') changerQte(slug, -1);
+          else if (act === 'supprimer') retirer(slug);
+        });
+      }
+
+      if (viderBtn) {
+        viderBtn.addEventListener('click', () => {
+          if (confirm('Voulez-vous vider tous les articles de votre panier ?')) {
+            vider();
+          }
+        });
+      }
+
+      // Écouteur global pour « Ajouter à ma commande »
       let timer: any;
       document.addEventListener('click', (e) => {
         const btn = (e.target as HTMLElement).closest('.js-ajouter') as HTMLElement | null;
         if (!btn) return;
-        ajouter({ slug: btn.dataset.slug, nom: btn.dataset.nom, prix: btn.dataset.prix });
+        ajouter({
+          slug: btn.dataset.slug,
+          nom: btn.dataset.nom,
+          prix: btn.dataset.prix,
+          image: btn.dataset.image || ''
+        });
+        ouvrirPanier();
         const t = document.getElementById('toast')!;
-        t.textContent = '⚡ Ajouté à votre commande avec succès !';
-        t.style.opacity = '1';
-        clearTimeout(timer);
-        timer = setTimeout(() => (t.style.opacity = '0'), 2000);
+        if (t) {
+          t.textContent = `⚡ « ${btn.dataset.nom || 'Article'} » ajouté à votre commande !`;
+          t.style.opacity = '1';
+          clearTimeout(timer);
+          timer = setTimeout(() => (t.style.opacity = '0'), 2500);
+        }
       });
 
       // Mobile hamburger menu
@@ -332,7 +552,10 @@ const commerce = {
           if (!panel.contains(t) && !btn.contains(t)) setOpen(false);
         });
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') setOpen(false);
+          if (e.key === 'Escape') {
+            setOpen(false);
+            fermerPanier();
+          }
         });
         panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
       };
@@ -351,4 +574,5 @@ const commerce = {
     </script>
   </body>
 </html>
+
 

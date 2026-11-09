@@ -1,87 +1,313 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProductCard from '../components/ProductCard.astro';
 import { categories, site } from '../config';
-import { produits } from '../lib/products';
-const produitsVisibles = produits.filter((p) => p.disponibilite !== 'epuise');
+import { produits, formatPrix, nomCategorie } from '../lib/products';
+import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
 ---
-<Layout titre="Catalogue Complet" description={`Catalogue de matériel de gym de ${site.nom} : haltères, bancs, machines, cardio, accessoires. Prix en FCFA, livraison gratuite à Bamako.`}>
-  <div class="container-x py-10 space-y-8">
-    <!-- Centered Header Titles -->
-    <div class="space-y-2 text-center">
-      <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">Catalogue Équipement Gym & Fitness</h1>
-      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 text-center max-w-xl mx-auto">Tous les tarifs sont indiqués en FCFA, livraison gratuite incluse à Bamako et environs.</p>
+
+<Layout
+  titre="Catalogue Complet"
+  description={`Catalogue complet de matériel de gym à Bamako (${site.nom}) : haltères, bancs, machines, barres, disques et cardio. Prix en FCFA, livraison gratuite à Bamako.`}
+>
+  <div class="max-w-7xl mx-auto py-8 sm:py-12 px-3 sm:px-6 space-y-8">
+    
+    <!-- En-tête de page -->
+    <div class="text-center space-y-2 max-w-2xl mx-auto">
+      <span class="ks-badge ks-badge-delivery">Catalogue Officiel Bamako</span>
+      <h1 class="font-display text-2xl sm:text-4xl md:text-5xl font-black text-[#F5F7FA] tracking-tight">
+        Tout Notre Équipement Gym
+      </h1>
+      <p class="text-xs sm:text-sm text-[#94A3B8]">
+        Tarifs en FCFA avec livraison 100% offerte à Bamako. Paiement Orange Money ({site.orangeMoney}) ou en espèces à la livraison.
+      </p>
     </div>
 
-    <!-- Search & Sort Row -->
-    <div class="grid gap-3 sm:grid-cols-[1fr_auto] max-w-3xl mx-auto">
-      <div class="relative">
-        <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <input id="recherche" type="search" placeholder="Rechercher un produit (ex: haltère, tapis, banc)..." aria-label="Rechercher un produit"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] pl-10 pr-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 transition shadow-sm" />
+    <!-- Barre de Contrôles : Recherche, Catégorie, Filtre Prix & Tri -->
+    <div class="p-4 sm:p-5 rounded-2xl bg-[#121A2B] border border-[#1F2A40] shadow-xl space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        
+        <!-- Barre de recherche instantanée (4 cols desktop) -->
+        <div class="sm:col-span-2 lg:col-span-4 relative">
+          <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="recherche"
+            type="search"
+            placeholder="Rechercher (ex: haltère, banc, tapis, barre, whey)..."
+            aria-label="Rechercher un produit"
+            class="ks-input !pl-11"
+          />
+        </div>
+
+        <!-- Filtre Catégorie en select (3 cols desktop) -->
+        <div class="sm:col-span-1 lg:col-span-3">
+          <select id="filtre-categorie" aria-label="Filtrer par catégorie" class="ks-select font-bold">
+            <option value="">🏷️ Toutes les catégories ({produits.length})</option>
+            {categories.map((c) => {
+              const nb = produits.filter((p) => p.categorie === c.id).length;
+              return (
+                <option value={c.id}>
+                  {c.icone} {c.nom} ({nb})
+                </option>
+              );
+            })}
+          </select>
+        </div>
+
+        <!-- Filtre par Gamme de Prix (3 cols desktop) -->
+        <div class="sm:col-span-1 lg:col-span-3">
+          <select id="filtre-prix" aria-label="Filtrer par prix" class="ks-select">
+            <option value="tous">Tous les tarifs</option>
+            <option value="moins-25k">Moins de 25 000 FCFA</option>
+            <option value="25k-75k">25 000 à 75 000 FCFA</option>
+            <option value="plus-75k">Plus de 75 000 FCFA</option>
+          </select>
+        </div>
+
+        <!-- Tri (2 cols desktop) -->
+        <div class="sm:col-span-2 lg:col-span-2">
+          <select id="tri" aria-label="Trier les produits" class="ks-select font-bold">
+            <option value="populaire">Nouveautés & Populaires</option>
+            <option value="prix-asc">Prix : Croissant</option>
+            <option value="prix-desc">Prix : Décroissant</option>
+            <option value="nom">Nom : A à Z</option>
+          </select>
+        </div>
       </div>
-      <select id="tri" aria-label="Trier" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] px-4 py-3 text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 transition shadow-sm">
-        <option value="nom">Trier par Nom (A-Z)</option>
-        <option value="prix-asc">Prix croissant</option>
-        <option value="prix-desc">Prix décroissant</option>
-      </select>
     </div>
 
-    <!-- Centered Chips filters -->
-    <div id="chips" class="flex flex-wrap items-center justify-center gap-2">
-      <button type="button" data-cat="" class="chip px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition">Tous les articles</button>
-      {categories.map((c) => (
-        <button type="button" data-cat={c.id} class="chip px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shadow-sm">{c.nom}</button>
-      ))}
+    <!-- Grille de Tous les Produits -->
+    <div id="grille" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      {produits.map((p) => {
+        const urlProduit = new URL(`/produits/${p.slug}/`, site.url).href;
+        const estEpuise = p.disponibilite === 'epuise';
+        const imgBase = p.images[0].replace(/\.(jpg|jpeg|png)$/, '');
+
+        return (
+          <article
+            class="ks-product-card product-card group"
+            data-cat={p.categorie}
+            data-nom={p.nom.toLowerCase()}
+            data-prix={p.prix}
+            data-dispo={p.disponibilite}
+            data-populaire={p.populaire ? '1' : '0'}
+          >
+            <!-- Média 4:3 avec zoom doux -->
+            <a href={`/produits/${p.slug}/`} class="ks-product-media block aspect-[4/3] relative overflow-hidden bg-[#0B1220] rounded-xl border border-white/5">
+              <div class="ks-product-badges">
+                {estEpuise ? (
+                  <span class="ks-badge ks-badge-out">
+                    <span class="ks-badge-dot"></span>
+                    Épuisé
+                  </span>
+                ) : (
+                  <span class="ks-badge ks-badge-stock">
+                    <span class="ks-badge-dot"></span>
+                    En stock
+                  </span>
+                )}
+                <span class="ks-badge ks-badge-delivery">
+                  Livraison 0 FCFA
+                </span>
+              </div>
+              <picture>
+                <source
+                  type="image/avif"
+                  srcset={`${imgBase}-400w.avif 400w, ${imgBase}.avif 800w`}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
+                />
+                <source
+                  type="image/webp"
+                  srcset={`${imgBase}-400w.webp 400w, ${imgBase}.webp 800w`}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
+                />
+                <img
+                  src={`${imgBase}.webp`}
+                  alt={p.nom}
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                  class="w-full h-full object-cover p-1 transition-transform duration-300 group-hover:scale-105"
+                />
+              </picture>
+            </a>
+
+            <!-- Détails du produit -->
+            <div class="mt-4 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#FF7A1A]">
+                  {nomCategorie(p.categorie)}
+                </span>
+                <h3 class="font-display font-extrabold text-base text-[#F5F7FA] mt-1 group-hover:text-[#FF7A1A] transition line-clamp-1">
+                  <a href={`/produits/${p.slug}/`}>{p.nom}</a>
+                </h3>
+                <p class="text-xs text-[#94A3B8] mt-1 line-clamp-2 leading-relaxed">
+                  {p.description}
+                </p>
+              </div>
+
+              <!-- Prix & mention livraison -->
+              <div class="pt-3 mt-3 border-t border-[#1F2A40] flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase font-semibold text-[#64748B] block leading-none">Tarif Bamako</span>
+                  <p class="font-display font-black text-lg text-[#FF7A1A] font-mono tracking-tight mt-0.5">
+                    {formatPrix(p.prix)}
+                  </p>
+                </div>
+                <span class="text-xs font-black text-[#FFB020] bg-[#FFB020]/15 border border-[#FFB020]/35 px-2.5 py-1 rounded-lg tracking-wide whitespace-nowrap shadow-sm">
+                  Livraison 0 FCFA
+                </span>
+              </div>
+
+              <!-- Boutons d'action -->
+              <div class="grid gap-2 mt-4">
+                {estEpuise ? (
+                  <a
+                    href={lienWhatsApp(messageRetour(p.nom, urlProduit))}
+                    target="_blank"
+                    rel="noopener"
+                    class="ks-btn ks-btn-secondary w-full text-center text-xs py-2.5 !border-[#EF4444]/40 hover:!bg-[#EF4444]/10 hover:!text-[#F87171]"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path>
+                    </svg>
+                    <span>Demander réapprovisionnement WhatsApp</span>
+                  </a>
+                ) : (
+                  <>
+                    <a
+                      href={lienWhatsApp(messageProduit(p.nom, p.prix, urlProduit))}
+                      target="_blank"
+                      rel="noopener"
+                      class="ks-btn ks-btn-whatsapp w-full text-center"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path>
+                      </svg>
+                      <span>Commander sur WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      class="js-ajouter ks-btn ks-btn-secondary w-full text-center font-bold"
+                      data-slug={p.slug}
+                      data-nom={p.nom}
+                      data-prix={p.prix}
+                      data-image={p.images[0]}
+                    >
+                      <svg class="w-4 h-4 text-[#FF7A1A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M12 4v16m8-8H4"/></svg>
+                      <span>Ajouter à ma commande</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
 
-    <!-- Product Grid -->
-    <div id="grille" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {produitsVisibles.map((p) => <ProductCard p={p} />)}
+    <!-- Message aucun résultat -->
+    <div id="vide" class="hidden py-14 px-4 text-center space-y-3 rounded-2xl bg-[#121A2B] border border-[#1F2A40]">
+      <div class="text-3xl text-[#94A3B8]">🔍</div>
+      <h3 class="font-display font-extrabold text-base text-[#F5F7FA]">Aucun équipement ne correspond à vos filtres</h3>
+      <p class="text-xs text-[#94A3B8] max-w-md mx-auto">
+        Modifiez votre recherche ou contactez-nous directement pour commander un matériel spécifique non listé.
+      </p>
+      <div class="pt-2">
+        <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" class="ks-btn ks-btn-whatsapp ks-btn-sm">
+          Demande sur mesure sur WhatsApp →
+        </a>
+      </div>
     </div>
 
-    <p id="vide" class="hidden py-12 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
-      Aucun article ne correspond à votre recherche. <a class="font-bold text-emerald-600 dark:text-emerald-400 underline" href="/#contact">Contactez-nous sur WhatsApp</a> pour passer une commande sur mesure.
-    </p>
   </div>
 
   <script>
     const grille = document.getElementById('grille')!;
     const cartes = Array.from(grille.querySelectorAll<HTMLElement>('.product-card'));
     const rech = document.getElementById('recherche') as HTMLInputElement;
+    const filtreCat = document.getElementById('filtre-categorie') as HTMLSelectElement;
+    const filtrePrix = document.getElementById('filtre-prix') as HTMLSelectElement;
     const tri = document.getElementById('tri') as HTMLSelectElement;
-    const chips = Array.from(document.querySelectorAll<HTMLElement>('.chip'));
     const vide = document.getElementById('vide')!;
+
     const normaliser = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    let cat = new URLSearchParams(location.search).get('cat') || '';
+    let catActive = new URLSearchParams(location.search).get('cat') || '';
 
-    function appliquer() {
+    // Si une catégorie est pré-sélectionnée par l'URL (ex: depuis la page d'accueil)
+    if (catActive && filtreCat) {
+      filtreCat.value = catActive;
+    }
+
+    function appliquerFiltres() {
       const q = normaliser(rech.value.trim());
+      const tranche = filtrePrix.value;
+      const cat = filtreCat ? filtreCat.value : catActive;
       let visibles = 0;
-      cartes.forEach((c) => {
-        const ok = (!cat || c.dataset.cat === cat) && (!q || normaliser(c.dataset.nom!).includes(q)) && c.dataset.dispo !== 'epuise';
-        c.classList.toggle('hidden', !ok);
-        if (ok) visibles++;
-      });
-      const tries = [...cartes].sort((a, b) => {
-        if (tri.value === 'prix-asc') return Number(a.dataset.prix) - Number(b.dataset.prix);
-        if (tri.value === 'prix-desc') return Number(b.dataset.prix) - Number(a.dataset.prix);
-        return a.dataset.nom!.localeCompare(b.dataset.nom!, 'fr');
-      });
-      tries.forEach((c) => grille.appendChild(c));
-      vide.classList.toggle('hidden', visibles > 0);
 
-      chips.forEach((ch) => {
-        const actif = (ch.dataset.cat || '') === cat;
-        ch.className = actif
-          ? 'chip px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-slate-950 transition shadow-sm'
-          : 'chip px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shadow-sm';
+      cartes.forEach((c) => {
+        const catCard = c.dataset.cat || '';
+        const nomCard = normaliser(c.dataset.nom || '');
+        const prixCard = Number(c.dataset.prix || 0);
+
+        // 1. Filtre catégorie
+        const matchCat = !cat || catCard === cat;
+
+        // 2. Filtre recherche textuelle
+        const matchRech = !q || nomCard.includes(q);
+
+        // 3. Filtre tranche de prix
+        let matchPrix = true;
+        if (tranche === 'moins-25k') matchPrix = prixCard < 25000;
+        else if (tranche === '25k-75k') matchPrix = prixCard >= 25000 && prixCard <= 75000;
+        else if (tranche === 'plus-75k') matchPrix = prixCard > 75000;
+
+        const estVisible = matchCat && matchRech && matchPrix;
+        c.classList.toggle('hidden', !estVisible);
+        if (estVisible) visibles++;
+      });
+
+      // Tri des cartes visibles
+      const modeTri = tri.value;
+      const cartesTriees = [...cartes].sort((a, b) => {
+        const prixA = Number(a.dataset.prix || 0);
+        const prixB = Number(b.dataset.prix || 0);
+
+        if (modeTri === 'prix-asc') return prixA - prixB;
+        if (modeTri === 'prix-desc') return prixB - prixA;
+        if (modeTri === 'populaire') {
+          const popA = Number(a.dataset.populaire || 0);
+          const popB = Number(b.dataset.populaire || 0);
+          if (popB !== popA) return popB - popA;
+        }
+        return (a.dataset.nom || '').localeCompare(b.dataset.nom || '', 'fr');
+      });
+
+      cartesTriees.forEach((c) => grille.appendChild(c));
+      vide.classList.toggle('hidden', visibles > 0);
+    }
+
+    if (filtreCat) {
+      filtreCat.addEventListener('change', () => {
+        catActive = filtreCat.value;
+        const url = new URL(window.location.href);
+        if (catActive) {
+          url.searchParams.set('cat', catActive);
+        } else {
+          url.searchParams.delete('cat');
+        }
+        window.history.replaceState(null, '', url.toString());
+        appliquerFiltres();
       });
     }
 
-    chips.forEach((ch) => ch.addEventListener('click', () => { cat = ch.dataset.cat || ''; appliquer(); }));
-    rech.addEventListener('input', appliquer);
-    tri.addEventListener('change', appliquer);
-    appliquer();
+    rech.addEventListener('input', appliquerFiltres);
+    filtrePrix.addEventListener('change', appliquerFiltres);
+    tri.addEventListener('change', appliquerFiltres);
+
+    appliquerFiltres();
   </script>
 </Layout>

@@ -1,321 +1,853 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProductCard from '../components/ProductCard.astro';
 import { site } from '../config';
-import { produits } from '../lib/products';
-import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
+import { produits, formatPrix } from '../lib/products';
+import { lienWhatsApp, messageAccueil, messageProduit } from '../lib/whatsapp';
 
+// Produits en vedette disponibles
 const vedettes = produits.filter((p) => p.vedette && p.disponibilite !== 'epuise').slice(0, 4);
 
-const etapesLivraison = [
-  ['1. Choisissez vos produits', 'Parcourez le catalogue et ajoutez vos haltères, disques, bancs ou machines à votre panier.'],
-  ['2. Envoi sur WhatsApp', 'Cliquez sur "Envoyer ma commande". Notre message pré-rédigé s\'ouvre directement sur WhatsApp.'],
-  ['3. Confirmation de la Boutique', 'Le propriétaire vérifie le stock disponible et confirme votre numéro de facture, l\'adresse de livraison et le délai.'],
-  [`4. Paiement Orange Money (${site.orangeMoney}) ou Espèces`, `Effectuez le règlement ou l'acompte au numéro officiel Orange Money ${site.orangeMoney}, ou convenez d'un paiement à la livraison.`],
-  ['5. Livraison Gratuite & Reçu', 'Notre livreur vous dépose votre matériel à domicile avec votre bon de livraison et facture PDF sous garantie.']
+// Catégories avec visuels réels pour e-commerce gym
+const categoriesGym = [
+  {
+    id: 'halteres',
+    nom: 'Haltères',
+    url: '/catalogue/?cat=musculation',
+    image: '/images/halteres-reglables.webp',
+    desc: 'Haltères fixes & réglables de 2,5 à 24 kg'
+  },
+  {
+    id: 'bancs',
+    nom: 'Bancs',
+    url: '/catalogue/?cat=bancs',
+    image: '/images/banc-reglable.webp',
+    desc: 'Bancs plats, inclinables & déclinables pro'
+  },
+  {
+    id: 'barres',
+    nom: 'Barres & Disques',
+    url: '/catalogue/?cat=poids',
+    image: '/images/barre-olympique.webp',
+    desc: 'Barres olympiques, EZ curl & disques fonte'
+  },
+  {
+    id: 'cardio',
+    nom: 'Cardio',
+    url: '/catalogue/?cat=cardio',
+    image: '/images/velo-spinning.webp',
+    desc: 'Vélos spinning, elliptiques & tapis de course'
+  },
+  {
+    id: 'machines',
+    nom: 'Machines',
+    url: '/catalogue/?cat=machines',
+    image: '/images/station-musculation.webp',
+    desc: 'Stations complètes, leg press & tirage'
+  }
 ];
 
+// Timeline 5 étapes de commande
+const etapesCommande = [
+  {
+    num: '01',
+    titre: 'Choisissez vos équipements',
+    texte: 'Parcourez le catalogue et sélectionnez vos haltères, bancs ou machines adaptés à votre objectif.'
+  },
+  {
+    num: '02',
+    titre: 'Envoyez sur WhatsApp',
+    texte: 'Cliquez sur « Commander sur WhatsApp ». Le message pré-rempli avec les références exactes s\'ouvre instantanément.'
+  },
+  {
+    num: '03',
+    titre: 'Validation de disponibilité',
+    texte: 'Notre équipe vérifie le stock en direct à Banankabougou, confirme le délai et vous attribue un bon de commande.'
+  },
+  {
+    num: '04',
+    titre: `Orange Money (${site.orangeMoney}) ou Cash`,
+    texte: 'Réglez en toute sécurité via Orange Money au 82 44 58 07, ou payez en espèces directement à la livraison.'
+  },
+  {
+    num: '05',
+    titre: 'Livraison 0 FCFA & Montage',
+    texte: 'Notre livreur dépose votre matériel à domicile avec bon de livraison, facture officielle et montage offert.'
+  }
+];
+
+// Avis clients d'exemple clairement balisés "à remplacer"
+const avisClientsExemples = [
+  {
+    nom: 'Amadou D. — Salle privée ACI 2000',
+    statut: 'Témoignage d\'exemple à remplacer par un retour réel',
+    note: 5,
+    produit: 'Banc Réglable Pro + Haltères 24 kg',
+    date: 'Octobre 2026',
+    commentaire: 'Livraison reçue en moins de 3 heures à l\'ACI 2000. Le banc est très stable et supporte les charges lourdes sans aucun jeu. Paiement Orange Money immédiat après inspection.'
+  },
+  {
+    nom: 'Fatoumata S. — Fitness à Domicile (Badalabougou)',
+    statut: 'Témoignage d\'exemple à remplacer par un retour réel',
+    note: 5,
+    produit: 'Vélo de Spinning + Tapis de sol',
+    date: 'Septembre 2026',
+    commentaire: 'Le technicien est venu monter le vélo gratuitement dans mon salon à Badalabougou. Très poli et efficace. La qualité est au rendez-vous, je recommande sans hésiter.'
+  },
+  {
+    nom: 'Ibrahim K. — Banankabougou',
+    statut: 'Témoignage d\'exemple à remplacer par un retour réel',
+    note: 5,
+    produit: 'Barre Olympique 20 kg + Disques 50 kg',
+    date: 'Octobre 2026',
+    commentaire: 'Boutique locale très sérieuse à Banankabougou. J\'ai pu tester la barre avant de finaliser la commande. Le gérant est passionné et de bon conseil pour le choix des poids.'
+  }
+];
+
+// Questions FAQ réelles
 const questionsFaq = [
-  ["La livraison est-elle vraiment 100% gratuite à Bamako ?", `Oui ! La livraison est intégralement gratuite à Bamako et dans les zones environnantes. Aucun supplément ou frais caché n'est ajouté à votre facture.`],
-  ["Comment s'effectue le règlement par Orange Money ?", `Le paiement s'effectue sur le numéro Orange Money officiel de la boutique (${site.orangeMoney}) après confirmation de la disponibilité de votre matériel sur WhatsApp. Notre système vérifie la référence unique de transaction Orange Money avant l'expédition.`],
-  ["Est-il possible de payer un acompte pour les grosses machines ?", `Oui, pour les appareils volumineux (stations de musculation, tapis de course), vous pouvez verser un acompte à la commande, puis régler le solde à la livraison auprès de notre livreur.`],
-  ["Quelle est la durée de garantie sur le matériel de gym ?", `Tous nos appareils de musculation et de cardio bénéficient d'une garantie commerciale de 6 à 24 mois. Une fiche de garantie avec numéro de série est remise à la livraison.`],
-  ["Le montage des machines est-il inclus à la livraison ?", `Oui ! Pour les stations de musculation et les tapis de course, l'assemblage et le montage sur place par notre technicien à Bamako sont offerts sans frais supplémentaires.`],
-  ["Que faire si un produit est affiché \"Épuisé\" ?", `Si un article est momentanément en rupture, cliquez sur "Demander le réapprovisionnement sur WhatsApp". Nous vous indiquerons la date de la prochaine livraison fournisseur.`],
-  ["Puis-je annuler ou échanger un article après réception ?", `Les retours et échanges sont acceptés sous 7 jours à condition que l'équipement n'ait subi aucune détérioration et soit retourné avec sa facture d'origine.`]
+  ["La livraison est-elle vraiment 100% gratuite à Bamako ?", `Oui ! La livraison est intégralement gratuite à Bamako (Banankabougou, ACI 2000, Badalabougou, Hamdallaye, Yirimadio, etc.). Aucun supplément n'est ajouté à votre facture.`],
+  ["Comment s'effectue le règlement par Orange Money ?", `Le paiement s'effectue sur le numéro Orange Money officiel de la boutique (${site.orangeMoney}) après confirmation de la disponibilité de votre matériel sur WhatsApp.`],
+  ["Est-il possible de payer un acompte pour les grosses machines ?", `Oui, pour les appareils volumineux (stations multi-postes, tapis de course), vous pouvez verser un acompte à la réservation et solder à la livraison auprès de notre livreur.`],
+  ["Quelle est la durée de garantie sur le matériel de gym ?", `Tous nos appareils de musculation et cardio bénéficient d'une garantie commerciale de 6 à 24 mois. Une facture PDF avec numéro de série vous est remise à la livraison.`],
+  ["Le montage des machines est-il inclus à la livraison ?", `Oui ! Pour les stations complètes et les tapis de course, le montage et les réglages sur place à Bamako sont offerts par notre équipe technique.`]
 ];
 ---
-<Layout titre={site.nom} description={`Matériel de gym à ${site.ville} : haltères, bancs, machines, cardio. Livraison gratuite. Commandez facilement sur WhatsApp.`}>
-  <div class="relative isolate">
 
-  <!-- ═══════════ DÉCOR GRAPHIQUE ANIMÉ EN ARRIÈRE-PLAN ═══════════ -->
-  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-    <!-- Halos lumineux flottants -->
-    <div class="animate-ambient-1 absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-emerald-400/20 dark:bg-emerald-500/15 blur-3xl"></div>
-    <div class="animate-ambient-2 absolute top-[30%] -right-40 w-[26rem] h-[26rem] rounded-full bg-teal-400/15 dark:bg-emerald-400/10 blur-3xl"></div>
-    <div class="animate-ambient-3 absolute bottom-[10%] left-[15%] w-[22rem] h-[22rem] rounded-full bg-amber-300/15 dark:bg-amber-500/10 blur-3xl"></div>
-
-    <!-- Grille technique estompée -->
-    <div class="bg-grid-fade absolute inset-x-0 top-0 h-[60rem]"></div>
-
-    <!-- Pictogrammes fitness flottants -->
-    <svg class="animate-ambient-2 absolute top-40 left-[6%] w-24 h-24 sm:w-32 sm:h-32 text-emerald-500/15 dark:text-emerald-400/10 -rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round">
-      <path d="M6.5 5.5v13M3.5 8.5v7M17.5 5.5v13M20.5 8.5v7M6.5 12h11" />
-    </svg>
-    <svg class="animate-ambient-1 absolute top-[38%] right-[8%] w-20 h-20 sm:w-28 sm:h-28 text-emerald-500/15 dark:text-emerald-400/10 rotate-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9.5 4.5h5M12 4.5c-4 0-7 3-7 7a7 7 0 0 0 14 0c0-4-3-7-7-7z" />
-      <path d="M9 13.5c1-1.5 2-1.5 3 0s2 1.5 3 0" />
-    </svg>
-    <svg class="animate-ambient-3 absolute top-[62%] left-[4%] w-16 h-16 sm:w-24 sm:h-24 text-teal-500/15 dark:text-emerald-400/10 rotate-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M2.5 12h4l2.5-6 4.5 12 2.5-6h5.5" />
-    </svg>
-    <svg class="animate-ambient-2 absolute bottom-[6%] right-[12%] w-16 h-16 sm:w-20 sm:h-20 text-amber-500/15 dark:text-amber-400/10 -rotate-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 3c2 2.5 5 5 5 9a5 5 0 0 1-10 0c0-1.6.6-3 1.5-4.3.4 1.1 1.2 1.8 2.5 1.8-.8-2-.2-4.5 1-6.5z" />
-    </svg>
-  </div>
-
-  <!-- 1. HERO SECTION -->
-  <section class="relative py-10 sm:py-16">
-    <div class="grid gap-12 lg:grid-cols-12 items-center">
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
-          <span>⚡</span> Le Spécialiste Gym & Fitness à Bamako
-        </div>
-        <h1 class="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
-          Équipement Pro <span class="text-emerald-500 dark:text-emerald-400">Livré Gratuitement</span> Chez Vous.
-        </h1>
-        <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-          Haltères, disques de fonte, bancs inclinables, tapis de course et machines multi-fonctions. Payez par Orange Money ou à la livraison à Bamako.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-4 pt-2">
-          <a href="/catalogue/" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm tracking-wide transition shadow-xl shadow-emerald-500/20 active:scale-95 flex items-center gap-2">
-            <span>🏋️‍♂️</span> Explorer le Catalogue
-          </a>
-          <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-black text-sm tracking-wide transition border border-slate-200 dark:border-slate-700 active:scale-95 flex items-center gap-2 shadow-sm">
-            <span>💬</span> Discuter sur WhatsApp
-          </a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 relative">
-        <div class="relative rounded-3xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-3 shadow-xl dark:shadow-2xl group overflow-hidden">
-          <div class="relative rounded-2xl overflow-hidden w-full h-80 sm:h-96">
-            <video
-              autoplay muted loop playsinline
-              poster="/images/station-musculation.jpg"
-              class="absolute inset-0 w-full h-full object-cover"
-              preload="metadata"
-            >
-              <source src="/videos/gym-hero.mp4" type="video/mp4" />
-            </video>
-            <!-- Fallback image si la vidéo ne charge pas -->
-            <img
-              src="/images/station-musculation.jpg"
-              alt="Entraînement Gym — Konaté Service Bamako"
-              class="absolute inset-0 w-full h-full object-cover video-fallback"
-              loading="eager"
-            />
-          </div>
-        </div>
-      </div>
+<Layout
+  titre={site.nom}
+  description={`Matériel de gym et fitness professionnel à ${site.ville} : haltères, bancs, machines et cardio. Livraison gratuite à domicile, garantie 6-24 mois, paiement Orange Money ou espèces.`}
+  pleinEcran={true}
+>
+  <!-- ======================================================================
+       1. HERO PLEIN ÉCRAN AVEC VIDÉO, VOILE DÉGRADÉ & CALL-TO-ACTIONS
+       ====================================================================== -->
+  <section class="relative min-h-[90vh] sm:min-h-screen flex items-center justify-center overflow-hidden bg-[#0B1220]">
+    <!-- Vidéo de fond plein écran (muette, boucle, playsinline) -->
+    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="/images/station-musculation.webp"
+        class="w-full h-full object-cover object-center filter brightness-[0.95] contrast-[1.02]"
+      >
+        <source media="(min-width: 640px)" src="/videos/gym-hero.mp4" type="video/mp4" />
+      </video>
+      <!-- Fallback image haute performance mobile/connexion lente -->
+      <picture>
+        <source type="image/avif" srcset="/images/station-musculation-400w.avif 400w, /images/station-musculation.avif 800w" sizes="100vw" />
+        <source type="image/webp" srcset="/images/station-musculation-400w.webp 400w, /images/station-musculation.webp 800w" sizes="100vw" />
+        <img
+          src="/images/station-musculation.webp"
+          alt="Entraînement fitness Konaté Service Bamako"
+          width="1920"
+          height="1080"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="video-fallback absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.9] transition-opacity duration-700"
+        />
+      </picture>
+      <!-- Voile sombre dégradé d'accent et de contraste (éclairci pour valoriser la vidéo) -->
+      <div class="absolute inset-0 bg-gradient-to-b from-[#0B1220]/50 via-[#0B1220]/40 to-[#0B1220]/95"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_45%,_#0B1220_80%)]"></div>
     </div>
-  </section>
 
-  <!-- 2. PRODUITS EN VEDETTE -->
-  <section class="py-12">
-    <div class="flex items-end justify-between mb-6">
-      <div>
-        <h2 class="text-2xl font-black text-slate-900 dark:text-white">Produits en Vedette</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sélection des articles les plus demandés à Bamako.</p>
-      </div>
-      <a href="/catalogue/" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">Accéder au catalogue complet →</a>
-    </div>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {vedettes.map((p) => <ProductCard p={p} />)}
-    </div>
-  </section>
-
-  <!-- 3. LIVRAISON & PAIEMENT -->
-  <section id="livraison-paiement" class="py-16 scroll-mt-20">
-    <div class="space-y-8">
-      <div class="space-y-3 text-center">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mx-auto">
-          <span>🚚</span> Simple, Rapide & Gratuit
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">
-          Livraison & Paiement
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto text-center">
-          Commandez en 5 étapes simples : de la sélection du matériel jusqu'à la livraison gratuite à votre domicile à Bamako.
-        </p>
+    <!-- Contenu texte & CTA du Hero -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center flex flex-col items-center">
+      <!-- Badge de confiance supérieur -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#121A2B]/90 border border-[#1F2A40] text-[#FFB020] text-xs font-bold uppercase tracking-wider mb-6 shadow-xl backdrop-blur-md animate-fade-down">
+        <span class="w-2 h-2 rounded-full bg-[#FF7A1A] animate-ping"></span>
+        <span>Spécialiste Gym & Fitness à Bamako</span>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {etapesLivraison.map(([titre, texte], i) => (
-          <div class="relative rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 space-y-2 shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-black font-mono text-sm flex items-center justify-center">
-              {i + 1}
-            </div>
-            <h3 class="text-sm font-black text-slate-900 dark:text-white leading-snug">{titre}</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{texte}</p>
-          </div>
-        ))}
-      </div>
+      <!-- Titre principal percutant -->
+      <h1 class="font-display text-3xl xs:text-4xl sm:text-6xl md:text-7xl font-black text-[#F5F7FA] tracking-tight leading-[1.1] max-w-4xl mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+        Équipement Pro <span class="bg-gradient-to-r from-[#FF7A1A] to-[#FFB020] bg-clip-text text-transparent">Livré Gratuitement</span> Chez Vous.
+      </h1>
 
-      <div class="grid gap-4 sm:grid-cols-3">
-        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/25 p-5 text-center space-y-1">
-          <div class="text-2xl">🍊</div>
-          <div class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Orange Money</div>
-          <div class="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400">{site.orangeMoney}</div>
-        </div>
-        <div class="rounded-2xl bg-gradient-to-br from-amber-500/10 to-transparent border border-amber-500/25 p-5 text-center space-y-1">
-          <div class="text-2xl">💵</div>
-          <div class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Espèces acceptées</div>
-          <div class="text-sm font-bold text-slate-600 dark:text-slate-300">À la livraison ou en boutique</div>
-        </div>
-        <div class="rounded-2xl bg-gradient-to-br from-teal-500/10 to-transparent border border-teal-500/25 p-5 text-center space-y-1">
-          <div class="text-2xl">🚚</div>
-          <div class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">Livraison gratuite</div>
-          <div class="text-sm font-bold text-slate-600 dark:text-slate-300">{site.zoneLivraison} • {site.delaiLivraison}</div>
-        </div>
-      </div>
-    </div>
-  </section>
+      <!-- Sous-titre rassurant et localisé -->
+      <p class="text-sm sm:text-lg text-[#E2E8F0] max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+        Haltères, disques en fonte, bancs réglables renforcés, tapis de course et stations de musculation. Paiement sécurisé par Orange Money (<strong class="text-[#F5F7FA] font-bold">{site.orangeMoney}</strong>) ou en espèces à la livraison partout à Bamako.
+      </p>
 
-  <!-- 4. SECTION CONTACT & ADRESSE -->
-  <section id="contact" class="py-16 scroll-mt-20">
-    <div class="max-w-3xl mx-auto space-y-10">
-      <div class="space-y-3 text-center">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mx-auto">
-          <span>📍</span> Équipe & Boutique à Bamako
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">
-          Contactez Notre Boutique
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto text-center">
-          Une équipe réactive disponible pour répondre à vos questions sur le matériel de gym, la disponibilité et la livraison à Bamako.
-        </p>
-      </div>
+      <!-- Deux boutons d'action conformes au design system -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+        <!-- Bouton Orange : Explorer le catalogue -->
+        <a href="/catalogue/" class="ks-btn ks-btn-primary ks-btn-lg w-full sm:w-auto group">
+          <span>Explorer le catalogue</span>
+          <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
 
-      <!-- WhatsApp Card -->
-      <div class="bg-gradient-to-r from-slate-100 via-slate-50 to-slate-100 dark:from-[#111827] dark:via-[#192338] dark:to-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 space-y-5 shadow-xl dark:shadow-2xl flex flex-col items-center justify-center text-center">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-3xl font-black flex items-center justify-center border border-emerald-500/20">
-          💬
-        </div>
-        <div class="space-y-2 max-w-md mx-auto">
-          <h3 class="text-2xl font-black text-slate-900 dark:text-white text-center">Discuter directement sur WhatsApp</h3>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed text-center">
-            Notre canal privilégié. Nous vous assistons instantanément pour le choix de votre équipement, la vérification du stock et la livraison.
-          </p>
-        </div>
-        <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow-xl shadow-emerald-500/20 active:scale-95">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2z"/></svg>
-          <span>Ouvrir la Discussion WhatsApp ({site.whatsapp})</span>
+        <!-- Bouton Vert : Discuter sur WhatsApp -->
+        <a href={lienWhatsApp(messageAccueil)} target="_blank" rel="noopener" class="ks-btn ks-btn-whatsapp ks-btn-lg w-full sm:w-auto group">
+          <svg class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path>
+          </svg>
+          <span>Discuter sur WhatsApp</span>
         </a>
       </div>
 
-      <!-- Info Grid Cards -->
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
-          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">📍 Adresse Boutique</div>
-          <div class="text-base font-bold text-slate-900 dark:text-white text-center">{site.adresse}</div>
+      <!-- Micro-mentions de réassurance immédiate sous les CTA -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-[#94A3B8]">
+        <span class="flex items-center gap-1.5 font-medium">
+          <span class="text-[#25D366]">✓</span> 0 FCFA de livraison
+        </span>
+        <span class="flex items-center gap-1.5 font-medium">
+          <span class="text-[#25D366]">✓</span> Paiement après vérification
+        </span>
+        <span class="flex items-center gap-1.5 font-medium">
+          <span class="text-[#25D366]">✓</span> Suivi atelier Banankabougou
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2. BANDEAU DE RÉASSURANCE SOUS LE HERO (4 ICÔNES SVG, SANS EMOJIS)
+       ====================================================================== -->
+  <section class="relative z-20 -mt-8 sm:-mt-10 max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-6 rounded-2xl bg-[#121A2B] border border-[#1F2A40] shadow-2xl shadow-black/60">
+      
+      <!-- 1. Livraison Gratuite -->
+      <div class="flex items-center gap-3 p-2 sm:p-3 rounded-xl bg-[#0B1220]/60 border border-[#1F2A40]/50">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-[#FF7A1A]/10 border border-[#FF7A1A]/20 flex items-center justify-center text-[#FF7A1A]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17h4V5H2v12h3m9 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0m9-12h4l3 5v7h-7V5z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-xs sm:text-sm text-[#F5F7FA] leading-tight">Livraison Gratuite</h3>
+          <p class="text-[11px] text-[#94A3B8] leading-tight mt-0.5">Partout à Bamako (0 FCFA)</p>
+        </div>
+      </div>
+
+      <!-- 2. Orange Money & Espèces -->
+      <div class="flex items-center gap-3 p-2 sm:p-3 rounded-xl bg-[#0B1220]/60 border border-[#1F2A40]/50">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-[#FFB020]/10 border border-[#FFB020]/20 flex items-center justify-center text-[#FFB020]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+            <circle cx="7" cy="15" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-xs sm:text-sm text-[#F5F7FA] leading-tight">Orange Money & Cash</h3>
+          <p class="text-[11px] text-[#94A3B8] leading-tight mt-0.5">Paiement à la livraison</p>
+        </div>
+      </div>
+
+      <!-- 3. Garantie 6 à 24 Mois -->
+      <div class="flex items-center gap-3 p-2 sm:p-3 rounded-xl bg-[#0B1220]/60 border border-[#1F2A40]/50">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-[#25D366]/10 border border-[#25D366]/20 flex items-center justify-center text-[#25D366]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-xs sm:text-sm text-[#F5F7FA] leading-tight">Garantie 6 à 24 Mois</h3>
+          <p class="text-[11px] text-[#94A3B8] leading-tight mt-0.5">Facture & suivi atelier</p>
+        </div>
+      </div>
+
+      <!-- 4. Montage Offert -->
+      <div class="flex items-center gap-3 p-2 sm:p-3 rounded-xl bg-[#0B1220]/60 border border-[#1F2A40]/50">
+        <div class="w-11 h-11 shrink-0 rounded-xl bg-[#FF7A1A]/10 border border-[#FF7A1A]/20 flex items-center justify-center text-[#FF7A1A]">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-xs sm:text-sm text-[#F5F7FA] leading-tight">Montage Offert</h3>
+          <p class="text-[11px] text-[#94A3B8] leading-tight mt-0.5">Technicien dédié sur place</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       3. SECTION CATÉGORIES (CARTES VISUELLES AVEC LIENS FILTRÉS)
+       ====================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 reveal-on-scroll">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+      <div>
+        <span class="ks-badge ks-badge-delivery mb-2">Rayons Fitness</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+          Explorez par Catégorie
+        </h2>
+        <p class="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-xl">
+          Sélectionnez le type d'équipement pour votre entraînement à domicile ou votre salle de sport à Bamako.
+        </p>
+      </div>
+      <a href="/catalogue/" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF7A1A] hover:text-[#FFB020] transition group self-start sm:self-auto">
+        <span>Tout le catalogue</span>
+        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <!-- Grille de cartes catégories : 2 cols mobile, 5 cols desktop -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      {categoriesGym.map((cat) => (
+        <a
+          href={cat.url}
+          class="group relative flex flex-col rounded-2xl bg-[#121A2B] border border-[#1F2A40] overflow-hidden p-3.5 transition-all duration-200 hover:-translate-y-1 hover:border-[#FF7A1A]/60 hover:shadow-xl hover:shadow-[#FF7A1A]/10 text-decoration-none"
+        >
+          <!-- Média visuel au format carré / propre -->
+          <div class="relative w-full aspect-square rounded-xl bg-[#0B1220] overflow-hidden mb-3 border border-white/5 flex items-center justify-center">
+            <img
+              src={cat.image}
+              alt={cat.nom}
+              width="240"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-108"
+            />
+            <span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#121A2B]/80 backdrop-blur-sm border border-white/10 flex items-center justify-center text-[#FF7A1A] opacity-0 group-hover:opacity-100 transition-opacity">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </div>
+
+          <!-- Libellé & Description courte -->
+          <h3 class="font-display font-extrabold text-sm sm:text-base text-[#F5F7FA] group-hover:text-[#FF7A1A] transition leading-snug">
+            {cat.nom}
+          </h3>
+          <p class="text-[11px] text-[#94A3B8] leading-tight mt-1 line-clamp-2">
+            {cat.desc}
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       4. PRODUITS EN VEDETTE (FORMAT 4:3, ZOOM, PRIX GRAS, 2 BOUTONS)
+       ====================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 reveal-on-scroll">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+      <div>
+        <span class="ks-badge ks-badge-stock mb-2">Sélection Phare</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+          Produits en Vedette
+        </h2>
+        <p class="text-xs sm:text-sm text-[#94A3B8] mt-1 max-w-xl">
+          Les équipements les plus prisés par nos clients de Bamako pour leur solidité et leur excellent rapport qualité/prix.
+        </p>
+      </div>
+      <a href="/catalogue/" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF7A1A] hover:text-[#FFB020] transition group self-start sm:self-auto">
+        <span>Voir les 36 articles du stock</span>
+        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <!-- Grille des produits en vedette -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      {vedettes.map((p) => {
+        const urlProduit = new URL(`/produits/${p.slug}/`, site.url).href;
+        const imgBase = p.images[0].replace(/\.(jpg|jpeg|png)$/, '');
+        return (
+          <article
+            class="ks-product-card group"
+            data-cat={p.categorie}
+            data-nom={p.nom.toLowerCase()}
+            data-prix={p.prix}
+            data-dispo={p.disponibilite}
+          >
+            <!-- Badge direct et prix temps réel via script admin -->
+            <span class="js-prix-live hidden" data-slug={p.slug} data-prix-build={p.prix} data-dispo-build={p.disponibilite}></span>
+
+            <!-- Média 4:3 avec zoom doux au survol -->
+            <a href={`/produits/${p.slug}/`} class="ks-product-media block aspect-[4/3] relative overflow-hidden bg-[#0B1220] rounded-xl border border-white/5">
+              <div class="ks-product-badges">
+                <span class="ks-badge ks-badge-stock">
+                  <span class="ks-badge-dot"></span>
+                  En stock
+                </span>
+                <span class="ks-badge ks-badge-delivery">
+                  Livraison 0 FCFA
+                </span>
+              </div>
+              <picture>
+                <source
+                  type="image/avif"
+                  srcset={`${imgBase}-400w.avif 400w, ${imgBase}.avif 800w`}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
+                />
+                <source
+                  type="image/webp"
+                  srcset={`${imgBase}-400w.webp 400w, ${imgBase}.webp 800w`}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
+                />
+                <img
+                  src={`${imgBase}.webp`}
+                  alt={p.nom}
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                  class="w-full h-full object-cover p-1 transition-transform duration-300 group-hover:scale-105"
+                />
+              </picture>
+            </a>
+
+            <!-- Titre et descriptif court -->
+            <div class="mt-4 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#FF7A1A]">
+                  {p.categorie}
+                </span>
+                <h3 class="font-display font-extrabold text-base text-[#F5F7FA] mt-1 group-hover:text-[#FF7A1A] transition line-clamp-1">
+                  <a href={`/produits/${p.slug}/`}>{p.nom}</a>
+                </h3>
+                <p class="text-xs text-[#94A3B8] mt-1 line-clamp-2 leading-relaxed">
+                  {p.description}
+                </p>
+              </div>
+
+              <!-- Prix en gras avec mention « Livraison 0 FCFA » -->
+              <div class="pt-3 mt-3 border-t border-[#1F2A40] flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase font-semibold text-[#64748B] block leading-none">Tarif Bamako</span>
+                  <p class="font-display font-black text-lg text-[#FF7A1A] font-mono tracking-tight mt-0.5">
+                    {formatPrix(p.prix)}
+                  </p>
+                </div>
+                <span class="text-xs font-black text-[#FFB020] bg-[#FFB020]/15 border border-[#FFB020]/35 px-2.5 py-1 rounded-lg tracking-wide whitespace-nowrap shadow-sm">
+                  Livraison 0 FCFA
+                </span>
+              </div>
+
+              <!-- Deux boutons : Commander sur WhatsApp & Ajouter à ma commande -->
+              <div class="grid gap-2 mt-4">
+                <!-- Bouton WhatsApp Vert -->
+                <a
+                  href={lienWhatsApp(messageProduit(p.nom, p.prix, urlProduit))}
+                  target="_blank"
+                  rel="noopener"
+                  class="ks-btn ks-btn-whatsapp w-full text-center"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path>
+                  </svg>
+                  <span>Commander sur WhatsApp</span>
+                </a>
+
+                <!-- Bouton Secondaire : Ajouter au panier -->
+                <button
+                  type="button"
+                  class="js-ajouter ks-btn ks-btn-secondary w-full text-center font-bold"
+                  data-slug={p.slug}
+                  data-nom={p.nom}
+                  data-prix={p.prix}
+                >
+                  <svg class="w-4 h-4 text-[#FF7A1A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M12 4v16m8-8H4"/></svg>
+                  <span>Ajouter à ma commande</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       5. SECTION « COMMENT COMMANDER » EN 5 ÉTAPES (TIMELINE HORIZONTALE / VERTICALE)
+       ====================================================================== -->
+  <section id="livraison-paiement" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 reveal-on-scroll scroll-mt-20">
+    <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+      <span class="ks-badge ks-badge-delivery mb-2">Simplicité & Sécurité</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+        Comment Commander en 5 Étapes
+      </h2>
+      <p class="text-xs sm:text-sm text-[#94A3B8] mt-2">
+        Un processus clair, direct et sans surprise : vous validez avec le propriétaire et payez à la livraison après inspection de votre matériel.
+      </p>
+    </div>
+
+    <!-- Timeline Wrapper : Horizontale sur grand écran, verticale sur mobile -->
+    <div class="relative">
+      <!-- Ligne de repère horizontale pour Desktop (cachée sur mobile) -->
+      <div class="hidden lg:block absolute top-7 left-12 right-12 h-0.5 bg-gradient-to-r from-[#FF7A1A] via-[#FFB020] to-[#25D366] opacity-30 z-0"></div>
+
+      <!-- Grille responsive 1 colonne (timeline verticale mobile) vers 5 colonnes desktop -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 sm:gap-4 relative z-10">
+        {etapesCommande.map((etape, index) => (
+          <div class="relative flex lg:flex-col items-start gap-4 p-5 sm:p-6 rounded-2xl bg-[#121A2B] border border-[#1F2A40] transition-all hover:border-[#FF7A1A]/40 shadow-lg group">
+            
+            <!-- Numéro d'étape circulaire accentué -->
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-[#FF7A1A] to-[#FFB020] text-[#0B1220] font-display font-black text-base flex items-center justify-center shadow-lg shadow-[#FF7A1A]/20 group-hover:scale-105 transition-transform">
+              {etape.num}
+            </div>
+
+            <!-- Contenu textuel -->
+            <div class="flex-1">
+              <h3 class="font-display font-extrabold text-sm sm:text-base text-[#F5F7FA] leading-snug group-hover:text-[#FF7A1A] transition">
+                {etape.titre}
+              </h3>
+              <p class="text-xs text-[#94A3B8] leading-relaxed mt-1.5">
+                {etape.texte}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Récapitulatif Orange Money & Modes de règlement -->
+    <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="p-4 sm:p-5 rounded-2xl bg-[#121A2B] border border-[#FFB020]/30 text-center flex flex-col items-center justify-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#FFB020]">Compte Officiel Orange Money</span>
+        <p class="font-display font-black text-xl text-[#F5F7FA] font-mono mt-1">{site.orangeMoney}</p>
+        <span class="text-[11px] text-[#94A3B8] mt-0.5">Vérification de référence instantanée</span>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-[#121A2B] border border-[#1F2A40] text-center flex flex-col items-center justify-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#25D366]">Espèces à la livraison</span>
+        <p class="font-display font-black text-xl text-[#F5F7FA] mt-1">Après Vérification</p>
+        <span class="text-[11px] text-[#94A3B8] mt-0.5">Aucun paiement d'avance obligatoire</span>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-[#121A2B] border border-[#1F2A40] text-center flex flex-col items-center justify-center">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#FF7A1A]">Zone & Délais Bamako</span>
+        <p class="font-display font-black text-xl text-[#F5F7FA] mt-1">2 à 4 Heures</p>
+        <span class="text-[11px] text-[#94A3B8] mt-0.5">Livraison offerte sur tous les quartiers</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       6. SECTION AVIS CLIENTS (STRUCTURE PRÊTE, CLAIREMENT MARQUÉE "À REMPLACER")
+       ====================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 reveal-on-scroll">
+    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+      <span class="ks-badge ks-badge-stock mb-2">Expériences & Retours</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+        Ce Que Disent Nos Athlètes
+      </h2>
+      <p class="text-xs sm:text-sm text-[#94A3B8] mt-2">
+        La satisfaction des sportifs, préparateurs physiques et salles partenaires équipés par Konaté Service à Bamako.
+      </p>
+
+      <!-- Mention éthique d'intégrité (pas de faux avis) -->
+      <div class="mt-3 inline-block px-3 py-1 rounded-lg bg-[#FFB020]/10 border border-[#FFB020]/30 text-[11px] font-semibold text-[#FFB020]">
+        ℹ️ Structure de démonstration — Les avis ci-dessous sont des modèles d'illustration à remplacer par les retours réels des clients de Bamako.
+      </div>
+    </div>
+
+    <!-- Cartes d'avis clients -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+      {avisClientsExemples.map((avis) => (
+        <div class="p-6 rounded-2xl bg-[#121A2B] border border-[#1F2A40] flex flex-col justify-between shadow-xl relative overflow-hidden">
+          <div class="space-y-3">
+            <!-- Étoiles SVG (pas d'emojis) -->
+            <div class="flex items-center gap-1 text-[#FFB020]">
+              {[...Array(avis.note)].map(() => (
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+              ))}
+            </div>
+
+            <p class="text-xs sm:text-sm text-[#F5F7FA] italic leading-relaxed">
+              « {avis.commentaire} »
+            </p>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-[#1F2A40]">
+            <p class="font-display font-bold text-xs text-[#F5F7FA]">{avis.nom}</p>
+            <div class="flex items-center justify-between text-[11px] text-[#94A3B8] mt-0.5">
+              <span>{avis.produit}</span>
+              <span class="font-mono">{avis.date}</span>
+            </div>
+            <span class="text-[9px] uppercase tracking-wider text-[#FF7A1A] font-extrabold block mt-1">
+              [{avis.statut}]
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Appel à avis client WhatsApp -->
+    <div class="mt-8 text-center">
+      <a
+        href={`https://wa.me/${site.whatsapp}?text=Bonjour%20Konat%C3%A9%20Service%2C%20je%20souhaite%20laisser%20mon%20avis%20sur%20ma%20commande`}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 text-xs font-bold text-[#94A3B8] hover:text-[#25D366] transition"
+      >
+        <span>Vous avez déjà commandé ? Envoyez-nous votre retour d'expérience</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       7. SECTION CONTACT : CARTE GOOGLE MAPS, HORAIRES DYNAMIQUES & BOUTONS
+       ====================================================================== -->
+  <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 reveal-on-scroll scroll-mt-20">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="ks-badge ks-badge-delivery mb-2">Boutique & Atelier</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+        Localisation & Contact Direct
+      </h2>
+      <p class="text-xs sm:text-sm text-[#94A3B8] mt-2">
+        Venez tester votre matériel sur place à Banankabougou ou contactez notre équipe commerciale disponible 7j/7.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Colonne Gauche (7 cols) : Carte Google Maps intégrée -->
+      <div class="lg:col-span-7 rounded-2xl bg-[#121A2B] border border-[#1F2A40] p-3 sm:p-4 shadow-xl overflow-hidden flex flex-col">
+        <div class="flex items-center justify-between pb-3 px-1 border-b border-[#1F2A40] mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FF7A1A]"></span>
+            <span class="font-bold text-xs text-[#F5F7FA]">{site.adresse}</span>
+          </div>
+          <span class="text-[11px] text-[#94A3B8]">Vers la Mosquée Bleue</span>
+        </div>
+        
+        <!-- Iframe Google Maps Banankabougou Bamako -->
+        <div class="relative w-full aspect-video sm:aspect-[16/10] rounded-xl overflow-hidden bg-[#0B1220] border border-white/5">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3893.811802318047!2d-7.9515!3d12.5936!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xe51cd10892c90ad%3A0x6b40be7744358a9!2sBanankabougou%2C%20Bamako!5e0!3m2!1sfr!2sml!4v1700000000000!5m2!1sfr!2sml"
+            width="100%"
+            height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Localisation Konaté Service Banankabougou Bamako"
+            class="w-full h-full filter invert-[0.85] hue-rotate-180 contrast-[1.1]"
+          ></iframe>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-3 text-center flex flex-col items-center justify-center shadow-sm sm:col-span-2">
-          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">🕒 Heures d'Ouverture</div>
-          <div id="open-status" class="text-xs font-bold px-3 py-1 rounded-full"></div>
-          <table class="w-full max-w-md text-sm">
+        <div class="mt-3 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8]">
+          <span>📍 Repère : Banankabougou, près du goudron</span>
+          <a
+            href="https://maps.google.com/?q=Banankabougou+Bamako+Mali"
+            target="_blank"
+            rel="noopener"
+            class="text-[#FF7A1A] font-bold hover:underline"
+          >
+            Ouvrir dans Google Maps →
+          </a>
+        </div>
+      </div>
+
+      <!-- Colonne Droite (5 cols) : Horaires dynamiques + Boutons Appel & WhatsApp -->
+      <div class="lg:col-span-5 space-y-5">
+        
+        <!-- Carte Horaires avec surbrillance dynamique du jour -->
+        <div class="p-6 rounded-2xl bg-[#121A2B] border border-[#1F2A40] shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-extrabold text-sm sm:text-base text-[#F5F7FA]">
+              Horaires d'Ouverture
+            </h3>
+            <span id="open-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/30">
+              Vérification...
+            </span>
+          </div>
+
+          <table class="w-full text-xs">
             <tbody>
               {site.horairesDetail.map((h) => (
-                <tr class="schedule-row border-b border-slate-100 dark:border-slate-800 last:border-0" data-jour={h.jour}>
-                  <td class="py-1.5 px-2 text-left font-semibold text-slate-700 dark:text-slate-300">{h.jour}</td>
-                  <td class="py-1.5 px-2 text-right font-mono font-bold text-slate-900 dark:text-white">{h.ouverture} - {h.fermeture}</td>
+                <tr class="schedule-row border-b border-[#1F2A40]/40 last:border-0 transition-colors" data-jour={h.jour}>
+                  <td class="py-2 text-[#94A3B8] font-medium">{h.jour}</td>
+                  <td class="py-2 text-right font-mono font-bold text-[#F5F7FA]">{h.ouverture} - {h.fermeture}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
-          <div class="font-black text-emerald-600 dark:text-emerald-400 text-xs uppercase tracking-wider">📞 Ligne Téléphonique</div>
-          <div class="text-base font-bold text-center font-mono">
-            <a class="hover:underline text-emerald-600 dark:text-emerald-400" href={`tel:${site.telephone.replace(/\s/g, '')}`}>{site.telephone}</a>
+        <!-- Carte Actions Contact direct -->
+        <div class="p-6 rounded-2xl bg-[#121A2B] border border-[#1F2A40] shadow-xl space-y-4">
+          <h3 class="font-display font-extrabold text-sm sm:text-base text-[#F5F7FA]">
+            Ligne Directe & Commande
+          </h3>
+          <p class="text-xs text-[#94A3B8] leading-relaxed">
+            Notre gérant et notre équipe technique vous conseillent directement par appel ou message instantané.
+          </p>
+
+          <!-- Bouton Appeler -->
+          <a
+            href={`tel:${site.telephone.replace(/\s/g, '')}`}
+            class="ks-btn ks-btn-secondary w-full justify-center text-sm py-3 font-bold"
+          >
+            <svg class="w-4 h-4 text-[#FF7A1A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+            <span>Appeler : {site.telephone}</span>
+          </a>
+
+          <!-- Bouton WhatsApp -->
+          <a
+            href={lienWhatsApp(messageAccueil)}
+            target="_blank"
+            rel="noopener"
+            class="ks-btn ks-btn-whatsapp w-full justify-center text-sm py-3 font-bold"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path>
+            </svg>
+            <span>Écrire sur WhatsApp ({site.whatsapp})</span>
+          </a>
+
+          <div class="pt-2 text-center text-[11px] text-[#94A3B8]">
+            Orange Money Officiel : <strong class="text-[#FFB020] font-mono">{site.orangeMoney}</strong>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-2 text-center flex flex-col items-center justify-center shadow-sm">
-          <div class="font-black text-amber-600 dark:text-amber-400 text-xs uppercase tracking-wider">🍊 Orange Money Officiel</div>
-          <div class="text-base font-black text-amber-600 dark:text-amber-400 font-mono tracking-wider text-center">{site.orangeMoney}</div>
-        </div>
       </div>
+
     </div>
   </section>
 
-  <!-- 5. SECTION QUESTIONS (FAQ) -->
-  <section id="faq" class="py-16 scroll-mt-20">
-    <div class="max-w-3xl mx-auto space-y-8">
-      <div class="space-y-3 text-center">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider mx-auto">
-          <span>❓</span> Réponses Instantanées
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight text-center">
-          Questions Fréquentes (FAQ)
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto text-center">
-          Toutes les réponses concernant la garantie, la livraison, le montage et le paiement Orange Money.
-        </p>
-      </div>
+  <!-- ======================================================================
+       8. SECTION QUESTIONS FRÉQUENTES (ACCORDÉON INTERACTIF)
+       ====================================================================== -->
+  <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 reveal-on-scroll scroll-mt-20">
+    <div class="text-center max-w-xl mx-auto mb-10">
+      <span class="ks-badge ks-badge-delivery mb-2">Foire Aux Questions</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-[#F5F7FA] tracking-tight">
+        Questions Fréquentes
+      </h2>
+      <p class="text-xs sm:text-sm text-[#94A3B8] mt-2">
+        Tout ce qu'il faut savoir sur la garantie, le transport gratuit, le montage et le paiement Orange Money.
+      </p>
+    </div>
 
-      <div class="space-y-3 text-left">
-        {questionsFaq.map(([q, r]) => (
-          <details class="group rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5 transition duration-200 shadow-sm">
-            <summary class="cursor-pointer font-extrabold text-slate-900 dark:text-white text-sm sm:text-base flex items-center justify-between group-open:text-emerald-600 dark:group-open:text-emerald-400">
-              <span>{q}</span>
-              <span class="text-emerald-600 dark:text-emerald-400 font-mono text-xl group-open:rotate-45 transition-transform">+</span>
-            </summary>
-            <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pt-3">{r}</p>
-          </details>
-        ))}
-      </div>
+    <div class="ks-accordion">
+      {questionsFaq.map(([q, r], idx) => (
+        <details class="ks-accordion-item" open={idx === 0}>
+          <summary class="ks-accordion-header">
+            <span>{q}</span>
+            <svg class="ks-accordion-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </summary>
+          <div class="ks-accordion-body">
+            {r}
+          </div>
+        </details>
+      ))}
     </div>
   </section>
 
-  </div>
-
+  <!-- ======================================================================
+       SCRIPTS INTERACTIFS (FALLBACK VIDÉO, HEURES DYNAMIQUES, SCROLL REVEAL)
+       ====================================================================== -->
   <script is:inline>
-    // Masque le fallback image quand la vidéo héro joue avec succès
+    // 1. Masque le poster fallback dès que la vidéo tourne
     (function() {
       var v = document.querySelector('video[autoplay]');
       if (!v) return;
-      var fb = v.parentElement && v.parentElement.querySelector('.video-fallback');
+      var fb = document.querySelector('.video-fallback');
       if (!fb) return;
       v.addEventListener('playing', function() { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; });
       v.addEventListener('error', function() { fb.style.opacity = '1'; });
       if (!v.paused) { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; }
     })();
-  </script>
 
-  <script is:inline>
-    // Mise en surbrillance du jour actuel + badge Ouvert/Fermé
+    // 2. Mise en surbrillance automatique du jour en cours et statut d'ouverture
     (function() {
       var jours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
       var now = new Date();
       var jourActuel = jours[now.getDay()];
-      // Heures au format 24h
       var heure = now.getHours();
       var minutes = now.getMinutes();
-      var heureNum = heure * 100 + minutes; // ex: 14h30 = 1430
+      var heureNum = heure * 100 + minutes;
 
       document.querySelectorAll('.schedule-row').forEach(function(row) {
         var jour = row.getAttribute('data-jour');
         if (jour === jourActuel) {
-          row.style.background = 'rgba(16,185,129,0.12)';
+          row.style.background = 'rgba(255, 122, 26, 0.12)';
           row.style.borderRadius = '8px';
-          var cells = row.querySelectorAll('td');
-          cells.forEach(function(td) { td.style.color = '#10b981'; td.style.fontWeight = '800'; });
+          row.querySelectorAll('td').forEach(function(td) {
+            td.style.color = '#FF7A1A';
+            td.style.fontWeight = 'bold';
+          });
         }
       });
 
-      // Déterminer si ouvert ou fermé
       var badge = document.getElementById('open-status');
       if (badge) {
         var horaires = {
-          'Lundi':    [800, 2000], 'Mardi':   [800, 2000], 'Mercredi': [800, 2000],
-          'Jeudi':    [800, 2000], 'Vendredi': [800, 2000], 'Samedi':   [800, 2000],
+          'Lundi': [800, 2000], 'Mardi': [800, 2000], 'Mercredi': [800, 2000],
+          'Jeudi': [800, 2000], 'Vendredi': [800, 2000], 'Samedi': [800, 2000],
           'Dimanche': [800, 1200]
         };
         var plage = horaires[jourActuel];
         if (plage && heureNum >= plage[0] && heureNum < plage[1]) {
-          badge.textContent = '✅ Actuellement ouvert';
-          badge.style.background = 'rgba(16,185,129,0.15)';
-          badge.style.color = '#10b981';
+          badge.textContent = '● Actuellement ouvert';
+          badge.style.background = 'rgba(37, 211, 102, 0.15)';
+          badge.style.color = '#25D366';
+          badge.style.borderColor = 'rgba(37, 211, 102, 0.35)';
         } else {
-          badge.textContent = '🔴 Actuellement fermé';
-          badge.style.background = 'rgba(239,68,68,0.12)';
-          badge.style.color = '#ef4444';
+          badge.textContent = '● Actuellement fermé';
+          badge.style.background = 'rgba(239, 68, 68, 0.12)';
+          badge.style.color = '#EF4444';
+          badge.style.borderColor = 'rgba(239, 68, 68, 0.35)';
         }
       }
     })();
+
+    // 3. Animations légères d'apparition au scroll (IntersectionObserver)
+    (function() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.reveal-on-scroll').forEach(function(el) {
+          el.classList.add('is-visible');
+        });
+        return;
+      }
+
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(function(el) {
+          observer.observe(el);
+        });
+      } else {
+        document.querySelectorAll('.reveal-on-scroll').forEach(function(el) {
+          el.classList.add('is-visible');
+        });
+      }
+    })();
   </script>
+
+  <style>
+    /* Animations légères au défilement (200ms fluide) */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 250ms ease-out, transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
 </Layout>
