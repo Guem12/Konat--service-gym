@@ -92,6 +92,7 @@ import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
             data-prix={p.prix}
             data-dispo={p.disponibilite}
             data-populaire={p.populaire ? '1' : '0'}
+            data-slug={p.slug}
           >
             <!-- Média 4:3 avec zoom doux -->
             <a href={`/produits/${p.slug}/`} class="ks-product-media block aspect-[4/3] relative overflow-hidden bg-[#0B1220] rounded-xl border border-white/5">
@@ -227,7 +228,6 @@ import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
 
   <script>
     const grille = document.getElementById('grille')!;
-    const cartes = Array.from(grille.querySelectorAll<HTMLElement>('.product-card'));
     const rech = document.getElementById('recherche') as HTMLInputElement;
     const filtreCat = document.getElementById('filtre-categorie') as HTMLSelectElement;
     const filtrePrix = document.getElementById('filtre-prix') as HTMLSelectElement;
@@ -248,7 +248,16 @@ import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
       const cat = filtreCat ? filtreCat.value : catActive;
       let visibles = 0;
 
+      // Sélection dynamique des cartes pour inclure les ajouts / modifications en temps réel
+      const cartes = Array.from(grille.querySelectorAll<HTMLElement>('.product-card'));
+
       cartes.forEach((c) => {
+        // Si le produit a été supprimé par l'admin
+        if (c.dataset.deleted === 'true') {
+          c.classList.add('hidden');
+          return;
+        }
+
         const catCard = c.dataset.cat || '';
         const nomCard = normaliser(c.dataset.nom || '');
         const prixCard = Number(c.dataset.prix || 0);
@@ -272,7 +281,7 @@ import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
 
       // Tri des cartes visibles
       const modeTri = tri.value;
-      const cartesTriees = [...cartes].sort((a, b) => {
+      const cartesTriees = [...cartes].filter(c => c.dataset.deleted !== 'true').sort((a, b) => {
         const prixA = Number(a.dataset.prix || 0);
         const prixB = Number(b.dataset.prix || 0);
 
@@ -289,6 +298,10 @@ import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
       cartesTriees.forEach((c) => grille.appendChild(c));
       vide.classList.toggle('hidden', visibles > 0);
     }
+
+    // Expose pour réapplication après synchronisation live du catalogue
+    (window as any).__reappliquerFiltresCatalogue = appliquerFiltres;
+    document.addEventListener('catalogue:mis-a-jour', appliquerFiltres);
 
     if (filtreCat) {
       filtreCat.addEventListener('change', () => {

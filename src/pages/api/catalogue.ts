@@ -18,8 +18,7 @@ export const GET: APIRoute = async ({ locals }) => {
       status: 200,
       headers: {
         'content-type': 'application/json; charset=utf-8',
-        // Les pages publiques restent indexables : cache court côté CDN/navigateur.
-        'cache-control': 'public, max-age=60'
+        'cache-control': 'no-cache, no-store, must-revalidate'
       }
     }
   );

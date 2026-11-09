@@ -353,11 +353,12 @@ const questionsFaq = [
         const imgBase = p.images[0].replace(/\.(jpg|jpeg|png)$/, '');
         return (
           <article
-            class="ks-product-card group"
+            class="ks-product-card product-card group"
             data-cat={p.categorie}
             data-nom={p.nom.toLowerCase()}
             data-prix={p.prix}
             data-dispo={p.disponibilite}
+            data-slug={p.slug}
           >
             <!-- Badge direct et prix temps réel via script admin -->
             <span class="js-prix-live hidden" data-slug={p.slug} data-prix-build={p.prix} data-dispo-build={p.disponibilite}></span>
