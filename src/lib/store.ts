@@ -1857,6 +1857,14 @@ class Store {
   saveDepenses(d: Depense[]): void {
     this.setItem(STORAGE_KEYS.DEPENSES, d);
     this.addAuditLog('MAJ_DEPENSES', `Liste des dépenses fournisseurs mise à jour (${d.length} entrées).`);
+    // Synchroniser avec le serveur
+    if (this.isBrowser) {
+      fetch('/api/admin/depense', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(d),
+      }).catch((err) => console.warn('[store] Sync dépenses serveur échouée:', err));
+    }
   }
 
   addDepense(d: Omit<Depense, 'id'>): Depense {
@@ -1920,6 +1928,14 @@ class Store {
 
   saveProducts(products: Product[]): void {
     this.setItem(STORAGE_KEYS.PRODUCTS, products);
+    // Synchroniser avec le serveur pour que le site public reflète les changements
+    if (this.isBrowser) {
+      fetch('/api/admin/catalogue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(products),
+      }).catch((err) => console.warn('[store] Sync catalogue serveur échouée:', err));
+    }
   }
 
   getProductBySlug(slug: string): Product | undefined {

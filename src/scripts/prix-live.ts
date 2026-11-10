@@ -12,7 +12,7 @@
  */
 
 const STORAGE_KEY_PRODUCTS = 'konate_products_v2';
-const URL_API = '/api/catalogue';
+const URL_API = '/api/admin/catalogue';
 const NUMERO_WA = '22382445807';
 
 export type ProduitLive = {
