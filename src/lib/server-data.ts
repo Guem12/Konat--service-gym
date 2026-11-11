@@ -14,6 +14,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { getDbValue, setDbValue } from './db';
 import {
   DEFAULT_PRODUCTS,
   DEFAULT_ORDERS,
@@ -205,6 +206,22 @@ function migrerMotsDePasse(d: DonneesAdmin): boolean {
 
 /** Lit l'intégralité des données partagées (seed auto si vide + auto-complétion à 36 produits). */
 export async function lireDonnees(): Promise<DonneesAdmin> {
+  // 1. Essai de lecture depuis la base de données PostgreSQL (Neon) si configurée
+  try {
+    const dbDonnees = await getDbValue<DonneesAdmin>('donnees');
+    if (dbDonnees && typeof dbDonnees === 'object') {
+      initialiserVersions(dbDonnees);
+      const modifs = garantirTousProduits(dbDonnees);
+      const mdpMigres = migrerMotsDePasse(dbDonnees);
+      if (modifs || mdpMigres) {
+        await setDbValue('donnees', dbDonnees);
+      }
+      return dbDonnees;
+    }
+  } catch (e) {
+    console.error('[server-data] Erreur lecture Postgres Neon :', e);
+  }
+
   const kv = kvCourant;
   if (kv) {
     try {
@@ -302,6 +319,22 @@ export async function ecrireDonnees(d: DonneesAdmin, clesModifiees?: string[]): 
   // Si un client (sync cloud, restauration de sauvegarde…) envoie une valeur claire,
   // elle est hachée avant l'écriture — la vérification reste valide après.
   migrerMotsDePasse(d);
+
+  // 1. Sauvegarde dans PostgreSQL (Neon) si configuré
+  try {
+    const saved = await setDbValue('donnees', d);
+    if (saved) {
+      // Également écrire dans le repli fichier en local si possible pour debug hors-ligne
+      try {
+        fs.mkdirSync(path.dirname(CHEMIN_REPLI), { recursive: true });
+        fs.writeFileSync(CHEMIN_REPLI, JSON.stringify(d, null, 2), 'utf-8');
+      } catch (_) {}
+      return;
+    }
+  } catch (e) {
+    console.error('[server-data] Erreur ecriture Postgres Neon, fallback...', e);
+  }
+
   const kv = kvCourant;
   if (kv) {
     await kv.put('donnees', JSON.stringify(d));

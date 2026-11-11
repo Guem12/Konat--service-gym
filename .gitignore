@@ -6,3 +6,6 @@ dist/
 .vercel/
 GUIDE-CONNEXION-ADMIN.md
 IMAGES_A_REMPLACER.md
+.env
+.env.*
+!.env.example

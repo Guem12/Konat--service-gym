@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@astrojs/vercel": "^7.8.2",
+    "@neondatabase/serverless": "^1.2.0",
     "@tailwindcss/vite": "^4.3.3",
     "argon2": "^0.45.2",
     "astro": "^4.16.0",
