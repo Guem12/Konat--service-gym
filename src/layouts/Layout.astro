@@ -115,16 +115,16 @@ const commerce = {
         <nav aria-label="Navigation principale" class="hidden lg:block">
           <ul class="flex items-center gap-1.5 xl:gap-2 text-xs sm:text-sm font-bold whitespace-nowrap">
             <li>
-              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath === '/' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/">Accueil</a>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath === '/' ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/">Accueil</a>
             </li>
             <li>
-              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/catalogue/">Catalogue</a>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/catalogue/">Catalogue</a>
             </li>
             <li>
-              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.includes('livraison') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/#livraison-paiement">Livraison & Paiement</a>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.includes('livraison') ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/#livraison-paiement">Livraison & Paiement</a>
             </li>
             <li>
-              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.startsWith('/qui-sommes-nous') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/qui-sommes-nous/">Qui sommes-nous</a>
+              <a class={`inline-block px-3.5 py-2 rounded-xl transition ${currentPath.startsWith('/qui-sommes-nous') ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/qui-sommes-nous/">Qui sommes-nous</a>
             </li>
           </ul>
         </nav>
@@ -191,22 +191,22 @@ const commerce = {
       >
         <ul class="max-w-7xl mx-auto px-3 py-2.5 space-y-1 text-sm font-bold">
           <li>
-            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath === '/' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/">
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath === '/' ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/">
               <span aria-hidden="true">🏠</span> Accueil
             </a>
           </li>
           <li>
-            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/catalogue/">
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/catalogue') ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/catalogue/">
               <span aria-hidden="true">🛒</span> Catalogue
             </a>
           </li>
           <li>
-            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.includes('livraison') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/#livraison-paiement">
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.includes('livraison') ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/#livraison-paiement">
               <span aria-hidden="true">🚚</span> Livraison & Paiement
             </a>
           </li>
           <li>
-            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/qui-sommes-nous') ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-orange-500/10'}`} href="/qui-sommes-nous/">
+            <a class={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl transition ${currentPath.startsWith('/qui-sommes-nous') ? 'bg-gradient-to-r from-orange-500 to-orange-600 !text-white font-black shadow-md shadow-orange-500/20' : 'text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-500/10 font-bold'}`} href="/qui-sommes-nous/">
               <span aria-hidden="true">ℹ️</span> Qui sommes-nous
             </a>
           </li>

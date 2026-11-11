@@ -50,15 +50,6 @@ html:not(.dark) .text-\[\#64748B\] {
 
 /* Rétablir la lisibilité des boutons avec texte blanc sur fond coloré (orange, vert, etc.) */
 html:not(.dark) .ks-btn-primary,
-html:not(.dark) .ks-btn-whatsapp,
-html:not(.dark) [class*="bg-orange-500"],
-html:not(.dark) [class*="bg-emerald-500"],
-html:not(.dark) [class*="bg-amber-500"],
-html:not(.dark) [class*="bg-blue-600"],
-html:not(.dark) [class*="bg-red-500"],
-html:not(.dark) [class*="bg-indigo-500"] {
-  color: #ffffff !important;
-}
 html:not(.dark) .ks-btn-whatsapp {
   color: #ffffff !important;
 }
@@ -66,6 +57,17 @@ html:not(.dark) .ks-btn-secondary {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
+}
+
+/* Navigation du Header : lisibilité garantie en mode clair et sombre */
+html:not(.dark) header nav a:not([class*="from-orange-500"]),
+html:not(.dark) #js-mobile-menu a:not([class*="from-orange-500"]) {
+  color: #0f172a !important;
+}
+
+html:not(.dark) header nav a:not([class*="from-orange-500"]):hover,
+html:not(.dark) #js-mobile-menu a:not([class*="from-orange-500"]):hover {
+  color: #ea580c !important;
 }
 
 /* Modales et cartes du catalogue en mode clair */
