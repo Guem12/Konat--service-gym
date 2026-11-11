@@ -158,19 +158,25 @@ const questionsFaq = [
     <!-- Contenu texte & CTA du Hero -->
     <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center flex flex-col items-center">
       <!-- Badge de confiance supérieur -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#121A2B]/90 border border-[#1F2A40] text-[#FFB020] text-xs font-bold uppercase tracking-wider mb-6 shadow-xl backdrop-blur-md animate-fade-down">
-        <span class="w-2 h-2 rounded-full bg-[#FF7A1A] animate-ping"></span>
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-black uppercase tracking-wider mb-6 shadow-xl backdrop-blur-md animate-fade-down">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
         <span>Spécialiste Gym & Fitness à Bamako</span>
       </div>
 
-      <!-- Titre principal percutant -->
-      <h1 class="font-display text-3xl xs:text-4xl sm:text-6xl md:text-7xl font-black text-[#F5F7FA] tracking-tight leading-[1.1] max-w-4xl mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
-        Équipement Pro <span class="bg-gradient-to-r from-[#FF7A1A] to-[#FFB020] bg-clip-text text-transparent">Livré Gratuitement</span> Chez Vous.
+      <!-- Titre principal percutant (Orange et Vert) -->
+      <h1 class="font-display text-3xl xs:text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.1] max-w-4xl mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+        <span class="bg-gradient-to-r from-orange-400 to-orange-500 bg-clip-text text-transparent">Équipement Pro</span>{' '}
+        <span class="bg-gradient-to-r from-emerald-400 to-green-500 bg-clip-text text-transparent">Livré Gratuitement</span>{' '}
+        <span class="bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent">Chez Vous.</span>
       </h1>
 
-      <!-- Sous-titre rassurant et localisé -->
-      <p class="text-sm sm:text-lg text-[#E2E8F0] max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-medium drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-        Haltères, disques en fonte, bancs réglables renforcés, tapis de course et stations de musculation. Paiement sécurisé par Orange Money (<strong class="text-[#F5F7FA] font-bold">{site.orangeMoney}</strong>) ou en espèces à la livraison partout à Bamako.
+      <!-- Sous-titre rassurant et localisé (Écritures Orange et Vert) -->
+      <p class="text-sm sm:text-lg max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed font-semibold drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+        <span class="text-orange-300">Haltères, disques en fonte, bancs réglables renforcés, tapis de course et stations de musculation.</span>
+        <span class="text-white block mt-2">
+          Paiement sécurisé par <strong class="text-orange-400 font-black">Orange Money ({site.orangeMoney})</strong>
+          {' '}ou <strong class="text-emerald-400 font-black">en espèces à la livraison</strong> partout à Bamako.
+        </span>
       </p>
 
       <!-- Deux boutons d'action conformes au design system -->
@@ -192,16 +198,16 @@ const questionsFaq = [
         </a>
       </div>
 
-      <!-- Micro-mentions de réassurance immédiate sous les CTA -->
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-[#94A3B8]">
-        <span class="flex items-center gap-1.5 font-medium">
-          <span class="text-[#25D366]">✓</span> 0 FCFA de livraison
+      <!-- Micro-mentions de réassurance immédiate sous les CTA (Orange et Vert) -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs font-bold">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shadow-sm backdrop-blur-sm">
+          <span class="text-emerald-300 font-black">✓</span> 0 FCFA de livraison
         </span>
-        <span class="flex items-center gap-1.5 font-medium">
-          <span class="text-[#25D366]">✓</span> Paiement après vérification
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 shadow-sm backdrop-blur-sm">
+          <span class="text-orange-300 font-black">✓</span> Paiement après vérification
         </span>
-        <span class="flex items-center gap-1.5 font-medium">
-          <span class="text-[#25D366]">✓</span> Suivi atelier Banankabougou
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shadow-sm backdrop-blur-sm">
+          <span class="text-emerald-300 font-black">✓</span> Suivi atelier Banankabougou
         </span>
       </div>
     </div>
