@@ -70,6 +70,20 @@ html:not(.dark) #js-mobile-menu a:not([class*="from-orange-500"]):hover {
   color: #ea580c !important;
 }
 
+/* Bandeau de réassurance sous le hero : fond sombre et écritures en blanc pur */
+#hero-reassurance-bar {
+  background-color: #0c1322 !important;
+  border-color: #334155 !important;
+}
+.hero-reassurance-item {
+  background-color: #152033 !important;
+  border-color: #334155 !important;
+}
+.hero-reassurance-item h3,
+.hero-reassurance-item p {
+  color: #ffffff !important;
+}
+
 /* Modales et cartes du catalogue en mode clair */
 html:not(.dark) .ks-product-media {
   background-color: #f1f5f9 !important;
