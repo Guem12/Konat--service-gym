@@ -6,10 +6,10 @@
 
 :root {
   /* ==========================================================================
-     1. PALETTE DE COULEURS
+     1. PALETTE DE COULEURS (Adaptative Mode Sombre / Mode Clair)
      ========================================================================== */
 
-  /* Fond principal & Surfaces sombres */
+  /* Mode Sombre (par défaut sur :root) */
   --color-bg-main: #0B1220;           /* Fond de page principal */
   --color-bg-surface: #121A2B;        /* Cartes, conteneurs, blocs surélevés */
   --color-bg-surface-hover: #162238;  /* Survol des cartes et surfaces */
@@ -44,6 +44,34 @@
 
   --color-promo-bg: rgba(255, 122, 26, 0.12);
   --color-promo-border: rgba(255, 122, 26, 0.35);
+}
+
+/* ==========================================================================
+   ADAPTATION MODE CLAIR (html:not(.dark))
+   Quand l'utilisateur bascule en mode clair, ces variables s'adaptent automatiquement
+   pour garantir une lisibilité optimale (contraste noir/gris foncé sur fond clair).
+   ========================================================================== */
+html:not(.dark) {
+  --color-bg-main: #F8FAFC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-surface-hover: #F1F5F9;
+  --color-bg-surface-elevated: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-border-hover: #CBD5E1;
+  --color-border-focus: #EA580C;
+
+  /* Typographie & Niveaux de texte en mode clair */
+  --color-text-primary: #0F172A;      /* Noir ardoise très contrasté */
+  --color-text-secondary: #475569;    /* Gris foncé lisible */
+  --color-text-muted: #64748B;        /* Gris moyen */
+  --color-text-on-accent: #FFFFFF;    /* Texte blanc sur boutons accent */
+
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+:root {
 
   /* ==========================================================================
      2. AUDIT DE CONTRASTE WCAG 2.1 (VÉRIFICATION AA & AAA)

@@ -52,10 +52,10 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-black uppercase tracking-wider">
         <span>🇲🇱</span> Entreprise 100% Malienne
       </div>
-      <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+      <h1 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
         L'Excellence du Fitness & de la Musculation à <span class="bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">Bamako</span>
       </h1>
-      <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-medium">
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
         Konaté Service est né d’un constat simple : équiper une salle de sport ou s’entraîner à domicile à Bamako ne devrait pas être un casse-tête logistique. Nous apportons du matériel lourd et professionnel directement à votre porte, avec montage et garantie inclus.
       </p>
     </section>
@@ -82,23 +82,23 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
               </div>
             </div>
             <div class="mt-4">
-              <h2 class="text-xl font-black text-white">{site.gerant.nom}</h2>
+              <h2 class="text-xl font-black text-slate-900 dark:text-white">{site.gerant.nom}</h2>
               <p class="text-xs font-bold text-orange-500">{site.gerant.role}</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Basé à Banankabougou, vers la mosquée blue</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Basé à Banankabougou, vers la mosquée blue</p>
             </div>
           </div>
 
           <!-- Bio & Mot du Gérant -->
           <div class="md:col-span-7 space-y-4">
-            <div class="inline-flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
               </svg>
               <span>Le Mot du Fondateur</span>
             </div>
-            <blockquote class="text-sm sm:text-base text-slate-200 leading-relaxed italic border-l-2 border-orange-500 pl-4 py-1">
+            <blockquote class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed italic border-l-2 border-orange-500 pl-4 py-1">
               « {site.gerant.bio} »
             </blockquote>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               « Quand vous commandez une station de musculation ou un banc chez nous, nous ne nous contentons pas de vous expédier un colis. Notre équipe vient chez vous à Bamako, assemble chaque écrou avec soin, vérifie la stabilité et vous explique son utilisation. C’est cet engagement qui fait notre réputation. »
             </p>
             <div class="pt-2 flex flex-wrap gap-3">
@@ -131,12 +131,12 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
     <!-- Nos Engagements & Valeurs -->
     <section class="max-w-6xl mx-auto space-y-8">
       <div class="text-center max-w-2xl mx-auto space-y-2">
-        <h2 class="text-2xl sm:text-3xl font-black text-white">Pourquoi Faire Confiance à Konaté Service ?</h2>
-        <p class="text-xs sm:text-sm text-slate-400">Des garanties concrètes pensées pour votre sérénité à Bamako.</p>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Pourquoi Faire Confiance à Konaté Service ?</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Des garanties concrètes pensées pour votre sérénité à Bamako.</p>
       </div>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {valeurs.map((v) => (
-          <div class="rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-3 hover:border-orange-500/50 transition">
+          <div class="rounded-2xl bg-white dark:bg-[#111111] border border-slate-200 dark:border-white/10 p-6 space-y-3 hover:border-orange-500/50 transition">
             <div class="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500">
               {v.type === 'gym' && (
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -159,20 +159,20 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
                 </svg>
               )}
             </div>
-            <h3 class="text-sm font-black text-white leading-snug">{v.titre}</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">{v.description}</p>
+            <h3 class="text-sm font-black text-slate-900 dark:text-white leading-snug">{v.titre}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{v.description}</p>
           </div>
         ))}
       </div>
     </section>
 
     <!-- Présence Locale & Showroom à Banankabougou -->
-    <section class="max-w-4xl mx-auto rounded-3xl bg-[#111111] border border-white/10 p-6 sm:p-8 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+    <section class="max-w-4xl mx-auto rounded-3xl bg-white dark:bg-[#111111] border border-slate-200 dark:border-white/10 p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-6">
         <div>
           <span class="text-xs font-black uppercase tracking-wider text-orange-500">Atelier & Dépôt</span>
-          <h2 class="text-xl sm:text-2xl font-black text-white mt-1">Venez Nous Rendre Visite à Banankabougou</h2>
-          <p class="text-xs text-slate-400 mt-1">Possibilité de voir et tester certains équipements sur rendez-vous.</p>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1">Venez Nous Rendre Visite à Banankabougou</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Possibilité de voir et tester certains équipements sur rendez-vous.</p>
         </div>
         <div class="shrink-0">
           <span class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black border ${statut.badgeClasse}`}>
@@ -183,7 +183,7 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
       </div>
 
       <div class="grid gap-4 sm:grid-cols-3 text-xs">
-        <div class="p-4 rounded-xl bg-[#111111] border border-white/10 space-y-1">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-white/10 space-y-1">
           <p class="font-black text-orange-500 uppercase tracking-wider flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -191,20 +191,20 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
             </svg>
             <span>Adresse</span>
           </p>
-          <p class="text-white font-bold">{site.adresse}</p>
-          <p class="text-slate-400">Bamako, Mali</p>
+          <p class="text-slate-900 dark:text-white font-bold">{site.adresse}</p>
+          <p class="text-slate-500 dark:text-slate-400">Bamako, Mali</p>
         </div>
-        <div class="p-4 rounded-xl bg-[#111111] border border-white/10 space-y-1">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-white/10 space-y-1">
           <p class="font-black text-orange-500 uppercase tracking-wider flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
             <span>Horaires</span>
           </p>
-          <p class="text-white font-bold">{site.horaires}</p>
-          <p class="text-slate-400">Fuseau officiel de Bamako</p>
+          <p class="text-slate-900 dark:text-white font-bold">{site.horaires}</p>
+          <p class="text-slate-500 dark:text-slate-400">Fuseau officiel de Bamako</p>
         </div>
-        <div class="p-4 rounded-xl bg-[#111111] border border-white/10 space-y-1">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#111111] border border-slate-200 dark:border-white/10 space-y-1">
           <p class="font-black text-orange-500 uppercase tracking-wider flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -212,7 +212,7 @@ const messageGerant = `Bonjour ${site.gerant.nom}, je souhaite avoir des conseil
             <span>Paiement Sécurisé</span>
           </p>
           <p class="text-orange-500 font-mono font-bold">Orange Money : {site.orangeMoney}</p>
-          <p class="text-slate-400">Ou espèces à la livraison</p>
+          <p class="text-slate-500 dark:text-slate-400">Ou espèces à la livraison</p>
         </div>
       </div>
 
