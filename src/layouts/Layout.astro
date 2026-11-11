@@ -220,19 +220,10 @@ const commerce = {
       <div class="max-w-7xl mx-auto px-4 sm:px-6 grid gap-8 py-12 sm:grid-cols-3 text-xs">
         <!-- Colonne 1 : Identité & Confiance -->
         <div class="space-y-3">
-          <a href="/" class="flex items-center gap-3 group inline-flex" title="Retour à l'accueil">
-            <div class="h-11 px-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 border border-orange-400/80 shadow-lg shadow-orange-500/25 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-              <img
-                src={site.logo}
-                alt={site.nom}
-                width="100"
-                height="36"
-                loading="lazy"
-                decoding="async"
-                class="h-8 w-auto object-contain rounded-lg drop-shadow"
-              />
-            </div>
-            <p class="text-slate-900 dark:text-[#F5F7FA] font-black text-base tracking-wide">KONATÉ <span class="text-orange-500 dark:text-[#FF7A1A]">SERVICE</span></p>
+          <a href="/" class="inline-block group" title="Retour à l'accueil">
+            <p class="text-slate-900 dark:text-[#F5F7FA] font-black text-lg tracking-wide group-hover:opacity-90 transition-opacity">
+              KONATÉ <span class="text-orange-500 dark:text-[#FF7A1A]">SERVICE</span>
+            </p>
           </a>
           <p class="text-[#94A3B8] leading-relaxed">
             {site.slogan}. Spécialiste n°1 de matériel de musculation et cardio à Bamako. Livraison gratuite, paiement Orange Money ou espèces à la livraison.
