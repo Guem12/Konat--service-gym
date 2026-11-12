@@ -1,3 +1,5 @@
+export const prerender = false;
+
 import type { APIRoute } from 'astro';
 import { lireDonnees, ecrireDonnees, CLES } from '../../../lib/server-data';
 

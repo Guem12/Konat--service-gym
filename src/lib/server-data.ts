@@ -182,7 +182,10 @@ function garantirTousProduits(d: DonneesAdmin): boolean {
 function migrerMotsDePasse(d: DonneesAdmin): boolean {
   let modifie = false;
   const adminPwd = d[CLES.ADMIN_PASSWORD];
-  if (typeof adminPwd === 'string' && adminPwd && !estHache(adminPwd)) {
+  if (!adminPwd || typeof adminPwd !== 'string') {
+    d[CLES.ADMIN_PASSWORD] = hacherMotDePasse(MOT_DE_PASSE_DEFAUT);
+    modifie = true;
+  } else if (!estHache(adminPwd)) {
     d[CLES.ADMIN_PASSWORD] = hacherMotDePasse(adminPwd);
     modifie = true;
   }
@@ -194,6 +197,9 @@ function migrerMotsDePasse(d: DonneesAdmin): boolean {
         modifie = true;
       }
     }
+  } else {
+    d[CLES.EMPLOYEES_PASSWORDS] = { 'emp-1': hacherMotDePasse(MOT_DE_PASSE_EMPLOYE_DEFAUT) };
+    modifie = true;
   }
   // Ancien stockage mono-employé (pré-v3)
   const ancienMdp = d[CLES.EMPLOYE_PASSWORD];
