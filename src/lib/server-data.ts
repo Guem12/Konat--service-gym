@@ -96,7 +96,10 @@ export function ajouterHistoriqueMotDePasse(hache: string, historique: string[] 
   return [hache, ...clean].slice(0, 5);
 }
 
-export type DonneesAdmin = Record<string, unknown> & { updatedAt?: string };
+export type DonneesAdmin = Record<string, unknown> & {
+  updatedAt?: string;
+  versions?: Record<string, string>;
+};
 
 const CHEMIN_REPLI = path.join(process.cwd(), '.netlify', 'blobs-dev', 'konate-data.json');
 
@@ -276,8 +279,9 @@ export async function lireDonnees(): Promise<DonneesAdmin> {
 function initialiserVersions(d: DonneesAdmin): void {
   if (!d.versions || typeof d.versions !== 'object') d.versions = {};
   const ref = d.updatedAt || new Date().toISOString();
+  const v = d.versions as Record<string, string>;
   for (const cle of Object.values(CLES)) {
-    if (!d.versions[cle]) d.versions[cle] = ref;
+    if (!v[cle]) v[cle] = ref;
   }
 }
 
@@ -310,16 +314,19 @@ export async function ecrireDonnees(d: DonneesAdmin, clesModifiees?: string[]): 
     //   mutations du d (commande visiteur, restauration…) seraient écrasées
     //   par les valeurs serveur précédentes.
     const actuelles = await lireDonnees();
+    const dVersions = (d.versions ??= {}) as Record<string, string>;
+    const actuellesVersions = (actuelles.versions ?? {}) as Record<string, string>;
     for (const cle of Object.values(CLES)) {
       if (!clesModifiees.includes(cle)) {
         d[cle] = actuelles[cle]; // la clé non modifiée garde la valeur serveur
-        if (d.versions) d.versions[cle] = actuelles.versions?.[cle] ?? actuelles.updatedAt ?? maintenant;
+        dVersions[cle] = actuellesVersions[cle] ?? actuelles.updatedAt ?? maintenant;
       }
     }
   }
   d.updatedAt = maintenant;
+  const vFinal = (d.versions ??= {}) as Record<string, string>;
   for (const cle of clesModifiees ?? Object.values(CLES)) {
-    if (d.versions) d.versions[cle] = maintenant;
+    vFinal[cle] = maintenant;
   }
   // Défense en profondeur : aucun mot de passe en clair ne doit atterrir dans Blobs.
   // Si un client (sync cloud, restauration de sauvegarde…) envoie une valeur claire,

@@ -117,3 +117,25 @@ export const total = (): number => lire().reduce((s, l) => s + (Number(l.qte) ||
  */
 export const fmt = (n: number): string =>
   new Intl.NumberFormat('fr-FR').format(Math.round(n)).replace(/[  ]/g, ' ');
+
+// Contrôles d'ouverture / fermeture du tiroir latéral (Drawer)
+export function ouvrirPanier() {
+  document.getElementById('js-cart-drawer')?.classList.remove('translate-x-full');
+  document.getElementById('js-cart-overlay')?.classList.remove('opacity-0', 'pointer-events-none');
+  document.body.classList.add('overflow-hidden');
+}
+
+export function fermerPanier() {
+  document.getElementById('js-cart-drawer')?.classList.add('translate-x-full');
+  document.getElementById('js-cart-overlay')?.classList.add('opacity-0', 'pointer-events-none');
+  document.body.classList.remove('overflow-hidden');
+}
+
+export function basculerPanier() {
+  const drawer = document.getElementById('js-cart-drawer');
+  if (drawer && drawer.classList.contains('translate-x-full')) {
+    ouvrirPanier();
+  } else {
+    fermerPanier();
+  }
+}
