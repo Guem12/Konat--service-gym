@@ -494,9 +494,34 @@ import { site } from '../../config';
       if (pwd) {
         const errPwd = validerPolitiqueMdp(pwd);
         if (errPwd) { showToast('❌ ' + errPwd, false); return; }
-        if (store.isPasswordInAdminHistory(pwd)) {
-          showToast('❌ Ce mot de passe a déjà été utilisé récemment. Choisissez un mot de passe différent (historique des 5 derniers).', false);
+
+        saveBtn.setAttribute('disabled', 'true');
+        saveBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+        try {
+          const resp = await fetch('/api/admin/password', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ nouveauMotDePasse: pwd })
+          });
+          const result = await resp.json().catch(() => ({ ok: false }));
+          if (!resp.ok || !result.ok) {
+            saveBtn.removeAttribute('disabled');
+            saveBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            showToast('❌ ' + (result.error || 'Erreur lors du changement de mot de passe.'), false);
+            return;
+          }
+          if (result.hash) {
+            localStorage.setItem('konate_admin_pwd_v2', JSON.stringify(result.hash));
+          }
+        } catch {
+          saveBtn.removeAttribute('disabled');
+          saveBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+          showToast('❌ Connexion au serveur impossible. Vérifiez votre réseau.', false);
           return;
+        } finally {
+          saveBtn.removeAttribute('disabled');
+          saveBtn.classList.remove('opacity-70', 'cursor-not-allowed');
         }
       }
 
@@ -504,7 +529,7 @@ import { site } from '../../config';
       const emailChange = email.trim().toLowerCase() !== emailActuel;
       if (emailChange) {
         const mdpConfirmation = await demanderConfirmationMotDePasse();
-        if (mdpConfirmation === null) { showToast(' Modification annulée.'); return; }
+        if (mdpConfirmation === null) { showToast('ℹ️ Modification annulée.'); return; }
         const verif = await fetch('/api/admin/login', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -518,14 +543,16 @@ import { site } from '../../config';
         boutiqueNom: val('prof-boutique-nom'), orangeMoney: val('prof-om'),
         adresse: val('prof-adresse'), horaires: val('prof-horaires')
       });
-      if (pwd) store.setAdminPassword(pwd);
 
       document.dispatchEvent(new CustomEvent('admin:data-changed'));
       applyName(nom);
       $<HTMLInputElement>('prof-pwd').value = '';
-      showToast(emailChange
-        ? '✅ Paramètres enregistrés. Nouvelle adresse admin active.'
-        : '✅ Paramètres administrateur enregistrés avec succès !');
+      pwdContainer.classList.add('hidden');
+      showToast(pwd
+        ? '✅ Mot de passe et profil enregistrés avec succès !'
+        : emailChange
+          ? '✅ Paramètres enregistrés. Nouvelle adresse admin active.'
+          : '✅ Paramètres administrateur enregistrés avec succès !');
     });
 
     // ── Gestion multi-employés ────────────────────────────────────────────────

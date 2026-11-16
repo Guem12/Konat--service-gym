@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { site } from '../config';
 import { lienWhatsApp, messageAccueil } from '../lib/whatsapp';
+import InstallButton from '../components/InstallButton.astro';
+import RegisterSW from '../components/RegisterSW.astro';
 
 interface Props { titre: string; description?: string; image?: string; jsonld?: object; pleinEcran?: boolean; }
 const { titre, description = site.slogan, image, jsonld, pleinEcran = false } = Astro.props;
@@ -43,12 +45,19 @@ const commerce = {
 <html lang="fr" data-wa={site.whatsapp} data-nom={site.nom}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titreComplet}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={urlPage} />
     <link rel="icon" type="image/png" href={site.logo} />
-    <meta name="theme-color" content="#090d16" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#FF7A1A" />
+    <meta name="application-name" content="Konaté Gym" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Konaté Gym" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.nom} />
     <meta property="og:title" content={titreComplet} />
@@ -210,6 +219,9 @@ const commerce = {
               <span aria-hidden="true">ℹ️</span> Qui sommes-nous
             </a>
           </li>
+          <li class="pt-1">
+            <InstallButton variant="mobile-menu" />
+          </li>
         </ul>
       </div>
     </header>
@@ -263,6 +275,7 @@ const commerce = {
             <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/faq/">Questions fréquentes (FAQ)</a></li>
             <li><a class="hover:text-[#FF7A1A] transition text-[#94A3B8] hover:translate-x-0.5 inline-block" href="/mentions-legales/">Mentions légales</a></li>
           </ul>
+          <InstallButton variant="footer" />
         </div>
       </div>
       <div class="border-t border-[#1F2A40] py-4 text-center text-[11px] text-[#64748B]">
@@ -566,6 +579,7 @@ const commerce = {
       };
       initThemeToggle();
     </script>
+    <RegisterSW />
   </body>
 </html>
 
