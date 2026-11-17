@@ -130,25 +130,23 @@ const questionsFaq = [
         loop
         playsinline
         preload="auto"
+        poster="/images/gym-hero-poster.webp"
+        src="/videos/gym-hero.mp4"
         class="w-full h-full object-cover object-center filter brightness-[1.2] contrast-[1.02]"
       >
-        <source media="(min-width: 640px)" src="/videos/gym-hero.mp4" type="video/mp4" />
+        <source src="/videos/gym-hero.mp4" type="video/mp4" />
       </video>
-      <!-- Fallback image : cachée par défaut, visible uniquement si la vidéo échoue -->
-      <picture>
-        <source type="image/avif" srcset="/images/station-musculation-400w.avif 400w, /images/station-musculation.avif 800w" sizes="100vw" />
-        <source type="image/webp" srcset="/images/station-musculation-400w.webp 400w, /images/station-musculation.webp 800w" sizes="100vw" />
-        <img
-          src="/images/station-musculation.webp"
-          alt="Entraînement fitness Konaté Service Bamako"
-          width="1920"
-          height="1080"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          class="video-fallback absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.9] opacity-0 pointer-events-none transition-opacity duration-700"
-        />
-      </picture>
+      <!-- Fallback image haute performance (identique à la première image de la vidéo) -->
+      <img
+        src="/images/gym-hero-poster.webp"
+        alt="Entraînement fitness Konaté Service Bamako"
+        width="768"
+        height="432"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="video-fallback absolute inset-0 w-full h-full object-cover object-center filter brightness-[1.2] opacity-0 pointer-events-none transition-opacity duration-700"
+      />
       <!-- Voile sombre dégradé d'accent et de contraste (éclairci pour valoriser la vidéo) -->
       <div class="absolute inset-0 bg-gradient-to-b from-[#0B1220]/50 via-[#0B1220]/40 to-[#0B1220]/95"></div>
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_45%,_#0B1220_80%)]"></div>
