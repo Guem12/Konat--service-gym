@@ -100,6 +100,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <script>
     import { store } from '../../lib/store';
     import { icon } from '../../lib/icons';
+    import { esc } from '../../lib/escape';
 
     // ─── Confirmation professionnelle réutilisable ───
     type ConfirmOpts = { titre: string; message: string; confirmer?: string; danger?: boolean };
@@ -169,7 +170,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }
       feed.innerHTML = logs.map((l) => `
         <div class="flex items-center justify-between text-xs p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl">
-          <span class="font-bold text-slate-900 dark:text-white">${l.details}</span>
+          <span class="font-bold text-slate-900 dark:text-white">${esc(l.details)}</span>
           <span class="text-slate-400 font-mono text-[10px] shrink-0 ml-3">${new Date(l.date).toLocaleString('fr-FR')}</span>
         </div>`).join('');
     }

@@ -28,27 +28,47 @@ const json = (body: unknown, statut: number) =>
 
 const normaliserEmail = (s: unknown) => String(s ?? '').trim().toLowerCase();
 
-/* ─────────────── Protection anti-brute-force (persistée sur serveur) ─────────────── */
-// Stockée sous une clé dédiée des données partagées : visible par toutes les
-// instances de la fonction Netlify, et purgée uniquement par une connexion réussie.
+/* ─────────────── Protection anti-brute-force par IP (persistée sur serveur) ─────────────── */
 const MAX_ESSAIS = 5;
 const BLOCAGE_BASE_MS = 60_000; // 1 min au 5e échec, ×2 à chaque échec supplémentaire
 const FENETRE_MS = 15 * 60_000; // les échecs datant de plus de 15 min ne comptent plus
-const CLE_BRUTE = 'konate_admin_brute_v1';
+const CLE_BRUTE = 'konate_admin_brute_ip_v2';
 
-type EtatBrute = { echecs: number; dernierEchec: number; blocageJusqua: number; email: string };
+type InfoBruteIp = { echecs: number; dernierEchec: number; blocageJusqua: number };
+type MapBrute = Record<string, InfoBruteIp>;
 
-function lireEtatBrute(donnees: Record<string, unknown>): EtatBrute {
-  const e = donnees[CLE_BRUTE] as EtatBrute | undefined;
-  if (!e || typeof e !== 'object') return { echecs: 0, dernierEchec: 0, blocageJusqua: 0, email: '' };
-  return { echecs: Number(e.echecs) || 0, dernierEchec: Number(e.dernierEchec) || 0, blocageJusqua: Number(e.blocageJusqua) || 0, email: String(e.email || '') };
+function lireMapBrute(donnees: Record<string, unknown>): MapBrute {
+  const m = donnees[CLE_BRUTE];
+  if (m && typeof m === 'object' && !Array.isArray(m)) return m as MapBrute;
+  return {};
 }
 
-async function ecrireEtatBrute(etat: EtatBrute): Promise<void> {
+async function enregistrerEchecIp(ip: string, mapCourante: MapBrute): Promise<void> {
+  const maintenant = Date.now();
+  const courante = mapCourante[ip] || { echecs: 0, dernierEchec: 0, blocageJusqua: 0 };
+  const echecs = courante.dernierEchec > 0 && maintenant - courante.dernierEchec > FENETRE_MS ? 1 : courante.echecs + 1;
+  const blocage = echecs >= MAX_ESSAIS ? BLOCAGE_BASE_MS * Math.pow(2, Math.min(echecs - MAX_ESSAIS, 6)) : 0;
+
+  const nouvelle: MapBrute = { ...mapCourante };
+  for (const [k, v] of Object.entries(nouvelle)) {
+    if (maintenant - v.dernierEchec > 2 * 60 * 60 * 1000) delete nouvelle[k];
+  }
+  nouvelle[ip] = { echecs, dernierEchec: maintenant, blocageJusqua: maintenant + blocage };
   try {
-    await ecrireDonnees({ [CLE_BRUTE]: etat }, [CLE_BRUTE]);
+    await ecrireDonnees({ [CLE_BRUTE]: nouvelle }, [CLE_BRUTE]);
   } catch {
     /* la protection ne doit jamais faire échouer la connexion */
+  }
+}
+
+async function reinitialiserIp(ip: string, mapCourante: MapBrute): Promise<void> {
+  if (!mapCourante[ip]) return;
+  const nouvelle = { ...mapCourante };
+  delete nouvelle[ip];
+  try {
+    await ecrireDonnees({ [CLE_BRUTE]: nouvelle }, [CLE_BRUTE]);
+  } catch {
+    /* ignorer */
   }
 }
 
@@ -65,14 +85,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const password = String(corps.password ?? '');
   if (!email || !password) return json({ ok: false, error: 'Adresse email et mot de passe requis.' }, 400);
 
+  const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'inconnue';
   const donnees = await lireDonnees();
-
-  // 1) Un blocage actif refuse toute tentative, même avec les BONS identifiants.
-  const etat = lireEtatBrute(donnees);
+  const mapBrute = lireMapBrute(donnees);
+  const etatIp = mapBrute[clientIp] || { echecs: 0, dernierEchec: 0, blocageJusqua: 0 };
   const maintenant = Date.now();
-  if (etat.blocageJusqua > maintenant) {
-    const secondes = Math.ceil((etat.blocageJusqua - maintenant) / 1000);
-    return json({ ok: false, error: `Trop de tentatives échouées. Réessayez dans ${secondes} s.` }, 429);
+
+  // 1) Un blocage actif refuse toute tentative depuis cette IP spécifique
+  if (etatIp.blocageJusqua > maintenant) {
+    const secondes = Math.ceil((etatIp.blocageJusqua - maintenant) / 1000);
+    return json({ ok: false, error: `Trop de tentatives échouées depuis cette adresse. Réessayez dans ${secondes} s.` }, 429);
   }
 
   // 2) Validation des identifiants — propriétaire ou l'un des employés.
@@ -80,10 +102,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const mdpProprietaire = String(donnees[CLES.ADMIN_PASSWORD] ?? '');
 
   const echec = async (message: string, status = 401) => {
-    // Fenêtre glissante : les échecs anciens (> 15 min) repartent de zéro.
-    const echecs = etat.dernierEchec > 0 && maintenant - etat.dernierEchec > FENETRE_MS ? 1 : etat.echecs + 1;
-    const blocage = echecs >= MAX_ESSAIS ? BLOCAGE_BASE_MS * Math.pow(2, echecs - MAX_ESSAIS) : 0;
-    await ecrireEtatBrute({ echecs, dernierEchec: maintenant, blocageJusqua: maintenant + blocage, email: emailProprietaire });
+    await enregistrerEchecIp(clientIp, mapBrute);
     return json({ ok: false, error: message }, status);
   };
 
@@ -91,8 +110,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (email === emailProprietaire) {
     if (!mdpProprietaire || !verifierMotDePasse(password, mdpProprietaire)) return echec('Adresse email inconnue ou identifiants invalides.');
     // Succès propriétaire
-    if (etat.echecs > 0 || etat.blocageJusqua > 0) await ecrireEtatBrute({ echecs: 0, dernierEchec: 0, blocageJusqua: 0, email: emailProprietaire });
-    const jeton = creerJeton();
+    await reinitialiserIp(clientIp, mapBrute);
+    const jeton = creerJeton('proprietaire');
     const reponse = json({ ok: true, role: 'proprietaire' }, 200);
     reponse.headers.append('set-cookie', `${nomCookieSession}=${encodeURIComponent(jeton)}; ${Object.entries(optionsCookie()).map(([k, v]) => (v === true ? k : `${k}=${v}`)).join('; ')}`);
     return reponse;
@@ -129,10 +148,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (!verifierMotDePasse(password, mdpEmploye)) return echec('Adresse email inconnue ou identifiants invalides.');
 
   // Succès employé
-  if (etat.echecs > 0 || etat.blocageJusqua > 0) await ecrireEtatBrute({ echecs: 0, dernierEchec: 0, blocageJusqua: 0, email: emailProprietaire });
+  await reinitialiserIp(clientIp, mapBrute);
 
-  // Le jeton encode l'ID de l'employé : <token>.emplo.<id>
-  const jeton = `${creerJeton()}.emplo.${employe.id}`;
+  // Le jeton encode et signe l'ID et le rôle de l'employé de façon infalsifiable
+  const jeton = creerJeton('employe', employe.id);
   const reponse = json({ ok: true, role: 'employe' }, 200);
   reponse.headers.append('set-cookie', `${nomCookieSession}=${encodeURIComponent(jeton)}; ${Object.entries(optionsCookie()).map(([k, v]) => (v === true ? k : `${k}=${v}`)).join('; ')}`);
   return reponse;

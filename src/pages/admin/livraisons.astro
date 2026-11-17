@@ -76,6 +76,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <script>
     import { store } from '../../lib/store';
     import { generateDeliveryNotePDF } from '../../lib/pdf';
+    import { esc } from '../../lib/escape';
 
     function renderDeliveries() {
       const deliveries = store.getDeliveries();
@@ -107,26 +108,26 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const cardHtml = `
           <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2 hover:border-slate-300 dark:hover:border-slate-700 transition shadow">
             <div class="flex items-center justify-between">
-              <span class="font-mono text-xs font-bold text-lime-400">${d.numeroFacture}</span>
-              <span class="text-[10px] text-slate-400">${d.dateSouhaitee}</span>
+              <span class="font-mono text-xs font-bold text-lime-400">${esc(d.numeroFacture)}</span>
+              <span class="text-[10px] text-slate-400">${esc(d.dateSouhaitee)}</span>
             </div>
 
             <div>
-              <div class="text-xs font-bold text-slate-900 dark:text-white">${d.nomClient}</div>
-              <div class="text-[11px] text-slate-600 dark:text-slate-300">📞 ${d.telephoneClient}</div>
-              <div class="text-[11px] text-slate-400 mt-1">📍 <b>${d.quartier}</b> - ${d.adresse}</div>
-              ${d.pointRepere ? `<div class="text-[10px] text-slate-500 italic">Repère: ${d.pointRepere}</div>` : ''}
+              <div class="text-xs font-bold text-slate-900 dark:text-white">${esc(d.nomClient)}</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">📞 ${esc(d.telephoneClient)}</div>
+              <div class="text-[11px] text-slate-400 mt-1">📍 <b>${esc(d.quartier)}</b> - ${esc(d.adresse)}</div>
+              ${d.pointRepere ? `<div class="text-[10px] text-slate-500 italic">Repère: ${esc(d.pointRepere)}</div>` : ''}
             </div>
 
             <div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-slate-400">Livreur:</span>
-                <b class="text-slate-700 dark:text-slate-200">${d.livreur}</b>
+                <b class="text-slate-700 dark:text-slate-200">${esc(d.livreur)}</b>
                 <button data-id="${d.id}" class="js-assign-livreur text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Affecter un livreur">✏️</button>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-400">Créneau:</span>
-                <span class="text-slate-300 font-mono">${d.creneau}</span>
+                <span class="text-slate-300 font-mono">${esc(d.creneau)}</span>
               </div>
             </div>
 

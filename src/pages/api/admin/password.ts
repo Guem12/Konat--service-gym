@@ -66,11 +66,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const donnees = await lireDonnees();
   const mdpActuelServeur = String(donnees[CLES.ADMIN_PASSWORD] ?? '');
 
-  // Vérification de l'ancien mot de passe si fourni
-  if (body.motDePasseActuel) {
-    if (!verifierMotDePasse(body.motDePasseActuel, mdpActuelServeur)) {
-      return json({ ok: false, error: 'Le mot de passe actuel est incorrect.' }, 400);
-    }
+  // Vérification obligatoire de l'ancien mot de passe
+  const actuel = String(body.motDePasseActuel ?? '').trim();
+  if (!actuel) {
+    return json({ ok: false, error: 'Le mot de passe actuel est obligatoire.' }, 400);
+  }
+  if (!verifierMotDePasse(actuel, mdpActuelServeur)) {
+    return json({ ok: false, error: 'Le mot de passe actuel est incorrect.' }, 400);
   }
 
   // Vérification de l'historique des mots de passe

@@ -363,23 +363,46 @@ const NOM_COOKIE = 'konate_admin_session';
 const DUREE_SESSION_MS = 8 * 60 * 60 * 1000; // 8 h, comme la session locale actuelle
 
 function secret(): string {
-  return process.env.ADMIN_SESSION_SECRET || 'konate-dev-secret-local';
+  const s = process.env.ADMIN_SESSION_SECRET;
+  if (!s && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) {
+    console.warn('[SECURITY WARNING] ADMIN_SESSION_SECRET n\'est pas configuré. Veuillez définir cette variable dans Vercel.');
+  }
+  return s || 'konate-dev-secret-local';
 }
 
 function signer(payload: string): string {
   return crypto.createHmac('sha256', secret()).update(payload).digest('hex');
 }
 
-/** Crée un jeton de session valable 8 h : `<expiration>.<signature HMAC>`. */
-export function creerJeton(): string {
+/** Crée un jeton de session valable 8 h avec signature intégrale : `<expiration>:<role>:<id>.<signature HMAC>`. */
+export function creerJeton(role: 'proprietaire' | 'employe' = 'proprietaire', idEmploye: string = ''): string {
   const expiration = String(Date.now() + DUREE_SESSION_MS);
-  return `${expiration}.${signer(expiration)}`;
+  const payload = `${expiration}:${role}:${idEmploye}`;
+  return `${payload}.${signer(payload)}`;
 }
 
 /** Vérifie la signature et la validité temporelle d'un jeton. */
 export function jetonValide(jeton: string | undefined): boolean {
   if (!jeton) return false;
-  const [expiration, signature] = jeton.split('.');
+  const lastDot = jeton.lastIndexOf('.');
+  if (lastDot === -1) return false;
+  const payload = jeton.slice(0, lastDot);
+  const signature = jeton.slice(lastDot + 1);
+
+  if (payload.includes(':')) {
+    const [expiration, role] = payload.split(':');
+    if (!expiration || !role || !signature) return false;
+    const attendu = signer(payload);
+    try {
+      if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(attendu, 'hex'))) return false;
+    } catch {
+      return false;
+    }
+    return Number(expiration) > Date.now();
+  }
+
+  // Rétrocompatibilité pour les anciennes sessions propriétaires
+  const [expiration] = jeton.split('.');
   if (!expiration || !signature) return false;
   const attendu = signer(expiration);
   try {
@@ -391,12 +414,16 @@ export function jetonValide(jeton: string | undefined): boolean {
 }
 
 /**
- * Rôle porté par le jeton : « proprietaire » (accès complet) ou « employe »
- * (membre de la boutique autorisé à gérer l'admin, avec restrictions).
- * Nouveau format : `<token>.emplo.<id>` | ancien : `<token>.emplo`
+ * Rôle porté par le jeton : « proprietaire » ou « employe »
  */
 export function roleDepuisJeton(jeton: string | undefined): 'proprietaire' | 'employe' {
   if (!jeton) return 'proprietaire';
+  if (jeton.includes(':')) {
+    const lastDot = jeton.lastIndexOf('.');
+    const payload = lastDot !== -1 ? jeton.slice(0, lastDot) : jeton;
+    const [, role] = payload.split(':');
+    return role === 'employe' ? 'employe' : 'proprietaire';
+  }
   const parts = jeton.split('.');
   return parts.includes('emplo') ? 'employe' : 'proprietaire';
 }
@@ -404,6 +431,12 @@ export function roleDepuisJeton(jeton: string | undefined): 'proprietaire' | 'em
 /** Extrait l'ID de l'employé depuis le jeton (null si c'est un propriétaire). */
 export function idEmployeDepuisJeton(jeton: string | undefined): string | null {
   if (!jeton) return null;
+  if (jeton.includes(':')) {
+    const lastDot = jeton.lastIndexOf('.');
+    const payload = lastDot !== -1 ? jeton.slice(0, lastDot) : jeton;
+    const [, role, id] = payload.split(':');
+    return role === 'employe' && id ? id : null;
+  }
   const parts = jeton.split('.');
   const idx = parts.indexOf('emplo');
   if (idx === -1) return null;

@@ -139,6 +139,10 @@ import { site } from '../../config';
 
           <div class="space-y-4 text-xs">
             <div>
+              <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pwd-actuel">Mot de Passe Actuel <span class="text-rose-500">*</span></label>
+              <input id="prof-pwd-actuel" type="password" placeholder="Mot de passe actuel obligatoire" autocomplete="current-password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+            <div>
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pwd">Nouveau Mot de Passe</label>
               <input id="prof-pwd" type="password" placeholder="Min. 8 caractères, maj., chiffre, spécial" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
               <!-- Indicateur de robustesse -->
@@ -492,7 +496,13 @@ import { site } from '../../config';
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('❌ Adresse email administrateur invalide.', false); return; }
 
       const pwd = $<HTMLInputElement>('prof-pwd').value;
+      const pwdActuel = $<HTMLInputElement>('prof-pwd-actuel').value;
       if (pwd) {
+        if (!pwdActuel) {
+          showToast('❌ Veuillez saisir votre mot de passe actuel.', false);
+          $<HTMLInputElement>('prof-pwd-actuel').focus();
+          return;
+        }
         const errPwd = validerPolitiqueMdp(pwd);
         if (errPwd) { showToast('❌ ' + errPwd, false); return; }
 
@@ -503,7 +513,7 @@ import { site } from '../../config';
           const resp = await fetch('/api/admin/password', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ nouveauMotDePasse: pwd })
+            body: JSON.stringify({ nouveauMotDePasse: pwd, motDePasseActuel: pwdActuel })
           });
           const result = await resp.json().catch(() => ({ ok: false }));
           if (!resp.ok || !result.ok) {
@@ -515,6 +525,8 @@ import { site } from '../../config';
           if (result.hash) {
             localStorage.setItem('konate_admin_pwd_v2', JSON.stringify(result.hash));
           }
+          $<HTMLInputElement>('prof-pwd').value = '';
+          $<HTMLInputElement>('prof-pwd-actuel').value = '';
         } catch {
           saveBtn.removeAttribute('disabled');
           saveBtn.classList.remove('opacity-70', 'cursor-not-allowed');
