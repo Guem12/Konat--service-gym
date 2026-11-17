@@ -1,6 +1,16 @@
 ---
 import '../styles/global.css';
 import { site } from '../config';
+import { jetonValide } from '../lib/server-data';
+
+// Guard serveur : redirige vers /admin/login si pas de session valide
+const isLoginPage = Astro.url.pathname.startsWith('/admin/login');
+if (!isLoginPage) {
+  const cookie = Astro.cookies.get('konate_admin_session');
+  if (!jetonValide(cookie?.value)) {
+    return Astro.redirect('/admin/login');
+  }
+}
 
 interface Props {
   titre: string;
