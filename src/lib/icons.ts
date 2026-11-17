@@ -41,9 +41,3 @@ export function icon(name: string, cls = 'w-4 h-4'): string {
   const inner = P[name] || P.sparkles;
   return `<svg class="${cls}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
 }
-
-/** Chemin `d` d'une icône (pour les templates Astro statiques). */
-export function iconPath(name: string): string {
-  const m = (P[name] || P.sparkles).match(/ d="([^"]+)"/);
-  return m ? m[1] : '';
-}

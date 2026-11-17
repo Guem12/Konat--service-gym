@@ -48,7 +48,7 @@ import { site } from '../config';
             <span class="text-[11px] text-[#25D366] font-bold">Livraison 0 FCFA Bamako</span>
           </div>
 
-          <form id="js-commande-form" class="space-y-4" onsubmit="event.preventDefault();">
+          <form id="js-commande-form" class="space-y-4" onsubmit="return false;">
             <!-- Nom complet -->
             <div class="ks-form-group">
               <label for="nom-client" class="ks-label">Nom et Prénom <span class="text-[#EF4444]">*</span></label>
@@ -261,7 +261,7 @@ import { site } from '../config';
     function construireMessageWhatsApp(): string {
       const articles = lire();
       const listeText = articles
-        .map((x: any, idx: number) => `• ${x.nom} × ${x.qte} = *${fmt(x.prix * x.qte)} FCFA*`)
+        .map((x: any) => `• ${x.nom} × ${x.qte} = *${fmt(x.prix * x.qte)} FCFA*`)
         .join('\n');
 
       const nom = nomClient.value.trim();

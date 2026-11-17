@@ -82,11 +82,7 @@ const commerce = {
     <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" media="print" onload="this.media='all'" />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" />
-    </noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" />
     <link rel="preload" as="image" href="/images/gym-hero-poster.webp" type="image/webp" fetchpriority="high" />
     <link rel="preload" as="video" href="/videos/gym-hero.mp4" type="video/mp4" />
     <script type="application/ld+json" set:html={JSON.stringify(commerce)} />
@@ -523,9 +519,9 @@ const commerce = {
         const btn = (e.target as HTMLElement).closest('.js-ajouter') as HTMLElement | null;
         if (!btn) return;
         ajouter({
-          slug: btn.dataset.slug,
-          nom: btn.dataset.nom,
-          prix: btn.dataset.prix,
+          slug: btn.dataset.slug || '',
+          nom: btn.dataset.nom || '',
+          prix: Number(btn.dataset.prix) || 0,
           image: btn.dataset.image || ''
         });
         ouvrirPanier();

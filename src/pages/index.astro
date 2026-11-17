@@ -393,7 +393,7 @@ const questionsFaq = [
                   height="600"
                   loading="lazy"
                   decoding="async"
-                  onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                  onerror="this.removeAttribute('onerror');this.setAttribute('src','/images/placeholder.svg')"
                   class="w-full h-full object-cover p-1 transition-transform duration-300 group-hover:scale-105"
                 />
               </picture>
@@ -481,7 +481,7 @@ const questionsFaq = [
 
       <!-- Grille responsive 1 colonne (timeline verticale mobile) vers 5 colonnes desktop -->
       <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 sm:gap-4 relative z-10">
-        {etapesCommande.map((etape, index) => (
+        {etapesCommande.map((etape) => (
           <div class="relative flex lg:flex-col items-start gap-4 p-5 sm:p-6 rounded-2xl bg-[#121A2B] border border-[#1F2A40] transition-all hover:border-[#FF7A1A]/40 shadow-lg group">
             
             <!-- Numéro d'étape circulaire accentué -->

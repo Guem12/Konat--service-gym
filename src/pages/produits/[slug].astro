@@ -75,7 +75,7 @@ const jsonld = {
               class="w-full h-80 sm:h-96 object-cover rounded-2xl"
               fetchpriority="high"
               decoding="async"
-              onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+              onerror="this.removeAttribute('onerror');this.setAttribute('src','/images/placeholder.svg')"
             />
           </picture>
           <span class={`absolute top-5 right-5 rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wide ${couleurDispo}`}>
@@ -98,7 +98,7 @@ const jsonld = {
                     loading="lazy"
                     decoding="async"
                     class="w-full h-20 object-cover rounded-xl border border-slate-200 dark:border-slate-800"
-                    onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                    onerror="this.removeAttribute('onerror');this.setAttribute('src','/images/placeholder.svg')"
                   />
                 </picture>
               );

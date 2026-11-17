@@ -130,7 +130,7 @@ import { lienWhatsApp, messageProduit, messageRetour } from '../lib/whatsapp';
                   height="600"
                   loading="lazy"
                   decoding="async"
-                  onerror="this.onerror=null;this.src='/images/placeholder.svg'"
+                  onerror="this.removeAttribute('onerror');this.setAttribute('src','/images/placeholder.svg')"
                   class="w-full h-full object-cover p-1 transition-transform duration-300 group-hover:scale-105"
                 />
               </picture>
