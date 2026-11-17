@@ -129,13 +129,12 @@ const questionsFaq = [
         muted
         loop
         playsinline
-        preload="metadata"
-        poster="/images/station-musculation.webp"
+        preload="auto"
         class="w-full h-full object-cover object-center filter brightness-[1.2] contrast-[1.02]"
       >
         <source media="(min-width: 640px)" src="/videos/gym-hero.mp4" type="video/mp4" />
       </video>
-      <!-- Fallback image haute performance mobile/connexion lente -->
+      <!-- Fallback image : cachée par défaut, visible uniquement si la vidéo échoue -->
       <picture>
         <source type="image/avif" srcset="/images/station-musculation-400w.avif 400w, /images/station-musculation.avif 800w" sizes="100vw" />
         <source type="image/webp" srcset="/images/station-musculation-400w.webp 400w, /images/station-musculation.webp 800w" sizes="100vw" />
@@ -147,7 +146,7 @@ const questionsFaq = [
           loading="eager"
           fetchpriority="high"
           decoding="async"
-          class="video-fallback absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.9] transition-opacity duration-700"
+          class="video-fallback absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.9] opacity-0 pointer-events-none transition-opacity duration-700"
         />
       </picture>
       <!-- Voile sombre dégradé d'accent et de contraste (éclairci pour valoriser la vidéo) -->
@@ -163,11 +162,9 @@ const questionsFaq = [
         <span>Spécialiste Gym & Fitness à Bamako</span>
       </div>
 
-      <!-- Titre principal percutant (Orange et Vert) -->
-      <h1 class="font-display text-3xl xs:text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.1] max-w-4xl mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
-        <span class="bg-gradient-to-r from-orange-400 to-orange-500 bg-clip-text text-transparent">Équipement Pro</span>{' '}
-        <span class="bg-gradient-to-r from-emerald-400 to-green-500 bg-clip-text text-transparent">Livré Gratuitement</span>{' '}
-        <span class="bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent">Chez Vous.</span>
+      <!-- Titre principal percutant -->
+      <h1 class="font-display text-3xl xs:text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.1] max-w-4xl mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] text-white">
+        Équipement Pro Livré Gratuitement Chez Vous.
       </h1>
 
       <!-- Sous-titre rassurant et localisé -->
@@ -754,15 +751,22 @@ const questionsFaq = [
        SCRIPTS INTERACTIFS (FALLBACK VIDÉO, HEURES DYNAMIQUES, SCROLL REVEAL)
        ====================================================================== -->
   <script is:inline>
-    // 1. Masque le poster fallback dès que la vidéo tourne
+    // 1. Fallback image : visible uniquement si la vidéo ne peut pas jouer (erreur réseau, format)
     (function() {
       var v = document.querySelector('video[autoplay]');
       if (!v) return;
       var fb = document.querySelector('.video-fallback');
       if (!fb) return;
-      v.addEventListener('playing', function() { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; });
-      v.addEventListener('error', function() { fb.style.opacity = '1'; });
-      if (!v.paused) { fb.style.opacity = '0'; fb.style.pointerEvents = 'none'; }
+      // Si la vidéo échoue → afficher le fallback
+      v.addEventListener('error', function() {
+        fb.style.opacity = '1';
+        fb.style.pointerEvents = 'none';
+      });
+      // Vérification immédiate si la vidéo est déjà en erreur
+      if (v.error) {
+        fb.style.opacity = '1';
+        fb.style.pointerEvents = 'none';
+      }
     })();
 
     // 2. Mise en surbrillance automatique du jour en cours et statut d'ouverture
