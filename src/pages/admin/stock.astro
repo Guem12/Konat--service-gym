@@ -214,15 +214,17 @@ import { categories } from '../../config';
       </div>
     </div>
 
-    <!-- Confirmation professionnelle réutilisable -->
-    <div id="js-confirm-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl animate-fade-up overflow-hidden">
-        <div class="p-6 text-center">
-          <div id="cf-icon" class="mx-auto w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/25 inline-flex items-center justify-center text-red-500 mb-3"></div>
-          <h3 id="cf-titre" class="text-base font-black text-slate-900 dark:text-white">Confirmer l'action</h3>
+    <!-- Confirmation contextuelle (affichée à l'endroit du clic) -->
+    <div id="js-confirm-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/40 backdrop-blur-xs transition-opacity duration-150">
+      <div id="cf-card" class="fixed z-[91] w-[340px] max-w-[calc(100vw-32px)] rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transition-all duration-200">
+        <div class="p-5 text-center">
+          <div id="cf-icon" class="mx-auto w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/25 inline-flex items-center justify-center text-red-500 mb-2.5">
+            <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </div>
+          <h3 id="cf-titre" class="text-sm sm:text-base font-black text-slate-900 dark:text-white">Confirmer l'action</h3>
           <p id="cf-message" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
         </div>
-        <div class="flex gap-2 px-6 py-4 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex gap-2 px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800">
           <button id="cf-annuler" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">Annuler</button>
           <button id="cf-valider" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-black transition cursor-pointer">Confirmer</button>
         </div>
@@ -610,18 +612,82 @@ import { categories } from '../../config';
       document.dispatchEvent(new CustomEvent('admin:refresh-badges'));
     });
 
-    // ─── Modal de confirmation professionnel réutilisable ───
-    type ConfirmOpts = { titre: string; message: string; confirmer?: string };
+    // ─── Modal de confirmation contextuelle (affichée à l'endroit du clic) ───
+    type ConfirmOpts = { titre: string; message: string; confirmer?: string; trigger?: HTMLElement | MouseEvent };
     let confirmResolve: ((ok: boolean) => void) | null = null;
 
-    function confirmerAction({ titre, message, confirmer = 'Confirmer' }: ConfirmOpts): Promise<boolean> {
+    function positionnerConfirmation(trigger?: HTMLElement | MouseEvent) {
+      const card = document.getElementById('cf-card') as HTMLElement;
+      if (!card) return;
+
+      const cardWidth = Math.min(340, window.innerWidth - 32);
+      card.style.width = `${cardWidth}px`;
+
+      if (trigger) {
+        let tTop = 0, tBottom = 0, tRight = 0;
+        if (trigger instanceof HTMLElement) {
+          const r = trigger.getBoundingClientRect();
+          tTop = r.top;
+          tBottom = r.bottom;
+          tRight = r.right;
+        } else if ('clientX' in trigger) {
+          tTop = trigger.clientY;
+          tBottom = trigger.clientY;
+          tRight = trigger.clientX;
+        }
+
+        // Alignement horizontal : le bouton étant à droite du tableau, aligner avec son bord droit
+        let left = tRight - cardWidth;
+        if (left < 16) left = 16;
+        if (left + cardWidth > window.innerWidth - 16) {
+          left = window.innerWidth - cardWidth - 16;
+        }
+
+        // Alignement vertical :
+        const cardHeight = card.offsetHeight || 250;
+        const spaceBelow = window.innerHeight - tBottom;
+        let top: number;
+
+        if (spaceBelow >= cardHeight + 12 || spaceBelow >= tTop) {
+          // Assez de place en bas -> ouvrir juste sous le bouton
+          top = Math.min(tBottom + 8, window.innerHeight - cardHeight - 16);
+        } else {
+          // Sinon -> ouvrir au-dessus du bouton
+          top = Math.max(16, tTop - cardHeight - 8);
+        }
+
+        card.style.position = 'fixed';
+        card.style.left = `${Math.round(left)}px`;
+        card.style.top = `${Math.round(top)}px`;
+        card.style.transform = 'scale(1)';
+        card.style.opacity = '1';
+      } else {
+        card.style.position = 'fixed';
+        card.style.left = '50%';
+        card.style.top = '50%';
+        card.style.transform = 'translate(-50%, -50%) scale(1)';
+        card.style.opacity = '1';
+      }
+    }
+
+    function confirmerAction({ titre, message, confirmer = 'Confirmer', trigger }: ConfirmOpts): Promise<boolean> {
       return new Promise((resolve) => {
         confirmResolve = resolve;
         document.getElementById('cf-titre')!.textContent = titre;
         document.getElementById('cf-message')!.textContent = message;
         const btn = document.getElementById('cf-valider') as HTMLButtonElement;
         btn.textContent = confirmer;
-        document.getElementById('js-confirm-modal')!.classList.remove('hidden');
+
+        const modal = document.getElementById('js-confirm-modal')!;
+        const card = document.getElementById('cf-card') as HTMLElement;
+        if (card) {
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.95)';
+        }
+        modal.classList.remove('hidden');
+
+        // Positionner à l'endroit du clic
+        positionnerConfirmation(trigger);
       });
     }
     function fermerConfirm(ok: boolean) {
@@ -631,7 +697,10 @@ import { categories } from '../../config';
     }
     document.getElementById('cf-annuler')?.addEventListener('click', () => fermerConfirm(false));
     document.getElementById('cf-valider')?.addEventListener('click', () => fermerConfirm(true));
-    document.getElementById('js-confirm-modal')?.addEventListener('click', (e) => { if (e.target === document.getElementById('js-confirm-modal')) fermerConfirm(false); });
+    document.getElementById('js-confirm-modal')?.addEventListener('click', (e) => {
+      // Ferme uniquement si on clique sur le fond en dehors de la carte
+      if (e.target === document.getElementById('js-confirm-modal')) fermerConfirm(false);
+    });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('js-confirm-modal')!.classList.contains('hidden')) fermerConfirm(false); });
 
     // ─── Édition / Suppression / Mouvement (délégation : la table est re-rendue) ───
@@ -654,7 +723,8 @@ import { categories } from '../../config';
         const ok = await confirmerAction({
           titre: 'Supprimer ce produit ?',
           message: `« ${nom} » sera définitivement retiré du catalogue, du POS et de la vitrine publique. Cette action est irréversible et sera tracée dans le journal d'audit.`,
-          confirmer: 'Oui, supprimer'
+          confirmer: 'Oui, supprimer',
+          trigger: delBtn
         });
         if (!ok) return;
         store.saveProducts(store.getProducts().filter((x) => x.id !== delBtn.dataset.id));
