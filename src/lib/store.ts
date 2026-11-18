@@ -1911,19 +1911,48 @@ class Store {
   // Products & Variants
   getProducts(): Product[] {
     const list = this.getItem(STORAGE_KEYS.PRODUCTS, DEFAULT_PRODUCTS);
-    if (Array.isArray(list) && list.length < DEFAULT_PRODUCTS.length) {
-      const slugs = new Set(list.map((p) => p.slug || p.id));
-      let mod = false;
+    if (!Array.isArray(list)) return DEFAULT_PRODUCTS;
+
+    // Dédoublonnage automatique par id, nom normalisé et élimination des slugs obsolètes
+    const vusId = new Set<string>();
+    const vusNom = new Set<string>();
+    const dedupliques: Product[] = [];
+    let mod = false;
+
+    for (const p of list) {
+      if (!p) continue;
+      if (p.slug === 'banc-de-musculation-plat' || p.slug === 'whey-proteine-2-kg') {
+        mod = true;
+        continue;
+      }
+      const nomNorm = (p.nom || '').trim().toLowerCase();
+      if (vusId.has(p.id) || (nomNorm && vusNom.has(nomNorm))) {
+        mod = true;
+        continue;
+      }
+      vusId.add(p.id);
+      if (nomNorm) vusNom.add(nomNorm);
+      dedupliques.push(p);
+    }
+
+    if (dedupliques.length < DEFAULT_PRODUCTS.length) {
+      const slugs = new Set(dedupliques.map((p) => p.slug).filter(Boolean));
       for (const pdef of DEFAULT_PRODUCTS) {
-        if (!slugs.has(pdef.slug) && !slugs.has(pdef.id)) {
-          list.push(pdef);
+        const nomNorm = pdef.nom.trim().toLowerCase();
+        if (!vusId.has(pdef.id) && !vusNom.has(nomNorm) && !slugs.has(pdef.slug)) {
+          dedupliques.push(pdef);
+          vusId.add(pdef.id);
+          vusNom.add(nomNorm);
           slugs.add(pdef.slug);
           mod = true;
         }
       }
-      if (mod) this.saveProducts(list);
     }
-    return list;
+
+    if (mod || dedupliques.length !== list.length) {
+      this.saveProducts(dedupliques);
+    }
+    return dedupliques;
   }
 
   saveProducts(products: Product[]): void {

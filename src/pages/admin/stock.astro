@@ -252,7 +252,16 @@ import { categories } from '../../config';
     function renderStockTable() {
       const tbody = document.getElementById('js-stock-table-body')!;
       const search = (document.getElementById('js-stock-search') as HTMLInputElement).value.toLowerCase().trim();
-      const products = store.getProducts();
+      const rawProducts = store.getProducts();
+
+      // Sécurité anti-doublon d'affichage (filtre par identifiant et par nom)
+      const vus = new Set<string>();
+      const products = rawProducts.filter((p) => {
+        const key = (p.id || '') + '::' + (p.nom || '').trim().toLowerCase();
+        if (vus.has(key)) return false;
+        vus.add(key);
+        return true;
+      });
 
       const rows: string[] = [];
 

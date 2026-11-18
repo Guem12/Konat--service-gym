@@ -157,23 +157,55 @@ function donneesParDefaut(): DonneesAdmin {
   };
 }
 
-/** Garantit que la liste des produits contient bien tous les 36 articles par défaut. */
+/** Garantit que la liste des produits est dédoublonnée et contient bien tous les 36 articles par défaut. */
 function garantirTousProduits(d: DonneesAdmin): boolean {
   let modifie = false;
   if (!Array.isArray(d[CLES.PRODUCTS])) {
     d[CLES.PRODUCTS] = DEFAULT_PRODUCTS;
     return true;
   }
-  const existants = d[CLES.PRODUCTS] as { id: string; slug: string }[];
-  const slugsExistants = new Set(existants.map((p) => p.slug || p.id));
+  const existants = d[CLES.PRODUCTS] as any[];
+
+  // 1. Dédoublonnage par id, nom normalisé et anciens slugs obsolètes
+  const vusId = new Set<string>();
+  const vusNom = new Set<string>();
+  const dedupliques: any[] = [];
+
+  for (const p of existants) {
+    if (!p) continue;
+    // Éliminer les slugs obsolètes redondants connus
+    if (p.slug === 'banc-de-musculation-plat' || p.slug === 'whey-proteine-2-kg') {
+      modifie = true;
+      continue;
+    }
+    const nomNorm = String(p.nom || '').trim().toLowerCase();
+    if (vusId.has(p.id) || (nomNorm && vusNom.has(nomNorm))) {
+      modifie = true;
+      continue;
+    }
+    vusId.add(p.id);
+    if (nomNorm) vusNom.add(nomNorm);
+    dedupliques.push(p);
+  }
+
+  // 2. Ajout des articles par défaut manquants (sans doublon)
+  const slugsExistants = new Set(dedupliques.map((p) => p.slug).filter(Boolean));
   for (const prodDefaut of DEFAULT_PRODUCTS) {
-    if (!slugsExistants.has(prodDefaut.slug) && !slugsExistants.has(prodDefaut.id)) {
-      existants.push(prodDefaut);
+    const nomNorm = prodDefaut.nom.trim().toLowerCase();
+    if (!vusId.has(prodDefaut.id) && !vusNom.has(nomNorm) && !slugsExistants.has(prodDefaut.slug)) {
+      dedupliques.push(prodDefaut);
+      vusId.add(prodDefaut.id);
+      vusNom.add(nomNorm);
       slugsExistants.add(prodDefaut.slug);
       modifie = true;
     }
   }
-  return modifie;
+
+  if (modifie || dedupliques.length !== existants.length) {
+    d[CLES.PRODUCTS] = dedupliques;
+    return true;
+  }
+  return false;
 }
 
 /**
