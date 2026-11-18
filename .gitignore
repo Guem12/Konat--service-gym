@@ -9,3 +9,4 @@ IMAGES_A_REMPLACER.md
 .env
 .env.*
 !.env.example
+reset_admin_pwd.mjs
