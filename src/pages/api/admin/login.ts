@@ -101,13 +101,22 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const emailProprietaire = normaliserEmail((donnees[CLES.PROFILE] as { email?: string })?.email ?? 'admin@konate-service.ml');
   const mdpProprietaire = String(donnees[CLES.ADMIN_PASSWORD] ?? '');
 
+  // Alias admis pour le compte propriétaire pour tolérer les variantes de domaine (.ml vs .com, avec ou sans tiret)
+  const aliasProprietaire = new Set([
+    emailProprietaire,
+    'admin@konate-service.ml',
+    'admin@konateservice.ml',
+    'admin@konate-service.com',
+    'admin@konateservice.com'
+  ]);
+
   const echec = async (message: string, status = 401) => {
     await enregistrerEchecIp(clientIp, mapBrute);
     return json({ ok: false, error: message }, status);
   };
 
   // Propriétaire ?
-  if (email === emailProprietaire) {
+  if (aliasProprietaire.has(email)) {
     if (!mdpProprietaire || !verifierMotDePasse(password, mdpProprietaire)) return echec('Adresse email inconnue ou identifiants invalides.');
     // Succès propriétaire
     await reinitialiserIp(clientIp, mapBrute);
