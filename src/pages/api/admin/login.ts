@@ -142,7 +142,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const employees: EmpEntry[] = listeEmployes.length > 0
     ? listeEmployes
     : profilUnique
-      ? [{ id: 'emp-1', nom: profilUnique.nom, email: profilUnique.email, actif: profilUnique.actif }]
+      ? [{ id: 'emp-1', email: profilUnique.email, actif: profilUnique.actif }]
       : [];
 
   const employe = employees.find((e) => normaliserEmail(e.email ?? '') === email);
