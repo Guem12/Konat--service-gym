@@ -12,7 +12,7 @@ import { site } from '../../config';
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-emerald-500/20 border-2 border-white dark:border-slate-800">
           LK
         </div>
-        <div>
+        <div class="relative">
           <div class="flex items-center gap-2">
             <h1 class="text-2xl font-black text-slate-900 dark:text-white">Aliou Konaté</h1>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase">
@@ -42,22 +42,22 @@ import { site } from '../../config';
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-nom">Nom & Prénom</label>
               <input id="prof-nom" type="text" value="Aliou Konaté" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-role">Fonction / Rôle</label>
               <input id="prof-role" type="text" value="Fondateur & Gérant Principal" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-email">Email Administrateur</label>
               <input id="prof-email" type="email" value="admin@konate-service.ml" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-tel">Téléphone Direct</label>
               <input id="prof-tel" type="text" value={site.telephone} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
@@ -73,12 +73,12 @@ import { site } from '../../config';
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-boutique-nom">Nom de la Boutique</label>
               <input id="prof-boutique-nom" type="text" value={site.nom} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-om">Numéro Orange Money Officiel</label>
               <input id="prof-om" type="text" value={site.orangeMoney} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 font-mono text-amber-600 dark:text-amber-400 font-bold focus:outline-none focus:border-emerald-500 transition" />
             </div>
@@ -88,12 +88,12 @@ import { site } from '../../config';
               <input id="prof-adresse" type="text" value={site.adresse} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-horaires">Horaires d'Ouverture</label>
               <input id="prof-horaires" type="text" value={site.horaires} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
             </div>
 
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-devise">Devise Principale</label>
               <input id="prof-devise" type="text" value="FCFA (XOF)" readonly class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-500 dark:text-slate-400 font-mono font-bold cursor-not-allowed" />
             </div>
@@ -138,13 +138,31 @@ import { site } from '../../config';
           </div>
 
           <div class="space-y-4 text-xs">
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pwd-actuel">Mot de Passe Actuel <span class="text-rose-500">*</span></label>
-              <input id="prof-pwd-actuel" type="password" placeholder="Mot de passe actuel obligatoire" autocomplete="current-password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+              <input id="prof-pwd-actuel" type="password" placeholder="Mot de passe actuel obligatoire" autocomplete="current-password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-4 pr-11 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+                <button type="button" id="js-toggle-pwd-actuel" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 focus:outline-none transition z-10 cursor-pointer" aria-label="Afficher ou masquer le mot de passe actuel" aria-pressed="false">
+                  <svg id="js-eye-open-actuel" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg id="js-eye-closed-actuel" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                  </svg>
+                </button>
             </div>
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5" for="prof-pwd">Nouveau Mot de Passe</label>
-              <input id="prof-pwd" type="password" placeholder="Min. 8 caractères, maj., chiffre, spécial" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+              <input id="prof-pwd" type="password" placeholder="Min. 8 caractères, maj., chiffre, spécial" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl pl-4 pr-11 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-emerald-500 transition" />
+                <button type="button" id="js-toggle-pwd-nouveau" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 focus:outline-none transition z-10 cursor-pointer" aria-label="Afficher ou masquer le nouveau mot de passe" aria-pressed="false">
+                  <svg id="js-eye-open-nouveau" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg id="js-eye-closed-nouveau" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                  </svg>
+                </button>
               <!-- Indicateur de robustesse -->
               <div id="pwd-strength-container" class="mt-2 hidden">
                 <div class="flex gap-1 mb-1.5">
@@ -438,7 +456,7 @@ import { site } from '../../config';
       // Score global
       html += `
         <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-          <div>
+          <div class="relative">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Score de sécurité</p>
             <p class="text-2xl font-black ${scoreCouleur(score)}">${score}/100</p>
           </div>
@@ -774,17 +792,17 @@ import { site } from '../../config';
           </div>
 
           <div class="grid grid-cols-1 gap-3 text-xs">
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Nom & Prénom</label>
               <input id="js-emp-modal-nom" type="text" value="${employe?.nom ?? ''}" placeholder="ex: Moussa Diarra"
                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
             </div>
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Email de connexion</label>
               <input id="js-emp-modal-email" type="email" value="${employe?.email ?? ''}" placeholder="employe@konate-service.ml"
                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
             </div>
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mot de passe ${employe ? '(laisser vide = inchangé)' : ''}</label>
               <input id="js-emp-modal-pwd" type="password" placeholder="Min. 8 car., maj., chiffre, spécial" autocomplete="new-password"
                 class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500 transition" />
@@ -799,7 +817,7 @@ import { site } from '../../config';
                 <div class="js-ms-checklist mt-2 space-y-0.5"></div>
               </div>
             </div>
-            <div>
+            <div class="relative">
               <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Statut du compte</label>
               <select id="js-emp-modal-statut" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white font-bold focus:outline-none focus:border-indigo-500 transition cursor-pointer">
                 <option value="actif" ${(employe?.actif ?? true) ? 'selected' : ''}>✅ Actif — Connexion autorisée</option>
@@ -932,7 +950,7 @@ import { site } from '../../config';
               <span class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/10 border border-amber-500/20 inline-flex items-center justify-center text-amber-600 dark:text-amber-400">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               </span>
-              <div>
+              <div class="relative">
                 <p class="text-sm font-black text-slate-900 dark:text-white">Confirmer votre identité</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Vous modifiez l'adresse email de connexion admin. Saisissez votre mot de passe actuel.</p>
               </div>

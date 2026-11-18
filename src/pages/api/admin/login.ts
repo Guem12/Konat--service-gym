@@ -129,7 +129,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // Employé ? On cherche dans la liste ; repli sur l'ancien profil unique (v2).
   type EmpEntry = { id: string; email?: string; actif?: boolean };
   type EmpProfil = EmpEntry & { nom?: string; restrictions?: string[] };
-  const listeEmployes = Array.isArray(donnees[CLES.EMPLOYEES]) ? (donnees[CLES.EMPLOYEES] as EmpEntry[]) : [];
+  const listeEmployes = Array.isArray(donnees[CLES.EMPLOYEES]) ? (donnees[CLES.EMPLOYEES] as EmpEntry[])         : [];
   const profilUnique = donnees[CLES.EMPLOYE_PROFILE] as EmpProfil | undefined;
   // Migration : l'ancienne clé mot de passe unique n'est valable que pour le profil unique « emp-1 ».
   const mdpParId: Record<string, string> = {};
@@ -143,7 +143,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     ? listeEmployes
     : profilUnique
       ? [{ id: 'emp-1', email: profilUnique.email, actif: profilUnique.actif }]
-      : [];
+        : [];
 
   const employe = employees.find((e) => normaliserEmail(e.email ?? '') === email);
   if (!employe) return echec('Adresse email inconnue ou identifiants invalides.');
