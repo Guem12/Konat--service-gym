@@ -399,7 +399,7 @@ const commerce = {
     </script>
 
     <script>
-      // ─── Synchronisation vitrine ←→ profil admin (dynamique) ───
+      // ─── Synchronisation vitrine ←→ profil admin (base de données serveur) ───
       const setIf = (sel: string, v: string) => {
         if (!v) return;
         document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
@@ -411,14 +411,10 @@ const commerce = {
         setIf('[data-profil-tel]', profil.telephone || '');
         setIf('[data-profil-om]', profil.orangeMoney || '');
       };
-      try {
-        appliquerProfil(JSON.parse(localStorage.getItem('konate_profil_v2') || 'null'));
-      } catch { /* localStorage indisponible : valeurs statiques conservées */ }
-
-      window.addEventListener('storage', (e) => {
-        if (e.key !== 'konate_profil_v2') return;
-        try { appliquerProfil(JSON.parse(e.newValue || 'null')); } catch {}
-      });
+      fetch('/api/profil', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { if (j?.profil) appliquerProfil(j.profil); })
+        .catch(() => { /* hors ligne : valeurs statiques conservées */ });
     </script>
 
     <script>

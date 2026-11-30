@@ -1,53 +1,64 @@
-// src/pages/api/admin/settings.ts
-// Simple key/value storage API (GET/POST/DELETE) for admin settings.
-// Stores data in the production database via Prisma instead of local files.
+/**
+ * /api/admin/settings — API de préférences admin stockées dans Neon Postgres (table konate_key_value).
+ * Protégée par le cookie de session admin signé.
+ */
+export const prerender = false;
 
-import type { RequestHandler } from "@sveltejs/kit";
-import { prisma } from "$lib/prisma";
+import type { APIRoute } from 'astro';
+import { getDbValue, setDbValue } from '../../../lib/db';
+import { jetonDepuisEnTete, jetonValide } from '../../../lib/server-data';
 
-/** Helper to fetch a setting value */
-async function getValue(key: string): Promise<any | null> {
-  const row = await prisma.setting.findUnique({ where: { key } });
-  return row ? row.value : null;
-}
+const PREFIX = 'konate_setting_';
 
-/** Helper to upsert a setting */
-async function setValue(key: string, value: any) {
-  await prisma.setting.upsert({
-    where: { key },
-    update: { value },
-    create: { key, value },
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
   });
-}
 
-/** Helper to delete a setting */
-async function deleteValue(key: string) {
-  await prisma.setting.delete({ where: { key } }).catch(() => {}); // ignore if missing
-}
+export const GET: APIRoute = async ({ request, url }) => {
+  const jeton = jetonDepuisEnTete(request);
+  if (!jetonValide(jeton)) return json({ ok: false, error: 'Non autorisé.' }, 401);
 
-export const GET: RequestHandler = async ({ url }) => {
-  const key = url.searchParams.get("key");
-  if (!key) {
-    return new Response(JSON.stringify({ error: "Missing key" }), { status: 400 });
-  }
-  const value = await getValue(key);
-  return new Response(JSON.stringify({ value }));
+  const key = url.searchParams.get('key')?.trim();
+  if (!key) return json({ ok: false, error: 'Clé manquante.' }, 400);
+
+  const value = await getDbValue(`${PREFIX}${key}`);
+  return json({ ok: true, value });
 };
 
-export const POST: RequestHandler = async ({ request }) => {
-  const { key, value } = await request.json();
-  if (!key) {
-    return new Response(JSON.stringify({ error: "Missing key" }), { status: 400 });
+export const POST: APIRoute = async ({ request }) => {
+  const jeton = jetonDepuisEnTete(request);
+  if (!jetonValide(jeton)) return json({ ok: false, error: 'Non autorisé.' }, 401);
+
+  let body: { key?: string; value?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: 'JSON invalide.' }, 400);
   }
-  await setValue(key, value);
-  return new Response(JSON.stringify({ success: true }));
+
+  const key = body.key?.trim();
+  if (!key) return json({ ok: false, error: 'Clé manquante.' }, 400);
+
+  const ok = await setDbValue(`${PREFIX}${key}`, body.value ?? null);
+  return json({ ok, success: ok });
 };
 
-export const DELETE: RequestHandler = async ({ request }) => {
-  const { key } = await request.json();
-  if (!key) {
-    return new Response(JSON.stringify({ error: "Missing key" }), { status: 400 });
+export const DELETE: APIRoute = async ({ request }) => {
+  const jeton = jetonDepuisEnTete(request);
+  if (!jetonValide(jeton)) return json({ ok: false, error: 'Non autorisé.' }, 401);
+
+  let body: { key?: string };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: 'JSON invalide.' }, 400);
   }
-  await deleteValue(key);
-  return new Response(JSON.stringify({ success: true }));
+
+  const key = body.key?.trim();
+  if (!key) return json({ ok: false, error: 'Clé manquante.' }, 400);
+
+  const ok = await setDbValue(`${PREFIX}${key}`, null);
+  return json({ ok, success: ok });
 };

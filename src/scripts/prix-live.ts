@@ -90,7 +90,7 @@ function creerCarteHTML(p: ProduitLive): HTMLElement {
     : `Bonjour Konaté Service Gym, je souhaite commander : ${p.nom} – ${fmtPrix(p.prix)}. Lien : ${urlProduit}`;
 
   const waBtnHtml = estEpuise
-    ? `<a href="https://wa.me/${NUMERO_WA}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="ks-btn ks-btn-secondary w-full text-center text-xs py-2.5 !border-[#EF4444]/40 hover:!bg-[#EF4444]/10 hover:!text-[#F87171]">
+    ? `<a href="https://wa.me/${NUMERO_WA}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="ks-btn ks-btn-secondary w-full text-center text-xs py-2.5 border-[#EF4444]/40! hover:bg-[#EF4444]/10! hover:text-[#F87171]!">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.26 3.7 8.27 8.26 0 4.56-3.71 8.27-8.27 8.27-1.46 0-2.88-.38-4.13-1.11l-.3-.18-3.08.81.82-3-.19-.31a8.21 8.21 0 0 1-1.26-4.48c0-4.56 3.7-8.26 8.27-8.26m4.77 11.23c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.31.19-.57.06-.26-.13-1.1-.41-2.1-1.3-.77-.69-1.3-1.54-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.43.09-.17.04-.33-.02-.46-.06-.13-.59-1.42-.81-1.94-.21-.52-.43-.45-.59-.46h-.5c-.17 0-.46.06-.7.33-.24.26-.92.9-.92 2.19 0 1.29.94 2.53 1.07 2.71.13.17 1.85 2.82 4.48 3.96.63.27 1.12.44 1.5.56.63.2 1.21.17 1.66.1.51-.08 1.54-.63 1.76-1.24.22-.61.22-1.13.15-1.24-.06-.11-.24-.18-.5-.31"></path></svg>
         <span>Demander réapprovisionnement WhatsApp</span>
       </a>`
@@ -104,7 +104,7 @@ function creerCarteHTML(p: ProduitLive): HTMLElement {
       </button>`;
 
   art.innerHTML = `
-    <a href="/produits/${p.slug}/" class="ks-product-media block aspect-[4/3] relative overflow-hidden bg-[#0B1220] rounded-xl border border-white/5">
+    <a href="/produits/${p.slug}/" class="ks-product-media block aspect-4/3 relative overflow-hidden bg-[#0B1220] rounded-xl border border-white/5">
       <div class="ks-product-badges">
         ${badgeHtml}
         <span class="ks-badge ks-badge-delivery">Livraison 0 FCFA</span>
@@ -333,47 +333,23 @@ function appliquer(produits: ProduitLive[]) {
   }
 }
 
-function recupererProduitsLocaux(): ProduitLive[] | null {
-  try {
-    const brut = localStorage.getItem(STORAGE_KEY_PRODUCTS);
-    if (!brut) return null;
-    const liste = JSON.parse(brut);
-    if (!Array.isArray(liste) || !liste.length) return null;
-    return liste.map(normaliserProduit).filter(Boolean) as ProduitLive[];
-  } catch {
-    return null;
-  }
-}
-
 async function synchroniserServeur() {
   try {
-    const reponse = await fetch(URL_API);
+    const reponse = await fetch(URL_API, { cache: 'no-store' });
     if (!reponse.ok) return;
     const json = await reponse.json();
     const liste = json?.products;
     if (Array.isArray(liste) && liste.length) {
       const normalises = liste.map(normaliserProduit).filter(Boolean) as ProduitLive[];
-      // Si le localStorage est vide (ex: visiteur standard), on l'initialise
-      if (!localStorage.getItem(STORAGE_KEY_PRODUCTS)) {
-        try {
-          localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(liste));
-        } catch {}
-      }
       appliquer(normalises);
     }
   } catch {
-    /* Hors ligne ou API indisponible : le localStorage ou le build statique prend le relais */
+    /* Hors ligne ou API indisponible : le build statique reste affiché */
   }
 }
 
 function initialiser() {
-  // 1. Priorité 1 : application instantanée depuis le localStorage (0 ms)
-  const locaux = recupererProduitsLocaux();
-  if (locaux) {
-    appliquer(locaux);
-  }
-
-  // 2. Priorité 2 : synchronisation réseau avec le serveur
+  // Synchronisation directe avec la base de données serveur (/api/catalogue)
   void synchroniserServeur();
 }
 
@@ -384,16 +360,15 @@ if (document.readyState === 'loading') {
   initialiser();
 }
 
-// Réactivité multi-onglets : si l'admin modifie le stock dans un autre onglet
-window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_KEY_PRODUCTS) {
-    const locaux = recupererProduitsLocaux();
-    if (locaux) appliquer(locaux);
-  }
-});
+// Réactivité multi-onglets : si l'admin modifie le stock dans un autre onglet via BroadcastChannel
+try {
+  const canal = new BroadcastChannel('konate-sync');
+  canal.addEventListener('message', (e) => {
+    if ((e.data as { type?: string })?.type === 'maj') void synchroniserServeur();
+  });
+} catch { /* BroadcastChannel non supporté */ }
 
 // Écoute de l'événement direct si même page ou iframe
 document.addEventListener('admin:data-changed', () => {
-  const locaux = recupererProduitsLocaux();
-  if (locaux) appliquer(locaux);
+  void synchroniserServeur();
 });

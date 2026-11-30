@@ -1637,18 +1637,31 @@ export const DEFAULT_AUDIT_LOGS: AuditLog[] = [
   }
 ];
 
-// Helper Store Class for Browser Environment
+// Helper Store Class for Browser Environment (100% mémoire + synchro base de données serveur, zéro localStorage métier)
 class Store {
   private isBrowser: boolean;
+  private memoryStore = new Map<string, string>();
+  private hydrating = false;
 
   constructor() {
     this.isBrowser = typeof window !== 'undefined';
+    if (this.isBrowser) {
+      // Purge des anciennes données métier éventuellement présentes dans localStorage
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('konate_') && k !== 'konate_pwa_ios_dismissed') {
+            localStorage.removeItem(k);
+          }
+        }
+      } catch { /* localStorage indisponible */ }
+    }
   }
 
   private getItem<T>(key: string, defaultValue: T): T {
     if (!this.isBrowser) return defaultValue;
     try {
-      const item = localStorage.getItem(key);
+      const item = this.memoryStore.get(key);
       return item ? JSON.parse(item) : defaultValue;
     } catch {
       return defaultValue;
@@ -1658,10 +1671,61 @@ class Store {
   private setItem<T>(key: string, value: T): void {
     if (!this.isBrowser) return;
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      this.memoryStore.set(key, JSON.stringify(value));
+      if (!this.hydrating && key !== CLE_ETAT_BRUTE) {
+        document.dispatchEvent(new CustomEvent('admin:data-changed'));
+      }
     } catch (e) {
-      console.error('LocalStorage Write Error:', e);
+      console.error('Store Write Error:', e);
     }
+  }
+
+  /** Hydrate le store en mémoire depuis la réponse serveur (/api/admin/data). */
+  hydrateFromServer(data: Record<string, unknown>): boolean {
+    if (!this.isBrowser || !data) return false;
+    let changed = false;
+    this.hydrating = true;
+    try {
+      for (const cle of Object.values(STORAGE_KEYS)) {
+        if (!(cle in data)) continue;
+        const brut = JSON.stringify(data[cle]);
+        if (brut !== this.memoryStore.get(cle)) {
+          this.memoryStore.set(cle, brut);
+          changed = true;
+        }
+      }
+      if (CLE_ETAT_BRUTE in data) {
+        const brut = JSON.stringify(data[CLE_ETAT_BRUTE]);
+        if (brut !== this.memoryStore.get(CLE_ETAT_BRUTE)) {
+          this.memoryStore.set(CLE_ETAT_BRUTE, brut);
+          changed = true;
+        }
+      }
+    } finally {
+      this.hydrating = false;
+    }
+    return changed;
+  }
+
+  /** Exporte l'instantané actuel en mémoire pour l'envoi vers le serveur. */
+  exportSnapshot(): Record<string, unknown> {
+    const snap: Record<string, unknown> = {};
+    for (const cle of Object.values(STORAGE_KEYS)) {
+      const brut = this.memoryStore.get(cle);
+      if (brut !== undefined) {
+        try { snap[cle] = JSON.parse(brut); } catch {}
+      }
+    }
+    const bruteRaw = this.memoryStore.get(CLE_ETAT_BRUTE);
+    if (bruteRaw !== undefined) {
+      try { snap[CLE_ETAT_BRUTE] = JSON.parse(bruteRaw); } catch {}
+    }
+    return snap;
+  }
+
+  /** Lit une valeur brute en mémoire (ex: état anti-brute-force). */
+  getRawValue(key: string): string | null {
+    return this.memoryStore.get(key) ?? null;
   }
 
   // Auth Session
@@ -2513,7 +2577,7 @@ class Store {
 
     // 4. Blocage anti-brute-force du login (état écrit par l'API serveur, synchronisé dans les données partagées)
     try {
-      const brut = localStorage.getItem(CLE_ETAT_BRUTE);
+      const brut = this.getRawValue(CLE_ETAT_BRUTE);
       if (brut) {
         const e = JSON.parse(brut) as { echecs?: number; blocageJusqua?: number; dernierEchec?: number };
         const nb = Number(e.echecs) || 0;

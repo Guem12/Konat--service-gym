@@ -50,8 +50,9 @@ const groups = [
     <meta name="theme-color" content="#090d16" />
     <script is:inline>
       (function() {
-        const saved = await localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.classList.add('dark');
         } else {
@@ -264,12 +265,8 @@ const groups = [
       import { esc } from '../lib/escape';
       import { initCloudSync } from '../scripts/cloud-sync';
 
-      const session = store.getAuthSession();
-      if (!session.authenticated && window.location.pathname !== '/admin/login' && window.location.pathname !== '/admin/login/') {
-        window.location.href = '/admin/login';
-      }
-
-      // Synchronisation cloud : tire les données partagées (Netlify Blobs) au chargement,
+      // La session est déjà vérifiée côté serveur (cookie signé konate_admin_session)
+      // Synchronisation cloud : tire les données partagées (Neon Postgres) au chargement,
       // pousse chaque mutation admin (débouncée), garde les autres onglets à jour.
       initCloudSync();
 
@@ -390,9 +387,9 @@ const groups = [
       const collapseIcon = document.getElementById('js-collapse-icon');
       const COLLAPSE_KEY = 'adminSidebar';
 
-      async function applyCollapse(collapsed: boolean) {
+      function applyCollapse(collapsed: boolean) {
         document.documentElement.classList.toggle('admin-sidebar-collapsed', collapsed);
-        try { await localStorage.setItem(COLLAPSE_KEY, collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+        try { localStorage.setItem(COLLAPSE_KEY, collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
         if (collapseIcon) collapseIcon.style.transform = collapsed ? 'rotate(180deg)' : '';
         collapseBtn?.setAttribute('aria-label', collapsed ? 'Déplier la barre latérale' : 'Replier la barre latérale');
       }
